@@ -435,18 +435,27 @@ export default class COActor extends Actor {
   }
 
   /**
+   * Armure et bouclier principaux équipés que le profil ne maîtrise pas. Une maîtrise inconnue (pas de profil) compte
+   * comme non maîtrisée. Tant que l'un d'eux est porté, les capacités et les sorts sont interdits (COF2 p. 188).
+   *
+   * @returns {COItem[]}
+   */
+  get untrainedProtections() {
+    const untrained = []
+    const armor = this.mainArmor
+    if (armor && this.isTrainedWithArmor(armor.id) !== true) untrained.push(armor)
+    const shield = this.mainShield
+    if (shield && this.isTrainedWithShield(shield.id) !== true) untrained.push(shield)
+    return untrained
+  }
+
+  /**
    * Checks if the actor can use capacities based on their equipped armor and shields
    *
    * @returns {boolean} Returns true if the actor is trained with the equipped armor and/or shield
    */
   get canUseCapacities() {
-    let armorTrained = true
-    const armor = this.mainArmor
-    if (armor) armorTrained = this.isTrainedWithArmor(armor.id)
-    let shieldTrained = true
-    const shield = this.mainShield
-    if (shield) shieldTrained = this.isTrainedWithShield(shield.id)
-    return armorTrained && shieldTrained
+    return this.untrainedProtections.length === 0
   }
 
   /**
@@ -1070,6 +1079,12 @@ export default class COActor extends Actor {
     // Mise à jour de l'item et de ses actions
     const currentState = item.system.equipped
     await this._toggleItemFieldAndActions(item, "equipped", !currentState)
+
+    // Armure ou bouclier non maîtrisé : prévenir que les capacités et les sorts ne sont plus disponibles
+    if (!currentState) {
+      const trained = item.system.isArmor ? this.isTrainedWithArmor(item.id) : item.system.isShield ? this.isTrainedWithShield(item.id) : true
+      if (trained === false) ui.notifications.warn(game.i18n.format("CO.notif.warningUntrainedProtection", { name: item.name }))
+    }
   }
 
   /**

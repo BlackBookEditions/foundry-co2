@@ -7,6 +7,12 @@
   Ce fichier est destiné aux joueuses et joueurs : il complète le CHANGELOG.md, qui reste le  journal exhaustif et technique.
 -->
 
+# 2.5.1
+
+## Améliorations
+
+- **Armure ou bouclier non maîtrisé** : en équiper un affiche un avertissement, car vos capacités et vos sorts deviennent indisponibles tant que vous le portez (COF2 p. 188). Un bandeau le rappelle sur la fiche, dans les onglets Principal, Voies et capacités et Effets, en nommant l'objet en cause.
+
 # 2.5.0
 
 > Si vous utilisez le module COF2 Livre des règles, mettez à jour le système en 2.5.0 puis le module en 2.5.0 : son guide décrit ces nouveautés.

@@ -1,3 +1,9 @@
+# 2.5.1
+
+## Améliorations
+
+- Armure ou bouclier non maîtrisé : en équiper un affiche un avertissement, puisque les capacités et les sorts deviennent indisponibles tant qu'il est porté (COF2 p. 188). Un bandeau le rappelle dans les onglets Principal, Voies et capacités et Effets de la fiche, en nommant l'objet en cause. Jusqu'ici, leurs actions disparaissaient sans explication.
+
 # 2.5.0
 
 ## Améliorations

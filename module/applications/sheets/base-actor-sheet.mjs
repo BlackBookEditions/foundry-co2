@@ -251,6 +251,14 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
 
     context.visibleActions = await this.document.getVisibleActions()
 
+    // Armure ou bouclier non maîtrisé porté : les actions des capacités sont masquées, un bandeau l'explique
+    const untrainedProtections = this.document.untrainedProtections ?? []
+    context.untrainedProtectionsNotice = untrainedProtections.length
+      ? game.i18n.format("CO.notif.untrainedProtectionBlocksCapacities", {
+          names: game.i18n.getListFormatter({ type: "conjunction" }).format(untrainedProtections.map((i) => i.name)),
+        })
+      : ""
+
     // Actions activables affichées dans l'onglet Principal
     context.visibleActivableActions = await this.document.getVisibleActivableActions()
     for (const action of context.visibleActivableActions) {

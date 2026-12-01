@@ -2,6 +2,8 @@
 {{!log "Chroniques Oubliées | shared paths" this}}
 <section class="tab standard-form paths{{#if tabs.paths.active}} active{{/if}}" data-group="primary" data-tab="paths">
 
+    {{#if untrainedProtectionsNotice}}<div class="notification warning permanent">{{untrainedProtectionsNotice}}</div>{{/if}}
+
     {{!-- Notifications XP : uniquement pour les personnages --}}
     {{#if (eq actor.type "character")}}
         {{#if (lt xpLeft 0)}}

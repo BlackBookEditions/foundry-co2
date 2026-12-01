@@ -2,6 +2,7 @@
 {{!log "Chroniques Oubliées | effects" this}}
 <section class="tab standard-form effects{{#if tabs.effects.active}} active{{/if}}" data-group="primary" data-tab="effects">
     <div class="section-body-no-flex">
+        {{#if untrainedProtectionsNotice}}<div class="notification warning permanent">{{untrainedProtectionsNotice}}</div>{{/if}}
         <!-- Activés : Actions Visibles Activables temporaires et Activées -->
         <ol class="effects-container items-container">
             <li class="items-container-header flexrow">

@@ -1,4 +1,5 @@
  <div class="section-body-no-flex">
+    {{#if untrainedProtectionsNotice}}<div class="notification warning permanent">{{untrainedProtectionsNotice}}</div>{{/if}}
     <ol class="actions-container items-container">
         <ol class="item-list">
             {{#each visibleActivableActions as |action id|}}

@@ -430,6 +430,8 @@
       "warningNoMoreRecoveryPoints": "Vous n'avez plus de dés de récupération.",
       "warningNoAmmo": "Vous n'avez plus de munitions.",
       "warningNoCharge": "Votre nombre d'utilisations restantes est insuffisant",
+      "warningUntrainedProtection": "Vous ne maîtrisez pas {name} : tant que cet objet est équipé, vos capacités et vos sorts ne sont plus disponibles.",
+      "untrainedProtectionBlocksCapacities": "Non maîtrisé : {names}. Tant que cet équipement est porté, les capacités et les sorts sont indisponibles. Déséquipez-le depuis l'onglet Inventaire.",
       "cantUseAllDef": "Vous ne pouvez pas utiliser les deux types de défense simultanément",
       "orphanDefenseStancesRemoved": "{count} effet(s) de posture défensive retiré(s) : ces postures ne sont plus fournies par aucun module actif.",
       "healed": "{actorName} a été soigné de {amount} point(s) de vigueur",
