@@ -1,3 +1,9 @@
+# 2.5.2
+
+## Corrections
+
+- Le comptage anonyme des mondes actifs ne bloque plus le chargement du monde quand le serveur de statistiques est lent ou injoignable.
+
 # 2.5.1
 
 ## Améliorations

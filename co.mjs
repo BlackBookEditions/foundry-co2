@@ -187,14 +187,16 @@ Hooks.on("co2.companionMasterDeleted", applications.hooks.companionMasterDeleted
 
 /**
  * Register world usage statistics
+ * Asynchronous and never awaited : a slow or unreachable server does not block the interface
  * @param {string} registerKey
  */
-function registerWorldCount(registerKey) {
-  if (game.user.isGM) {
+async function registerWorldCount(registerKey) {
+  if (!game.user.isGM) return
+  try {
     let worldKey = game.settings.get(registerKey, "worldKey")
-    if (worldKey === undefined || worldKey === "") {
+    if (!worldKey) {
       worldKey = foundry.utils.randomID(32)
-      game.settings.set(registerKey, "worldKey", worldKey)
+      await game.settings.set(registerKey, "worldKey", worldKey)
     }
 
     // Simple API counter
@@ -206,15 +208,13 @@ function registerWorldCount(registerKey) {
       system_version: game.system.version,
     }
 
-    let apiURL = "https://worlds.qawstats.info/worlds-counter"
-    $.ajax({
-      url: apiURL,
-      type: "POST",
-      data: JSON.stringify(worldData),
-      contentType: "application/json; charset=utf-8",
-      dataType: "json",
-      async: false,
+    await fetch("https://worlds.qawstats.info/worlds-counter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify(worldData),
     })
+  } catch (error) {
+    console.warn(helpers.Utils.log("World count registration failed"), error)
   }
 }
 
