@@ -121,6 +121,13 @@
                         </div>
                     </div>
 
+                    <div class="form-group">
+                        <label>{{localize "CO.damage.qualities"}}</label>
+                        <div class="tags">
+                            {{formInput systemFields.damageQualities value=system.damageQualities options=damageQualityChoices localize=true disabled=locked}}
+                        </div>
+                    </div>
+
                     <!-- DM temporaires -->
                     {{#if (eq document.type "equipment")}}
                         <div class="form-group">

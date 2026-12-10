@@ -1,0 +1,86 @@
+<div class="damage-traits-form">
+  {{#if isReductions}}
+    <div class="global-dr-banner">
+      <span>{{localize "CO.damageTraits.reductions.globalHint"}}</span>
+      <strong class="global-dr-value">{{globalDr}}</strong>
+    </div>
+  {{/if}}
+
+  {{#each groups as |group|}}
+    <fieldset class="damage-trait-group">
+      <legend>
+        {{#if (or ../isReductions group.noMaster)}}
+          {{localize group.label}}
+        {{else}}
+          <label class="group-master-label">
+            <input type="checkbox" class="group-master-cb" data-group="{{group.id}}" data-indeterminate="{{group.indeterminate}}" {{checked group.allChecked}} />
+            <span>{{localize group.label}}</span>
+          </label>
+        {{/if}}
+      </legend>
+
+      <div class="damage-trait-grid">
+        {{#each group.types as |t|}}
+          {{#if ../../isReductions}}
+            <label class="dm-type-row">
+              <span class="dm-type-label">
+                {{localize t.label}}
+                {{#if t.effTotal}}
+                  <span class="effect-bonus" data-tooltip="{{t.effTooltip}}">(+{{t.effTotal}} ✦)</span>
+                {{/if}}
+              </span>
+              <input type="number" min="0" class="dm-type-input" data-type="{{t.id}}" value="{{t.value}}" />
+            </label>
+          {{else}}
+            <label class="trait-checkbox-row {{#if t.fromEffect}}from-effect{{/if}}" {{#if t.effTooltip}}data-tooltip="{{t.effTooltip}}"{{/if}}>
+              <input type="checkbox" class="trait-type-cb" data-group="{{group.id}}" value="{{t.id}}" {{checked t.checked}} {{#if t.fromEffect}}disabled{{/if}} />
+              <span>{{localize t.label}}{{#if t.fromEffect}} ✦{{/if}}</span>
+            </label>
+          {{/if}}
+        {{/each}}
+      </div>
+    </fieldset>
+  {{/each}}
+
+  {{#if showQualities}}
+    <fieldset class="damage-trait-group">
+      <legend>{{localize "CO.damage.group.qualities"}}</legend>
+      <div class="damage-trait-grid">
+        {{#each qualities as |q|}}
+          <label class="trait-checkbox-row {{#if q.fromEffect}}from-effect{{/if}}" {{#if q.effTooltip}}data-tooltip="{{q.effTooltip}}"{{/if}}>
+            <input type="checkbox" class="trait-type-cb" value="{{q.id}}" {{checked q.checked}} {{#if q.fromEffect}}disabled{{/if}} />
+            <span>{{localize q.label}}{{#if q.fromEffect}} ✦{{/if}}</span>
+          </label>
+        {{/each}}
+      </div>
+    </fieldset>
+  {{/if}}
+
+  {{#if showBypasses}}
+    <fieldset class="damage-trait-group">
+      <legend>{{localize "CO.damageTraits.bypasses"}}</legend>
+      <div class="damage-trait-grid">
+        {{#each bypasses as |b|}}
+          <label class="trait-checkbox-row">
+            <input type="checkbox" class="bypass-cb" value="{{b.id}}" {{checked b.checked}} />
+            <span>{{localize b.label}}</span>
+          </label>
+        {{/each}}
+      </div>
+    </fieldset>
+  {{/if}}
+
+  <div class="form-group-stacked custom-trait-group">
+    <label>{{localize "CO.damageTraits.custom"}}</label>
+    <input type="text" class="trait-custom-input" value="{{custom}}" placeholder="{{localize 'CO.damageTraits.customPlaceholder'}}" />
+  </div>
+
+  <footer class="form-footer damage-traits-footer">
+    <button type="button" class="damage-traits-save-btn">
+      <i class="fas fa-save"></i> {{localize "CO.ui.save"}}
+    </button>
+    <button type="button" class="damage-traits-cancel-btn">
+      <i class="fas fa-times"></i> {{localize "CO.ui.cancel"}}
+    </button>
+  </footer>
+</div>

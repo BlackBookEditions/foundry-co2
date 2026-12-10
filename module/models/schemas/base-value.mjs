@@ -16,3 +16,19 @@ export class BaseValue extends foundry.abstract.DataModel {
     }
   }
 }
+
+/**
+ * Valeur de réduction des dommages (RD) étendue : conserve la RD globale (`base`, `bonuses`, `value`)
+ * et ajoute les RD par type, les contournements (« sauf ») et la note personnalisée.
+ */
+export class DamageReductionValue extends BaseValue {
+  static defineSchema() {
+    const fields = foundry.data.fields
+    return {
+      ...super.defineSchema(),
+      byType: new fields.ObjectField({ required: true, initial: {} }),
+      bypasses: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+      custom: new fields.StringField({ required: false, blank: true, initial: "" }),
+    }
+  }
+}

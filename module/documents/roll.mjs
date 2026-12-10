@@ -1,4 +1,6 @@
 import Utils from "../helpers/utils.mjs"
+import { normalizeDamageParts } from "../helpers/damage-rules.mjs"
+import { SYSTEM } from "../config/system.mjs"
 export class CORoll extends Roll {
   static ROLL_TYPE = "standard"
 
@@ -450,25 +452,26 @@ export class COAttackRoll extends CORoll {
               let newBonus
               let newDamage
               let newMalus
+              const baseDisplay = dialogContext.formulaDamageDisplay || dialogContext.formulaDamage
               switch (event.target.value) {
                 case "none":
                   newBonus = `${dialogContext.skillBonus}`
-                  newDamage = `${dialogContext.formulaDamage}`
+                  newDamage = `${baseDisplay}`
                   newMalus = `${dialogContext.skillMalus}`
                   break
                 case "confident":
                   newBonus = `${dialogContext.skillBonus + 5}`
-                  newDamage = `(${dialogContext.formulaDamage})/2`
+                  newDamage = `(${baseDisplay})/2`
                   newMalus = `${dialogContext.skillMalus}`
                   break
                 case "precise":
                   newBonus = `${dialogContext.skillBonus}`
-                  newDamage = `(${dialogContext.formulaDamage})+1d4°`
+                  newDamage = `(${baseDisplay})+1d4°`
                   newMalus = `${dialogContext.skillMalus - 3}`
                   break
                 case "violent":
                   newBonus = `${dialogContext.skillBonus}`
-                  newDamage = `(${dialogContext.formulaDamage})+2d4°`
+                  newDamage = `(${baseDisplay})+2d4°`
                   newMalus = `${dialogContext.skillMalus - 7}`
                   break
               }
@@ -569,14 +572,9 @@ export class COAttackRoll extends CORoll {
 
       // Si l'option Jet combiné est activée, on lance le jet de dommages immédiatement
       // Jet de dommages enregistré si la formule de dommages n'est pas vide ou égale à 0
-      let damageFormula
-      const formulaToEvaluate = COAttackRoll._buildDamageFormula(withDialog ? rollContext : dialogContext)
-      if (formulaToEvaluate) damageFormula = Utils.evaluateFormulaCustomValues(dialogContext.actor, formulaToEvaluate)
-
-      if (damageFormula && damageFormula !== "" && Roll.validate(damageFormula)) {
-        const damageRoll = new this(damageFormula, dialogContext.actor.getRollData())
-        await damageRoll.evaluate()
-        const damageRollTooltip = await damageRoll.getTooltip()
+      const evalResult = await this._evaluateDamagePartsRoll(dialogContext, withDialog ? rollContext : dialogContext, { allowEmpty: true })
+      if (evalResult) {
+        const { damageRoll, damageRollTooltip, damageFormula, formulaDamageTooltip, damageParts, spellCritTotal } = evalResult
         // Pas d'itemUuid ni d'itemId ici : la carte d'attaque porte déjà l'identité de l'objet.
         // Les dupliquer ferait jouer deux fois les animations des modules qui repèrent l'objet dans la carte de chat.
         damageRoll.options = {
@@ -587,21 +585,22 @@ export class COAttackRoll extends CORoll {
           itemName: dialogContext.itemName,
           itemImg: dialogContext.itemImg,
           actionName: dialogContext.actionName,
+          actionType: dialogContext.actionType,
           tooltip: damageRollTooltip,
           formulaDamage: damageFormula,
-          formulaDamageTooltip: dialogContext.formulaDamageTooltip || "",
-          tempDamage: rollContext.tempDamage,
+          formulaDamageTooltip: formulaDamageTooltip || dialogContext.formulaDamageTooltip || "",
+          tempDamage: withDialog ? rollContext.tempDamage : dialogContext.tempDamage,
+          damageParts,
+          spellCritTotal,
+          isOpposedOrAuto: dialogContext.isOpposedOrAuto ?? false,
           ...options,
         }
         rolls.push(damageRoll)
       }
     } else if (dialogContext.type === "damage") {
-      const formula = Utils.evaluateFormulaCustomValues(dialogContext.actor, COAttackRoll._buildDamageFormula(withDialog ? rollContext : dialogContext) || "0")
-      const roll = new this(formula, dialogContext.actor.getRollData())
-      await roll.evaluate()
-
-      const tooltip = await roll.getTooltip()
-      roll.options = {
+      const evalResult = await this._evaluateDamagePartsRoll(dialogContext, withDialog ? rollContext : dialogContext, { allowEmpty: false })
+      const { damageRoll, damageRollTooltip, damageFormula, formulaDamageTooltip, damageParts, spellCritTotal } = evalResult
+      damageRoll.options = {
         actorId: dialogContext.actor.id,
         rollMode: withDialog ? rollContext.rollMode : dialogContext.rollMode,
         type: dialogContext.type,
@@ -612,17 +611,227 @@ export class COAttackRoll extends CORoll {
         itemId: dialogContext.itemId,
         actionName: dialogContext.actionName,
         actionType: dialogContext.actionType,
-        tooltip: tooltip,
-        formulaDamage: formula,
-        formulaDamageTooltip: dialogContext.formulaDamageTooltip || "",
-        tempDamage: rollContext.tempDamage,
+        tooltip: damageRollTooltip,
+        formulaDamage: damageFormula,
+        formulaDamageTooltip: formulaDamageTooltip || dialogContext.formulaDamageTooltip || "",
+        tempDamage: withDialog ? rollContext.tempDamage : dialogContext.tempDamage,
+        damageParts,
+        spellCritTotal,
+        isOpposedOrAuto: dialogContext.isOpposedOrAuto ?? false,
         ...options,
       }
-      rolls.push(roll)
+      rolls.push(damageRoll)
     }
 
     if (CONFIG.debug.co2?.rolls) console.debug(Utils.log(`COAttackRoll - rolls`), rolls)
     return rolls
+  }
+
+  /**
+   * Construit la description native Foundry (`term.options.flavor`) d'une composante de dommages.
+   *
+   * @param {{ damageType?: string, label?: string }} part Composante évaluée.
+   * @param {string} [itemName=""] Nom de l'item principal pour éviter la redondance.
+   * @returns {string}
+   */
+  static _formatPartFlavor(part, itemName = "") {
+    const typeLabel = part.damageType && SYSTEM.DAMAGE_TYPES[part.damageType] ? game.i18n.localize(SYSTEM.DAMAGE_TYPES[part.damageType].label) : part.damageType || ""
+    const sourceLabel = part.label && part.label !== itemName ? part.label : ""
+    if (sourceLabel && typeLabel) return `${typeLabel} (${sourceLabel})`
+    return typeLabel || sourceLabel || ""
+  }
+
+  /**
+   * Évalue le jet de dommages en conservant chaque composante typée (`damageParts`),
+   * en isolant les dés bonus tactiques (`precise` / `violent`) et en préparant l'éventuel `+1d4°` critique de sort.
+   *
+   * @param {object} dialogContext
+   * @param {object} rawContext
+   * @param {object} [opts={}]
+   * @param {boolean} [opts.allowEmpty=true]
+   * @returns {Promise<{ damageRoll: COAttackRoll, damageRollTooltip: string, damageFormula: string, formulaDamageTooltip: string, damageParts: Array, spellCritTotal: number }|null>}
+   */
+  static async _evaluateDamagePartsRoll(dialogContext, rawContext, { allowEmpty = true } = {}) {
+    const tactical = rawContext.tactical ?? dialogContext.tactical
+    const baseDisplay = dialogContext.formulaDamageDisplay || dialogContext.formulaDamage || ""
+    let expectedDisplay = baseDisplay
+    if (tactical === "confident") expectedDisplay = `(${baseDisplay})/2`
+    else if (tactical === "precise") expectedDisplay = `(${baseDisplay})+1d4°`
+    else if (tactical === "violent") expectedDisplay = `(${baseDisplay})+2d4°`
+
+    const rawTrimmed = String(rawContext.formulaDamage ?? "").trim()
+    const isUnmodifiedDisplay = !rawTrimmed || rawTrimmed === expectedDisplay.trim() || rawTrimmed === String(dialogContext.formulaDamage ?? "").trim()
+
+    let formulaDamage = isUnmodifiedDisplay ? dialogContext.formulaDamage : rawContext.formulaDamage
+    let tacticalDie = null
+    let includeExtraParts = isUnmodifiedDisplay
+
+    if (isUnmodifiedDisplay) {
+      if (tactical === "confident" && formulaDamage) {
+        formulaDamage = `(${formulaDamage})/2`
+      } else if (tactical === "precise" || tactical === "violent") {
+        tacticalDie = tactical === "precise" ? "1d4°" : "2d4°"
+      }
+    } else if (tactical === "precise" || tactical === "violent") {
+      const expectedDie = tactical === "precise" ? "1d4°" : "2d4°"
+      const match = String(formulaDamage ?? "").match(/^\((.*)\)\s*\+\s*([12]d4°)$/i)
+      if (match && match[2].toLowerCase() === expectedDie.toLowerCase()) {
+        formulaDamage = match[1]
+        tacticalDie = expectedDie
+      }
+    }
+
+    const partsToRoll = []
+    const primaryFormulaRaw = COAttackRoll._buildDamageFormula({
+      formulaDamage,
+      damageBonus: rawContext.damageBonus,
+      damageMalus: rawContext.damageMalus,
+    })
+    let hasPrimaryPart = false
+    if (primaryFormulaRaw) {
+      const evalPrimary = Utils.evaluateFormulaCustomValues(dialogContext.actor, primaryFormulaRaw)
+      if (evalPrimary && Roll.validate(evalPrimary)) {
+        hasPrimaryPart = true
+        partsToRoll.push({
+          label: dialogContext.itemName || dialogContext.flavor || "",
+          rawFormula: dialogContext.formulaDamageTooltip || formulaDamage,
+          formula: evalPrimary,
+          damageType: dialogContext.primaryDamageType ?? "",
+          qualities: dialogContext.primaryDamageQualities ?? [],
+          isBonusDice: false,
+        })
+      }
+    }
+
+    if (tacticalDie) {
+      const evalTactical = Utils.evaluateFormulaCustomValues(dialogContext.actor, tacticalDie)
+      if (evalTactical && Roll.validate(evalTactical)) {
+        partsToRoll.push({
+          label: game.i18n.localize(tactical === "precise" ? "CO.ui.tactiquePrecise" : "CO.ui.tactiqueViolente"),
+          rawFormula: tacticalDie,
+          formula: evalTactical,
+          damageType: dialogContext.primaryDamageType ?? "",
+          qualities: dialogContext.primaryDamageQualities ?? [],
+          isBonusDice: true,
+        })
+      }
+    }
+
+    if (includeExtraParts) {
+      for (const extra of dialogContext.extraDamageParts ?? []) {
+        const evalExtra = Utils.evaluateFormulaCustomValues(dialogContext.actor, extra.formula)
+        if (evalExtra && evalExtra !== "0" && Roll.validate(evalExtra)) {
+          partsToRoll.push({
+            label: extra.label || dialogContext.itemName || "",
+            rawFormula: extra.rawFormula || extra.formula,
+            formula: evalExtra,
+            damageType: extra.damageType ?? "",
+            qualities: extra.qualities ?? [],
+            isBonusDice: Boolean(extra.isBonusDice),
+          })
+        }
+      }
+    }
+
+    if (partsToRoll.length === 0) {
+      if (allowEmpty) return null
+      partsToRoll.push({
+        label: dialogContext.itemName || "",
+        rawFormula: "0",
+        formula: "0",
+        damageType: dialogContext.primaryDamageType ?? "",
+        qualities: dialogContext.primaryDamageQualities ?? [],
+        isBonusDice: false,
+      })
+    }
+
+    const partRolls = []
+    const evaluatedParts = []
+    const tooltipGroups = new Map()
+    const extraTooltipLines = []
+    for (const [idx, part] of partsToRoll.entries()) {
+      const partRoll = new this(part.formula, dialogContext.actor.getRollData())
+      await partRoll.evaluate()
+      const partFlavor = this._formatPartFlavor(part, dialogContext.itemName)
+      if (partFlavor) {
+        for (const die of partRoll.dice) {
+          if (!die.options.flavor) die.options.flavor = partFlavor
+        }
+      }
+
+      const typeLabel = part.damageType && SYSTEM.DAMAGE_TYPES[part.damageType] ? game.i18n.localize(SYSTEM.DAMAGE_TYPES[part.damageType].label) : part.damageType || ""
+      const source = part.label || dialogContext.itemName || game.i18n.localize("CO.ui.dmg")
+      if (!tooltipGroups.has(source)) tooltipGroups.set(source, [])
+      tooltipGroups.get(source).push({ typeLabel, formula: part.rawFormula || part.formula })
+
+      if (idx === 0 && hasPrimaryPart) {
+        if (dialogContext.fixedDamageModifiersTooltip) {
+          for (const line of String(dialogContext.fixedDamageModifiersTooltip).split(/<br\s*\/?>/i)) {
+            const trimmed = line.trim()
+            if (trimmed) extraTooltipLines.push(trimmed)
+          }
+        }
+        if (Number(rawContext.damageBonus) > 0) {
+          extraTooltipLines.push(`${game.i18n.localize("CO.label.long.bonus")} : +${rawContext.damageBonus}`)
+        }
+        if (Number(rawContext.damageMalus) !== 0) {
+          extraTooltipLines.push(`${game.i18n.localize("CO.label.long.malus")} : ${rawContext.damageMalus}`)
+        }
+      }
+
+      partRolls.push(partRoll)
+      evaluatedParts.push({
+        ...part,
+        total: partRoll.total,
+      })
+    }
+
+    const tooltipLines = []
+    for (const [source, entries] of tooltipGroups.entries()) {
+      if (entries.length > 1) {
+        tooltipLines.push(`${source} :`)
+        for (const { typeLabel, formula } of entries) {
+          tooltipLines.push(typeLabel ? `${typeLabel} : ${formula}` : `${formula}`)
+        }
+      } else {
+        const { typeLabel, formula } = entries[0]
+        tooltipLines.push(`${source}${typeLabel ? ` (${typeLabel})` : ""} : ${formula}`)
+      }
+    }
+    tooltipLines.push(...extraTooltipLines)
+
+    let damageRoll
+    if (partRolls.length === 1) {
+      damageRoll = partRolls[0]
+    } else {
+      const { OperatorTerm } = foundry.dice.terms
+      const combinedTerms = []
+      partRolls.forEach((pr, idx) => {
+        if (idx > 0) combinedTerms.push(new OperatorTerm({ operator: "+" }))
+        combinedTerms.push(...pr.terms)
+      })
+      damageRoll = this.fromTerms(combinedTerms)
+    }
+
+    let spellCritTotal = 0
+    const isSpell = dialogContext.actionType === SYSTEM.ACTION_TYPES.spell.id || dialogContext.actionType === SYSTEM.ACTION_TYPES.magical.id
+    if (game.system.CONST.rules.cof2Critical && isSpell && !dialogContext.isOpposedOrAuto) {
+      const critFormula = Utils.evaluateFormulaCustomValues(dialogContext.actor, "1d4°")
+      if (critFormula && Roll.validate(critFormula)) {
+        const spellCritRoll = new this(critFormula, dialogContext.actor.getRollData())
+        await spellCritRoll.evaluate()
+        spellCritTotal = spellCritRoll.total
+      }
+    }
+
+    return {
+      damageRoll,
+      damageRollTooltip: await damageRoll.getTooltip(),
+      damageFormula: damageRoll.formula,
+      formulaDamageTooltip: tooltipLines.join("<br />"),
+      damageParts: normalizeDamageParts({ parts: evaluatedParts }),
+      spellCritTotal,
+    }
   }
 
   /**
@@ -762,6 +971,22 @@ export class COAttackRoll extends CORoll {
   _getDamageChatCardData(flavor, isPrivate) {
     if (CONFIG.debug.co2?.chat) console.debug(Utils.log(`COAttackRoll - _getDamageChatCardData options`), this.options)
 
+    const rawParts = (this.options.damageParts ?? []).filter((p) => p.damageType || (p.qualities && p.qualities.length > 0) || p.isBonusDice)
+    const commonQualities =
+      rawParts.length > 0
+        ? (rawParts[0].qualities ?? []).filter((q) => rawParts.every((p) => (p.qualities ?? []).includes(q)))
+        : []
+    const commonSet = new Set(commonQualities)
+    const formatQualityList = (list) => list.map((q) => (SYSTEM.DAMAGE_QUALITIES[q] ? game.i18n.localize(SYSTEM.DAMAGE_QUALITIES[q].label) : q)).join(" · ")
+    const attackQualitiesLabel = formatQualityList(commonQualities)
+
+    const formattedParts = rawParts.map((p) => ({
+      ...p,
+      typeLabel: p.damageType && SYSTEM.DAMAGE_TYPES[p.damageType] ? game.i18n.localize(SYSTEM.DAMAGE_TYPES[p.damageType].label) : p.damageType,
+      typeIcon: p.damageType && SYSTEM.DAMAGE_TYPES[p.damageType] ? SYSTEM.DAMAGE_TYPES[p.damageType].icon : "",
+      qualitiesLabel: formatQualityList((p.qualities ?? []).filter((q) => !commonSet.has(q))),
+    }))
+
     return {
       formula: isPrivate ? "???" : this.formula,
       flavor: `${this.options.flavor}`,
@@ -770,6 +995,7 @@ export class COAttackRoll extends CORoll {
       itemUuid: this.options.itemUuid || null,
       itemId: this.options.itemId || null,
       actionName: this.options.actionName || "",
+      actionType: this.options.actionType || "",
       user: game.user.id,
       tooltip: isPrivate ? "" : this.options.tooltip,
       total: isPrivate ? "?" : Math.ceil(this.total),
@@ -779,6 +1005,11 @@ export class COAttackRoll extends CORoll {
       tempDamage: this.options.tempDamage,
       // Les dommages temporaires sont une règle propre à COF2 : la case n'est proposée que si un module l'active
       showTempDamage: game.system.CONST.rules.tempDamage,
+      cof2Critical: Boolean(game.system.CONST.rules.cof2Critical),
+      damageParts: isPrivate ? [] : formattedParts,
+      attackQualitiesLabel: isPrivate ? "" : attackQualitiesLabel,
+      spellCritTotal: isPrivate ? 0 : this.options.spellCritTotal ?? 0,
+      isOpposedOrAuto: Boolean(this.options.isOpposedOrAuto),
       formulaDamageTooltip: isPrivate ? "" : this.options.formulaDamageTooltip || "",
       targetResults: this.options.targetResults ?? [],
       hasTargetResults: (this.options.targetResults?.length ?? 0) > 0,

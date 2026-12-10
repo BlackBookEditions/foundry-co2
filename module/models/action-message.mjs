@@ -6,6 +6,7 @@ import { Resolver } from "./schemas/resolver.mjs"
 import Utils from "../helpers/utils.mjs"
 import OpposedRollHandler from "../helpers/opposed-roll.mjs"
 import COChatMessage from "../documents/chat-message.mjs"
+import { computeEffectiveDamage, normalizeDamageParts } from "../helpers/damage-rules.mjs"
 
 export default class ActionMessageData extends BaseMessageData {
   static defineSchema() {
@@ -33,10 +34,15 @@ export default class ActionMessageData extends BaseMessageData {
           opposeRollFormula: new fields.StringField({ required: false, nullable: true, blank: true }),
           appliedMultiplier: new fields.NumberField({ required: false, nullable: true, initial: null }),
           appliedDrChecked: new fields.BooleanField({ initial: true }),
+          appliedCrit: new fields.BooleanField({ required: false, nullable: true, initial: null }),
           forcedDamage: new fields.NumberField({ required: false, nullable: true, initial: null }),
         }),
         { required: false, initial: [] },
       ),
+      damageParts: new fields.ArrayField(new fields.ObjectField(), { required: false, initial: [] }),
+      actionType: new fields.StringField({ required: false, blank: true, initial: "" }),
+      spellCritTotal: new fields.NumberField({ required: false, nullable: true, initial: 0 }),
+      isOpposedOrAuto: new fields.BooleanField({ initial: false }),
       appliedTempDamage: new fields.BooleanField({ required: false, nullable: true, initial: null }),
       linkedRoll: new fields.ObjectField(),
       linkedDamageMessageId: new fields.StringField({ required: false, nullable: true, blank: true }),
@@ -157,8 +163,9 @@ export default class ActionMessageData extends BaseMessageData {
         tempDmCheckbox.checked = message.system.appliedTempDamage
       }
 
-      // Restaure l'état persisté (multiplicateurs et RD) et calcule les dommages ajustés pour chaque cible
+      // Restaure l'état persisté (multiplicateurs, crit et RD) et calcule les dommages ajustés pour chaque cible
       const total = parseInt(html.querySelector(".damage-card")?.dataset.total) || 0
+      const cof2Critical = Boolean(game.system.CONST.rules.cof2Critical)
       const damageTargetResults = message.system.targetResults ?? []
       damageTargetResults.forEach((tr) => {
         const row = html.querySelector(`.apply-target-row[data-target-uuid="${tr.uuid}"][data-source="targeted"]`)
@@ -169,12 +176,18 @@ export default class ActionMessageData extends BaseMessageData {
         const targetDr = targetActor?.system?.combat?.dr?.value ?? 0
         row.dataset.targetDr = targetDr
 
-        // Restaure l'état de la case RD
+        // Restaure l'état de la case RD (visible uniquement si la cible possède une RD > 0) et de la case Critique
+        const drLabelEl = row.querySelector(".target-dr-label")
+        if (drLabelEl) drLabelEl.style.display = ActionMessageData.targetHasAnyDr(targetActor) ? "" : "none"
         const drCheckbox = row.querySelector(".target-dr")
         if (drCheckbox) drCheckbox.checked = tr.appliedDrChecked
+        const critCheckbox = row.querySelector(".target-crit")
+        if (critCheckbox) {
+          critCheckbox.checked = tr.appliedCrit !== null && tr.appliedCrit !== undefined ? tr.appliedCrit : Boolean(tr.isCritical)
+        }
 
-        // Multiplicateur par défaut basé sur le résultat (x0 échec, x2 critique, x1 sinon)
-        const defaultMultiplier = tr.isFailure ? 0 : tr.isCritical ? 2 : 1
+        // Multiplicateur par défaut basé sur le résultat (en COF2, le critique est géré par la case Crit)
+        const defaultMultiplier = tr.isFailure ? 0 : !cof2Critical && tr.isCritical ? 2 : 1
 
         // Si une valeur a été forcée manuellement, restaure le mode manuel
         if (tr.forcedDamage !== null && tr.forcedDamage !== undefined) {
@@ -182,19 +195,17 @@ export default class ActionMessageData extends BaseMessageData {
           row.dataset.autoMultiplier = defaultMultiplier
         } else {
           // Restaure le multiplicateur : appliedMultiplier si défini, sinon défaut basé sur le résultat
-          const effectiveMultiplier = (tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined) ? tr.appliedMultiplier : defaultMultiplier
+          const effectiveMultiplier = tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined ? tr.appliedMultiplier : defaultMultiplier
           row.querySelectorAll(".multiplier-btn").forEach((btn) => {
             btn.classList.toggle("active", parseFloat(btn.dataset.multiplier) === effectiveMultiplier)
           })
 
-          // Recalcul de l'affichage des dommages
+          // Recalcul de l'affichage des dommages avec types & défenses
           const activeBtn = row.querySelector(".multiplier-btn.active")
           const multiplier = activeBtn ? parseFloat(activeBtn.dataset.multiplier) : 1
           const drChecked = drCheckbox?.checked ?? true
-          const dmgDisplay = row.querySelector(".target-damage")
-          if (dmgDisplay) {
-            ActionMessageData.updateDamageDisplay(dmgDisplay, total, multiplier, drChecked, targetDr)
-          }
+          const critChecked = critCheckbox?.checked ?? Boolean(tr.isCritical)
+          ActionMessageData.refreshRowDamageDisplay(row, message, targetActor, total, multiplier, drChecked, critChecked)
         }
       })
     }
@@ -293,7 +304,13 @@ export default class ActionMessageData extends BaseMessageData {
               } else if (shouldTriggerDamage) {
                 // Création d'un nouveau message de dommages
                 const damageRoll = Roll.fromData(message.system.linkedRoll)
-                const damageSystem = { subtype: "damage" }
+                const damageSystem = {
+                  subtype: "damage",
+                  damageParts: damageRoll.options?.damageParts ?? [],
+                  actionType: damageRoll.options?.actionType ?? "",
+                  spellCritTotal: damageRoll.options?.spellCritTotal ?? 0,
+                  isOpposedOrAuto: damageRoll.options?.isOpposedOrAuto ?? false,
+                }
                 if (currentTargetResults.length > 0) damageSystem.targetResults = newTargetResults
                 if (message.system.customEffect && message.system.additionalEffect?.active) {
                   damageSystem.customEffect = message.system.customEffect
@@ -658,11 +675,22 @@ export default class ActionMessageData extends BaseMessageData {
             const multiplier = parseFloat(btn.dataset.multiplier)
             const drCheckbox = row.querySelector(".target-dr")
             const drChecked = drCheckbox?.checked ?? true
-            const targetDr = parseInt(row.dataset.targetDr) || 0
-            const dmgDisplay = row.querySelector(".target-damage")
-            if (dmgDisplay) {
-              ActionMessageData.updateDamageDisplay(dmgDisplay, total, multiplier, drChecked, targetDr)
-            }
+            const critChecked = row.querySelector(".target-crit")?.checked ?? false
+            const targetActor = row.dataset.targetUuid ? fromUuidSync(row.dataset.targetUuid) : null
+            ActionMessageData.refreshRowDamageDisplay(row, this.parent, targetActor, total, multiplier, drChecked, critChecked)
+          })
+        })
+
+        // --- Crit checkboxes ---
+        html.querySelectorAll(".target-crit").forEach((checkbox) => {
+          checkbox.addEventListener("change", () => {
+            const row = checkbox.closest(".apply-target-row")
+            if (row.classList.contains("manual")) return
+            const activeBtn = row.querySelector(".multiplier-btn.active")
+            const multiplier = activeBtn ? parseFloat(activeBtn.dataset.multiplier) : 1
+            const drChecked = row.querySelector(".target-dr")?.checked ?? true
+            const targetActor = row.dataset.targetUuid ? fromUuidSync(row.dataset.targetUuid) : null
+            ActionMessageData.refreshRowDamageDisplay(row, this.parent, targetActor, total, multiplier, drChecked, checkbox.checked)
           })
         })
 
@@ -681,7 +709,9 @@ export default class ActionMessageData extends BaseMessageData {
             }
             const activeBtn = row.querySelector(".multiplier-btn.active")
             const multiplier = activeBtn ? parseFloat(activeBtn.dataset.multiplier) : 1
-            ActionMessageData.updateDamageDisplay(dmgDisplay, total, multiplier, checkbox.checked, targetDr)
+            const critChecked = row.querySelector(".target-crit")?.checked ?? false
+            const targetActor = row.dataset.targetUuid ? fromUuidSync(row.dataset.targetUuid) : null
+            ActionMessageData.refreshRowDamageDisplay(row, this.parent, targetActor, total, multiplier, checkbox.checked, critChecked)
           })
         })
 
@@ -721,10 +751,29 @@ export default class ActionMessageData extends BaseMessageData {
 
               const drCheckbox = row.querySelector(".target-dr")
               const drChecked = drCheckbox?.checked ?? true
+              const critChecked = row.querySelector(".target-crit")?.checked ?? false
+              const message = this.parent
+              const msgParts = ActionMessageData.getEffectiveMessageParts(message, total)
+              const cof2Critical = Boolean(game.system.CONST.rules.cof2Critical)
 
               const targetActor = fromUuidSync(targetUuid)
               if (targetActor) {
-                await Hitpoints.applyToSingleTarget({ targetActor, fromActor: actorId, source: flavor, type, amount, drChecked, tempDamage })
+                const isManual = row.classList.contains("manual")
+                await Hitpoints.applyToSingleTarget({
+                  targetActor,
+                  fromActor: actorId,
+                  source: flavor,
+                  type,
+                  amount,
+                  drChecked,
+                  tempDamage,
+                  damageParts: isManual ? null : msgParts,
+                  isCritical: isManual ? false : critChecked,
+                  actionType: message.system.actionType || message.rolls?.[0]?.options?.actionType || "melee",
+                  isOpposedOrAuto: Boolean(message.system.isOpposedOrAuto || message.rolls?.[0]?.options?.isOpposedOrAuto),
+                  spellCritTotal: message.system.spellCritTotal ?? message.rolls?.[0]?.options?.spellCritTotal ?? 0,
+                  cof2Critical: isManual ? false : cof2Critical,
+                })
               }
             }
 
@@ -767,6 +816,8 @@ export default class ActionMessageData extends BaseMessageData {
               const mult = activeBtn ? parseFloat(activeBtn.dataset.multiplier) : 1
               const drCheckbox = row.querySelector(".target-dr")
               const drChecked = drCheckbox?.checked ?? true
+              const critCheckbox = row.querySelector(".target-crit")
+              const critChecked = critCheckbox ? critCheckbox.checked : null
               const forced = isManual ? parseInt(row.dataset.forcedDamage) || 0 : null
               const tr = targetResults.find((t) => t.uuid === uuid)
               if (tr) {
@@ -776,6 +827,10 @@ export default class ActionMessageData extends BaseMessageData {
                 }
                 if (tr.appliedDrChecked !== drChecked) {
                   tr.appliedDrChecked = drChecked
+                  changed = true
+                }
+                if (critChecked !== null && tr.appliedCrit !== critChecked) {
+                  tr.appliedCrit = critChecked
                   changed = true
                 }
                 if ((tr.forcedDamage ?? null) !== forced) {
@@ -799,6 +854,161 @@ export default class ActionMessageData extends BaseMessageData {
           })
         }
       }
+    }
+  }
+
+  /**
+   * Indique si l'acteur cible possède une RD globale ou une RD spécifique par type > 0.
+   * @param {COActor|null} actor
+   * @returns {boolean}
+   */
+  static targetHasAnyDr(actor) {
+    const defs = actor?.system?.damageDefenses
+    if (!defs) return (actor?.system?.combat?.dr?.value ?? 0) > 0
+    return (defs.globalDr ?? 0) > 0 || Object.values(defs.drByType ?? {}).some((v) => (Number(v) || 0) > 0)
+  }
+
+  /**
+   * Récupère les composantes de dommages d'un message en conservant un éventuel bonus ajouté par hook (ex. BC de COC2).
+   * @param {ChatMessage} message
+   * @param {number} total
+   * @returns {Array<object>}
+   */
+  static getEffectiveMessageParts(message, total) {
+    const rawParts = message?.system?.damageParts?.length > 0 ? message.system.damageParts : message?.rolls?.[0]?.options?.damageParts
+    const parts = normalizeDamageParts({ parts: rawParts, fallbackTotal: total })
+    if (!game.system.CONST.rules.cof2Critical && parts.length > 0) {
+      const partsSum = parts.reduce((sum, p) => sum + (Number(p.total) || 0), 0)
+      if (total !== partsSum) parts[0].total += total - partsSum
+    }
+    return parts
+  }
+
+  /**
+   * Formate en badges compacts (icône + valeur + infobulle) les affinités retournées par `computeEffectiveDamage`.
+   * @param {Array<object>} badges
+   * @returns {Array<{ kind: string, icon: string, label: string, tooltip: string }>}
+   */
+  static formatAffinityBadges(badges) {
+    const getTypeDef = (id) => (id && SYSTEM.DAMAGE_TYPES[id] ? SYSTEM.DAMAGE_TYPES[id] : null)
+    const getQualityDef = (id) => (id && SYSTEM.DAMAGE_QUALITIES[id] ? SYSTEM.DAMAGE_QUALITIES[id] : null)
+    const localizeType = (id) => {
+      const def = getTypeDef(id) ?? getQualityDef(id)
+      return def ? game.i18n.localize(def.label) : id || ""
+    }
+    return (badges ?? []).map((b) => {
+      const typeDef = getTypeDef(b.type)
+      const typeIcon = typeDef?.icon ?? ""
+      const typeLabel = localizeType(b.type)
+      switch (b.kind) {
+        case "immune":
+          return {
+            kind: b.kind,
+            icon: typeIcon,
+            label: "×0",
+            tooltip: game.i18n.format("CO.damageTraits.badges.immune", { type: typeLabel }),
+          }
+        case "resistant":
+          return {
+            kind: b.kind,
+            icon: typeIcon,
+            label: "×½",
+            tooltip: game.i18n.format("CO.damageTraits.badges.resistant", { type: typeLabel }),
+          }
+        case "vulnerable": {
+          const vulnIcon = typeIcon || (b.type === "magic" ? "fa-solid fa-wand-magic-sparkles" : getQualityDef(b.type) ? "fa-solid fa-star" : "fa-solid fa-triangle-exclamation")
+          return {
+            kind: b.kind,
+            icon: vulnIcon,
+            label: "×2",
+            tooltip: typeLabel ? `${game.i18n.localize("CO.damageTraits.badges.vulnerable")} (${typeLabel})` : game.i18n.localize("CO.damageTraits.badges.vulnerable"),
+          }
+        }
+        case "drTyped":
+          return {
+            kind: b.kind,
+            icon: typeIcon,
+            label: `-${b.value}`,
+            tooltip: `${game.i18n.format("CO.damageTraits.badges.dr", { value: b.value })} ${typeLabel}`,
+          }
+        case "dr":
+          return {
+            kind: b.kind,
+            icon: "fa-solid fa-shield",
+            label: `-${b.value}`,
+            tooltip: game.i18n.format("CO.damageTraits.badges.dr", { value: b.value }),
+          }
+        case "drBypassed":
+          return {
+            kind: b.kind,
+            icon: "fa-solid fa-shield",
+            label: "✕",
+            tooltip: game.i18n.localize("CO.damageTraits.badges.drBypassed"),
+          }
+        case "resistanceBypassed":
+          return {
+            kind: b.kind,
+            icon: typeIcon,
+            label: "✕",
+            tooltip: typeLabel
+              ? `${game.i18n.localize("CO.damageTraits.badges.resistanceBypassed")} (${typeLabel})`
+              : game.i18n.localize("CO.damageTraits.badges.resistanceBypassed"),
+          }
+        default:
+          return { kind: b.kind, icon: "", label: b.kind, tooltip: "" }
+      }
+    })
+  }
+
+  /**
+   * Génère le HTML des badges d'affinité compacts avec icône et infobulle.
+   * @param {Array<object>} badges
+   * @returns {string}
+   */
+  static renderAffinityBadgesHTML(badges) {
+    return ActionMessageData.formatAffinityBadges(badges)
+      .map((b) => {
+        const iconHtml = b.icon ? `<i class="${b.icon}"></i>` : ""
+        const tooltipAttr = b.tooltip ? `data-tooltip="${foundry.utils.escapeHTML(b.tooltip)}" data-tooltip-direction="UP"` : ""
+        return `<span class="affinity-badge affinity-${b.kind}" ${tooltipAttr}>${iconHtml}<span>${b.label}</span></span>`
+      })
+      .join("")
+  }
+
+  /**
+   * Recalcule et met à jour l'affichage des dommages et les badges d'affinité d'une ligne cible.
+   */
+  static refreshRowDamageDisplay(row, message, targetActor, total, multiplier, drChecked, isCritical = false) {
+    const dmgDisplay = row.querySelector(".target-damage")
+    if (!dmgDisplay) return
+
+    if (multiplier < 0) {
+      const targetDr = targetActor?.system?.combat?.dr?.value ?? (parseInt(row.dataset.targetDr) || 0)
+      ActionMessageData.updateDamageDisplay(dmgDisplay, total, multiplier, drChecked, targetDr)
+      const badgesEl = row.querySelector(".target-affinity-badges")
+      if (badgesEl) badgesEl.innerHTML = ""
+      return
+    }
+
+    const parts = ActionMessageData.getEffectiveMessageParts(message, total)
+    const result = computeEffectiveDamage({
+      parts,
+      defenses: targetActor?.system?.damageDefenses ?? {},
+      isCritical,
+      actionType: message?.system?.actionType || message?.rolls?.[0]?.options?.actionType || "melee",
+      isOpposedOrAuto: Boolean(message?.system?.isOpposedOrAuto || message?.rolls?.[0]?.options?.isOpposedOrAuto),
+      spellCritTotal: message?.system?.spellCritTotal ?? message?.rolls?.[0]?.options?.spellCritTotal ?? 0,
+      manualMultiplier: multiplier,
+      applyDr: drChecked,
+      cof2Critical: Boolean(game.system.CONST.rules.cof2Critical),
+    })
+
+    dmgDisplay.textContent = result.finalDamage === 0 ? "0" : `-${result.finalDamage}`
+    dmgDisplay.dataset.multiplier = multiplier
+
+    const badgesEl = row.querySelector(".target-affinity-badges")
+    if (badgesEl) {
+      badgesEl.innerHTML = ActionMessageData.renderAffinityBadgesHTML(result.badges)
     }
   }
 
@@ -990,17 +1200,24 @@ export default class ActionMessageData extends BaseMessageData {
       const img = target.document?.texture?.src ?? actor.img
       const drLabel = game.i18n.localize("CO.ui.dr")
       const drTooltip = game.i18n.localize("CO.ui.drText")
-      const initialDamage = Math.max(1, total - targetDr)
+      const hasAnyDr = ActionMessageData.targetHasAnyDr(actor)
+      const cof2Critical = Boolean(game.system.CONST.rules.cof2Critical)
       row.innerHTML = `
         <div class="target-info">
           ${img ? `<img class="target-portrait" src="${img}" alt="${actor.name}" height="28" width="28" />` : ""}
           <span class="target-name">${actor.name}</span>
-          <span class="target-damage" data-multiplier="1">-${initialDamage}</span>
+          <span class="target-damage" data-multiplier="1">-${total}</span>
           <button type="button" class="force-damage-btn" data-tooltip="${game.i18n.localize("CO.ui.editDamage")}" data-tooltip-direction="UP"><i class="fa-solid fa-pen"></i></button>
         </div>
+        <div class="target-affinity-badges"></div>
         <div class="target-controls">
           <div class="damage-multipliers">
-            <label class="target-dr-label" data-tooltip="${drTooltip}" data-tooltip-direction="UP">
+            ${
+              cof2Critical
+                ? `<label class="target-crit-label" data-tooltip="${game.i18n.localize("CO.damageTraits.badges.critical")}" data-tooltip-direction="UP">Crit <input type="checkbox" class="target-crit" /></label>`
+                : ""
+            }
+            <label class="target-dr-label" data-tooltip="${drTooltip}" data-tooltip-direction="UP" ${hasAnyDr ? "" : 'style="display:none"'}>
               ${drLabel}
               <input type="checkbox" class="target-dr" checked />
             </label>
@@ -1013,8 +1230,9 @@ export default class ActionMessageData extends BaseMessageData {
         </div>
       `
       targetList.appendChild(row)
+      ActionMessageData.refreshRowDamageDisplay(row, this.parent, actor, total, 1, true, false)
 
-      // Ajouter les listeners de multiplicateur et de RD pour les nouvelles lignes
+      // Ajouter les listeners de multiplicateur, critique et de RD pour les nouvelles lignes
       row.querySelectorAll(".multiplier-btn").forEach((btn) => {
         btn.addEventListener("click", (event) => {
           event.preventDefault()
@@ -1025,12 +1243,21 @@ export default class ActionMessageData extends BaseMessageData {
           const multiplier = parseFloat(btn.dataset.multiplier)
           const drCheckbox = row.querySelector(".target-dr")
           const drChecked = drCheckbox?.checked ?? true
-          const dmgDisplay = row.querySelector(".target-damage")
-          if (dmgDisplay) {
-            ActionMessageData.updateDamageDisplay(dmgDisplay, total, multiplier, drChecked, targetDr)
-          }
+          const critChecked = row.querySelector(".target-crit")?.checked ?? false
+          ActionMessageData.refreshRowDamageDisplay(row, this.parent, actor, total, multiplier, drChecked, critChecked)
         })
       })
+
+      const critCheckbox = row.querySelector(".target-crit")
+      if (critCheckbox) {
+        critCheckbox.addEventListener("change", () => {
+          if (row.classList.contains("manual")) return
+          const activeBtn = row.querySelector(".multiplier-btn.active")
+          const multiplier = activeBtn ? parseFloat(activeBtn.dataset.multiplier) : 1
+          const drChecked = row.querySelector(".target-dr")?.checked ?? true
+          ActionMessageData.refreshRowDamageDisplay(row, this.parent, actor, total, multiplier, drChecked, critCheckbox.checked)
+        })
+      }
 
       const drCheckbox = row.querySelector(".target-dr")
       if (drCheckbox) {
@@ -1045,7 +1272,8 @@ export default class ActionMessageData extends BaseMessageData {
           }
           const activeBtn = row.querySelector(".multiplier-btn.active")
           const multiplier = activeBtn ? parseFloat(activeBtn.dataset.multiplier) : 1
-          ActionMessageData.updateDamageDisplay(dmgDisplay, total, multiplier, drCheckbox.checked, targetDr)
+          const critChecked = row.querySelector(".target-crit")?.checked ?? false
+          ActionMessageData.refreshRowDamageDisplay(row, this.parent, actor, total, multiplier, drCheckbox.checked, critChecked)
         })
       }
 

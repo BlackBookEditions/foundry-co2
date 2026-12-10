@@ -788,7 +788,7 @@
       "totalBonus": "Bonus total",
       "total": "Total",
       "dr": "RD",
-      "drText": "Prendre en compte la résistance aux dommages",
+      "drText": "Prendre en compte la réduction des dommages (RD)",
       "temp": "Temp.",
       "tempText": "Les dommages sont temporaires",
       "applyDamage": "Appliquer les dommages",
@@ -1162,7 +1162,11 @@
         "skill": "Jet de compétence",
         "state": "État",
         "bonusDice": "Dé bonus",
-        "malusDice": "Dé malus"
+        "malusDice": "Dé malus",
+        "damageReduction": "RD typée",
+        "damageResistance": "Résistance aux DM",
+        "damageImmunity": "Immunité aux DM",
+        "damageVulnerability": "Vulnérabilité aux DM"
       },
       "target": {
         "agi": "Agilité",
@@ -1351,7 +1355,85 @@
       "slashing": "Tranchants",
       "piercing": "Perforants",
       "bludgeoning": "Contondants",
-      "magic": "Magiques"
+      "magic": "Magiques",
+      "fire": "Feu",
+      "cold": "Froid",
+      "acid": "Acide",
+      "lightning": "Électricité",
+      "poison": "Poison",
+      "sacred": "Sacré",
+      "necrotic": "Nécrotique",
+      "mental": "Mental",
+      "sonic": "Son",
+      "falling": "Chute",
+      "group": {
+        "physical": "Tous les dégâts physiques",
+        "elemental": "Tous les dégâts élémentaires",
+        "special": "Autres types de dégâts",
+        "qualities": "Qualités d'attaque",
+        "allPhysical": "Tous physiques",
+        "allElemental": "Tous élémentaires"
+      },
+      "groupLabel": {
+        "physical": "Physiques",
+        "elemental": "Élémentaires",
+        "special": "Spéciaux"
+      },
+      "inherit": "Hériter de l'objet / Aucun",
+      "parts": "Composantes de dommages",
+      "addPart": "Ajouter une composante",
+      "bonusDice": "Dés bonus (non doublés en critique)",
+      "qualities": "Qualités",
+      "quality": {
+        "magic": "Magique",
+        "silver": "Argent",
+        "coldIron": "Fer froid",
+        "blessed": "Béni / Sacré",
+        "unholy": "Maléfique"
+      },
+      "bypass": {
+        "magic": "Magique",
+        "silver": "Argent",
+        "coldIron": "Fer froid",
+        "blessed": "Béni / Sacré",
+        "unholy": "Maléfique",
+        "fire": "Feu"
+      }
+    },
+    "damageTraits": {
+      "title": "Défenses & Traits de dégâts",
+      "reductions": {
+        "label": "Réduction des dommages",
+        "dialogTitle": "Configurer la Réduction des dommages (RD)",
+        "globalHint": "RD globale (saisie sur la fiche)"
+      },
+      "resistances": {
+        "label": "Résistances (÷2)",
+        "dialogTitle": "Configurer les Résistances aux dommages (÷2)"
+      },
+      "immunities": {
+        "label": "Immunités (×0)",
+        "dialogTitle": "Configurer les Immunités aux dommages (×0)"
+      },
+      "vulnerabilities": {
+        "label": "Vulnérabilités (×2)",
+        "dialogTitle": "Configurer les Vulnérabilités aux dommages (×2)"
+      },
+      "bypasses": "Contournements / Exceptions (« sauf »)",
+      "custom": "Spécial / Personnalisé",
+      "customPlaceholder": "Ex. Régénération bloquée par le feu",
+      "fromEffect": "Actif via : {source}",
+      "none": "Aucun",
+      "badges": {
+        "immune": "Immunisé {type} (×0)",
+        "resistant": "Résistant {type} (÷2)",
+        "vulnerable": "Vulnérable (×2)",
+        "dr": "RD {value}",
+        "drBypassed": "RD contournée",
+        "resistanceBypassed": "Résistance contournée",
+        "critical": "Calcule les dommages critiques",
+        "bonusDice": "Dés non doublés en critique"
+      }
     },
     "size": {
       "tiny": "Minuscule",

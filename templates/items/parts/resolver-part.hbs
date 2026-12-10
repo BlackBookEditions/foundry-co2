@@ -37,6 +37,14 @@
         <input name="system.actions.{{idx}}.resolvers.{{id}}.dmg.formula" type="text" value="{{r.dmg.formula}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
       </div>
     </div>
+    <div class="form-group damage-type-row">
+      <label>{{localize "CO.label.long.damagetype"}}</label>
+      <div class="form-fields">
+        <select name="system.actions.{{idx}}.resolvers.{{id}}.dmg.type" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
+          {{selectOptions @root.choiceDamageTypes selected=r.dmg.type localize=true blank=(localize "CO.damage.inherit")}}
+        </select>
+      </div>
+    </div>
   {{/if}}
   {{#if (eq r.type @root.choiceResolverTypes.save.id) }}
             <div class="form-group save">
@@ -66,6 +74,9 @@
               </label>
               <div class="form-fields">
                 <input name="system.actions.{{idx}}.resolvers.{{id}}.dmg.formula" type="text" value="{{r.dmg.formula}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
+                <select name="system.actions.{{idx}}.resolvers.{{id}}.dmg.type" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
+                  {{selectOptions @root.choiceDamageTypes selected=r.dmg.type localize=true blank=(localize "CO.damage.inherit")}}
+                </select>
                 <label class="checkbox">
                   <input type="checkbox" name="system.actions.{{idx}}.resolvers.{{id}}.halfDmgOnSave" {{checked r.halfDmgOnSave}} {{#if @root.locked}}class="disabled"{{/if}}/>
                   {{localize "CO.ui.halfDmgOnSave"}}
@@ -78,7 +89,40 @@
     {{! Damages }}
     <div class="form-group-stacked damages">
       <label>{{localize "CO.ui.dmg"}}</label>
-      <input name="system.actions.{{idx}}.resolvers.{{id}}.dmg.formula" type="text" value="{{r.dmg.formula}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
+      <div class="form-fields">
+        <input name="system.actions.{{idx}}.resolvers.{{id}}.dmg.formula" type="text" value="{{r.dmg.formula}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
+        <select name="system.actions.{{idx}}.resolvers.{{id}}.dmg.type" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
+          {{selectOptions @root.choiceDamageTypes selected=r.dmg.type localize=true blank=(localize "CO.damage.inherit")}}
+        </select>
+      </div>
+    </div>
+  {{/if}}
+  {{! Additional damage parts (composite damage & bonus dice) }}
+  {{#if (or (eq r.type @root.choiceResolverTypes.attack.id) (eq r.type @root.choiceResolverTypes.auto.id) (eq r.type @root.choiceResolverTypes.save.id))}}
+    <div class="form-group-stacked damage-parts-section">
+      <label class="damage-parts-header">
+        <span>{{localize "CO.damage.parts"}}</span>
+        {{#if @root.unlocked}}
+          <button type="button" class="add-damage-part-btn" data-action="addDamagePart" data-tooltip="{{localize 'CO.damage.addPart'}}">
+            <i class="fas fa-plus"></i> {{localize "CO.damage.addPart"}}
+          </button>
+        {{/if}}
+      </label>
+      {{#each r.damageParts as |part pIdx|}}
+        <div class="damage-part form-fields" data-part-index="{{pIdx}}">
+          <input name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.formula" type="text" value="{{part.formula}}" placeholder="1d6" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
+          <select name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.damageType" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
+            {{selectOptions @root.choiceDamageTypes selected=part.damageType localize=true blank=(localize "CO.damage.inherit")}}
+          </select>
+          <label class="checkbox" data-tooltip="{{localize 'CO.damage.bonusDice'}}">
+            <input type="checkbox" name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.isBonusDice" {{checked part.isBonusDice}} {{#if @root.locked}}class="disabled"{{/if}}/>
+            {{localize "CO.damage.bonusDice"}}
+          </label>
+          {{#if @root.unlocked}}
+            <button type="button" class="delete-damage-part-btn" data-action="deleteDamagePart"><i class="fas fa-trash"></i></button>
+          {{/if}}
+        </div>
+      {{/each}}
     </div>
   {{/if}}
   {{! Heal }}

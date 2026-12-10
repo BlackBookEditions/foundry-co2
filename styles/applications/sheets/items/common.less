@@ -159,6 +159,42 @@
         flex: 1;
         max-height: calc(100% - 42px);
       }
+
+      .damage-parts-section {
+        .damage-parts-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+        }
+
+        .add-damage-part-btn {
+          width: auto;
+          height: 22px;
+          padding: 0 8px;
+          font-size: var(--font-size-11);
+        }
+
+        .damage-part {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin-top: 4px;
+
+          input[type="text"] {
+            flex: 1;
+          }
+
+          select {
+            flex: 1;
+          }
+
+          .delete-damage-part-btn {
+            flex: 0 0 auto;
+            width: auto;
+          }
+        }
+      }
     }
   }
 }

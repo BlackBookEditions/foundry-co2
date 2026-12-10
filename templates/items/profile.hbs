@@ -128,6 +128,12 @@
                             {{#if (eq m.subtype 'malusDice')}}
                                 {{selectOptions @root.choiceModifierMalusDiceTargets selected=m.target localize=true}}
                             {{/if}}
+                            {{#if (or (eq m.subtype 'damageReduction') (eq m.subtype 'damageResistance') (eq m.subtype 'damageImmunity'))}}
+                                {{selectOptions @root.choiceModifierDamageTargets selected=m.target localize=true}}
+                            {{/if}}
+                            {{#if (eq m.subtype 'damageVulnerability')}}
+                                {{selectOptions @root.choiceModifierVulnerabilityTargets selected=m.target localize=true}}
+                            {{/if}}
                         </select>
                     </div>
                     <div class="form-group">

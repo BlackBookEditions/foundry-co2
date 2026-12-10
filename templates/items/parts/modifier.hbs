@@ -34,8 +34,21 @@
       {{#if (eq m.subtype "malusDice")}}
         {{selectOptions @root.choiceModifierMalusDiceTargets selected=m.target localize=true}}
       {{/if}}
+      {{#if (or (eq m.subtype "damageReduction") (eq m.subtype "damageResistance") (eq m.subtype "damageImmunity"))}}
+        {{selectOptions @root.choiceModifierDamageTargets selected=m.target localize=true}}
+      {{/if}}
+      {{#if (eq m.subtype "damageVulnerability")}}
+        {{selectOptions @root.choiceModifierVulnerabilityTargets selected=m.target localize=true}}
+      {{/if}}
     </select>
   </div>
+  {{#if (and (eq m.subtype "combat") (or (eq m.target "damMelee") (eq m.target "damRanged") (eq m.target "damMagic")))}}
+    <div class="form-group">
+      <select name="system.actions.{{idx}}.modifiers.{{id}}.damageType" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
+        {{selectOptions @root.choiceModifierDamageBonusTypes selected=m.damageType localize=true blank=(localize "CO.damage.inherit")}}
+      </select>
+    </div>
+  {{/if}}
   <div class="form-group">
     <input name="system.actions.{{idx}}.modifiers.{{id}}.value" data-filter-type="{{#if m.allowsDiceFormula}}dice-formula{{else}}no-dice-formula{{/if}}" type="text" value="{{m.value}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
   </div>

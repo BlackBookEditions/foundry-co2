@@ -16,3 +16,17 @@ export class CompanionCombatValue extends BaseValue {
     return schema
   }
 }
+
+/**
+ * Valeur de réduction des dommages (RD) pour Rencontre / Compagnon.
+ */
+export class CompanionDamageReductionValue extends CompanionCombatValue {
+  static defineSchema() {
+    const fields = foundry.data.fields
+    const schema = super.defineSchema()
+    schema.byType = new fields.ObjectField({ required: true, initial: {} })
+    schema.bypasses = new fields.SetField(new fields.StringField({ required: false, blank: true }))
+    schema.custom = new fields.StringField({ required: false, blank: true, initial: "" })
+    return schema
+  }
+}

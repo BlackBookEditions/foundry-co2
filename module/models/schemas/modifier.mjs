@@ -18,9 +18,10 @@ export class Modifier extends foundry.abstract.DataModel {
       source: new fields.DocumentUUIDField(),
       type: new fields.StringField({ required: true, choices: SYSTEM.MODIFIERS_TYPE, initial: "equipment" }),
       subtype: new fields.StringField({ required: true, choices: SYSTEM.MODIFIERS_SUBTYPE, initial: "ability" }),
-      target: new fields.StringField({ required: true, choices: SYSTEM.MODIFIERS_TARGET, initial: "agi" }),
+      target: new fields.StringField({ required: true, initial: "agi" }),
       apply: new fields.StringField({ required: true, choices: SYSTEM.MODIFIERS_APPLY, initial: "self" }),
       value: new fields.StringField({ required: true, initial: "0" }),
+      damageType: new fields.StringField({ required: false, blank: true, initial: "" }),
       choiceGroup: new fields.NumberField({ required: true, initial: 0, integer: true, min: 0 }),
       additionalInfos: new fields.StringField({ required: true, blank: true }), // Initial value is an empty string
     }

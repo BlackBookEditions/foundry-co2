@@ -5,6 +5,7 @@ import CustomEffectData from "./custom-effect.mjs"
 import { CORoll } from "../../documents/roll.mjs"
 import CoChat from "../../chat.mjs"
 import { cleanFormulaSigns } from "../../helpers/formula-signs.mjs"
+import { normalizeDamageParts } from "../../helpers/damage-rules.mjs"
 
 /**
  * Resolver
@@ -25,6 +26,16 @@ export class Resolver extends foundry.abstract.DataModel {
       malusDiceAdd: new fields.BooleanField({ initial: false }),
       skill: new fields.ObjectField(),
       dmg: new fields.ObjectField(),
+      damageParts: new fields.ArrayField(
+        new fields.SchemaField({
+          label: new fields.StringField({ required: false, blank: true, initial: "" }),
+          formula: new fields.StringField({ required: false, blank: true, initial: "" }),
+          damageType: new fields.StringField({ required: false, blank: true, initial: "" }),
+          qualities: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+          isBonusDice: new fields.BooleanField({ initial: false }),
+        }),
+        { required: false, initial: [] },
+      ),
       target: new fields.SchemaField({
         type: new fields.StringField({ required: true, choices: SYSTEM.RESOLVER_TARGET, initial: SYSTEM.RESOLVER_TARGET.none.id }),
         number: new fields.StringField({ required: true, nullable: false, initial: "0" }),
@@ -179,6 +190,8 @@ export class Resolver extends foundry.abstract.DataModel {
 
     if (CONFIG.debug.co2?.resolvers) console.debug(Utils.log("Resolver attack - Targets", targets))
 
+    const configuredDamageParts = this.getConfiguredDamageParts(item)
+
     const attack = await actor.rollAttack(item, {
       auto: false,
       type,
@@ -188,6 +201,7 @@ export class Resolver extends foundry.abstract.DataModel {
       skillFormula: skillFormulaEvaluated,
       skillFormulaSource: skillFormula,
       damageFormula: damageFormulaEvaluated,
+      damageParts: configuredDamageParts,
       skillFormulaTooltip,
       damageFormulaTooltip,
       critical: this.skill.crit,
@@ -259,7 +273,7 @@ export class Resolver extends foundry.abstract.DataModel {
     const damageFormulaTooltip = this.dmg.formula
 
     // Gestion des dommages automatiques uniquement si la formule est définie
-    if (this.dmg.formula && this.dmg.formula !== "" && this.dmg.formula !== "0") {
+    if (this.hasDamageFormulaDefined) {
       // Gestion des cibles
       const targets = this.getResolverTargets(actor, action.actionName, { item })
       if (this.shouldBlockMissingTargets(targets)) {
@@ -273,11 +287,14 @@ export class Resolver extends foundry.abstract.DataModel {
 
       if (CONFIG.debug.co2?.resolvers) console.debug(Utils.log("Resolver auto - Targets", targets))
 
+      const configuredDamageParts = this.getConfiguredDamageParts(item)
       const attack = await actor.rollAttack(item, {
         auto: true,
         type: "damage",
         actionName: action.label,
+        actionType: action.type,
         damageFormula: damageFormulaEvaluated,
+        damageParts: configuredDamageParts,
         damageFormulaTooltip,
         bonusDice: this.bonusDiceAdd === true ? 1 : 0,
         malusDice: this.malusDiceAdd === true ? 1 : 0,
@@ -363,20 +380,51 @@ export class Resolver extends foundry.abstract.DataModel {
     const displayDifficulty = game.settings.get("co2", "displayDifficulty")
     showDifficulty = displayDifficulty === "all" || (displayDifficulty === "gm" && game.user.isGM)
 
-    // Jet de dommages si une formule est définie
+    // Jet de dommages si une formule ou une composante est définie
     let dmgRoll = null
     let dmgTotal = null
     let dmgFormula = null
     let dmgTooltip = null
-    const hasDmgFormula = this.dmg?.formula && this.dmg.formula !== "" && this.dmg.formula !== "0"
-    if (hasDmgFormula) {
-      let damageFormula = this.dmg.formula
-      damageFormula = Utils.evaluateFormulaCustomValues(actor, damageFormula, item.uuid)
-      damageFormula = cleanFormulaSigns(Roll.replaceFormulaData(damageFormula, actor.getRollData()))
-      dmgRoll = await new CORoll(damageFormula).evaluate()
-      dmgTotal = dmgRoll.total
-      dmgFormula = damageFormula
-      dmgTooltip = await dmgRoll.getTooltip()
+    let evaluatedDamageParts = []
+    if (this.hasDamageFormulaDefined) {
+      const configuredParts = this.getConfiguredDamageParts(item)
+      const partRolls = []
+      for (const part of configuredParts) {
+        if (!part.formula || part.formula === "0") continue
+        let partFormula = Utils.evaluateFormulaCustomValues(actor, part.formula, item.uuid)
+        partFormula = cleanFormulaSigns(Roll.replaceFormulaData(partFormula, actor.getRollData()))
+        const partRoll = await new CORoll(partFormula).evaluate()
+        const typeLabel = part.damageType && SYSTEM.DAMAGE_TYPES[part.damageType] ? game.i18n.localize(SYSTEM.DAMAGE_TYPES[part.damageType].label) : part.damageType || ""
+        const sourceLabel = part.label && part.label !== item?.name ? part.label : ""
+        const partFlavor = sourceLabel && typeLabel ? `${typeLabel} (${sourceLabel})` : typeLabel || sourceLabel || ""
+        if (partFlavor) {
+          for (const die of partRoll.dice) {
+            if (!die.options.flavor) die.options.flavor = partFlavor
+          }
+        }
+        partRolls.push(partRoll)
+        evaluatedDamageParts.push({
+          ...part,
+          formula: partFormula,
+          total: partRoll.total,
+        })
+      }
+      if (partRolls.length > 0) {
+        if (partRolls.length === 1) {
+          dmgRoll = partRolls[0]
+        } else {
+          const { OperatorTerm } = foundry.dice.terms
+          const combinedTerms = []
+          partRolls.forEach((pr, idx) => {
+            if (idx > 0) combinedTerms.push(new OperatorTerm({ operator: "+" }))
+            combinedTerms.push(...pr.terms)
+          })
+          dmgRoll = CORoll.fromTerms(combinedTerms)
+        }
+        dmgTotal = dmgRoll.total
+        dmgFormula = dmgRoll.formula
+        dmgTooltip = await dmgRoll.getTooltip()
+      }
     }
 
     // Création de l'éventuel custom effect
@@ -419,6 +467,7 @@ export class Resolver extends foundry.abstract.DataModel {
       dmgTotal,
       dmgFormula,
       dmgTooltip,
+      damageParts: evaluatedDamageParts,
       halfDmgOnSave: this.halfDmgOnSave,
     })
     if (!save) return false
@@ -643,6 +692,45 @@ export class Resolver extends foundry.abstract.DataModel {
   }
 
   get hasDamageFormulaDefined() {
+    if (this.damageParts?.some((p) => p.formula && p.formula !== "" && p.formula !== "0")) return true
     return this.dmg.formula && this.dmg.formula !== "" && this.dmg.formula !== "0"
+  }
+
+  /**
+   * Retourne les composantes de dommages configurées sur ce resolver, avec repli sur
+   * `dmg.formula` / `dmg.type` et sur `item.system.damagetype` / `item.system.damageQualities`.
+   *
+   * @param {COItem|null} [item=null] L'objet propriétaire du resolver.
+   * @returns {Array<{ label: string, formula: string, total: number, damageType: string, qualities: string[], isBonusDice: boolean }>}
+   */
+  getConfiguredDamageParts(item = null) {
+    const itemType = item?.system?.damagetype ?? ""
+    const itemQualities = item?.system?.damageQualities ? [...item.system.damageQualities] : []
+
+    const parts = []
+    if (this.dmg?.formula && this.dmg.formula !== "0") {
+      parts.push({
+        label: item?.name || "",
+        formula: this.dmg.formula,
+        total: 0,
+        damageType: this.dmg.type || itemType,
+        qualities: [...new Set([...(this.dmg.qualities ?? []), ...itemQualities])],
+        isBonusDice: false,
+      })
+    }
+
+    for (const part of this.damageParts ?? []) {
+      if (!part?.formula || part.formula === "0") continue
+      parts.push({
+        label: part.label || item?.name || "",
+        formula: part.formula,
+        total: 0,
+        damageType: part.damageType || itemType,
+        qualities: [...new Set([...(part.qualities ?? []), ...itemQualities])],
+        isBonusDice: Boolean(part.isBonusDice),
+      })
+    }
+
+    return normalizeDamageParts({ parts })
   }
 }
