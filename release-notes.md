@@ -7,6 +7,12 @@
   Ce fichier est destiné aux joueuses et joueurs : il complète le CHANGELOG.md, qui reste le  journal exhaustif et technique.
 -->
 
+# 2.5.2
+
+## Corrections
+
+- Le monde ne reste plus bloqué au chargement quand le serveur de statistiques (comptage anonyme des mondes actifs) est lent ou injoignable.
+
 # 2.5.1
 
 ## Améliorations
