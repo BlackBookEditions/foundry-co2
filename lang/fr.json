@@ -1367,9 +1367,9 @@
       "sonic": "Son",
       "falling": "Chute",
       "group": {
-        "physical": "Tous les dégâts physiques",
-        "elemental": "Tous les dégâts élémentaires",
-        "special": "Autres types de dégâts",
+        "physical": "Tous les dommages physiques",
+        "elemental": "Tous les dommages élémentaires",
+        "special": "Autres types de dommages",
         "qualities": "Qualités d'attaque",
         "allPhysical": "Tous physiques",
         "allElemental": "Tous élémentaires"
@@ -1401,7 +1401,7 @@
       }
     },
     "damageTraits": {
-      "title": "Défenses & Traits de dégâts",
+      "title": "Défenses & Traits de dommages",
       "reductions": {
         "label": "Réduction des dommages",
         "dialogTitle": "Configurer la Réduction des dommages (RD)",
@@ -1419,7 +1419,8 @@
         "label": "Vulnérabilités (×2)",
         "dialogTitle": "Configurer les Vulnérabilités aux dommages (×2)"
       },
-      "bypasses": "Contournements / Exceptions (« sauf »)",
+      "bypasses": "Exceptions (« sauf »)",
+      "groupBypasses": "Sauf :",
       "custom": "Spécial / Personnalisé",
       "customPlaceholder": "Ex. Régénération bloquée par le feu",
       "fromEffect": "Actif via : {source}",
@@ -1431,6 +1432,7 @@
         "dr": "RD {value}",
         "drBypassed": "RD contournée",
         "resistanceBypassed": "Résistance contournée",
+        "immunityBypassed": "Immunité contournée",
         "critical": "Calcule les dommages critiques",
         "bonusDice": "Dés non doublés en critique"
       }

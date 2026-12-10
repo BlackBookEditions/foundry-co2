@@ -13,10 +13,13 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
       resistances: new fields.SchemaField({
         values: new fields.SetField(new fields.StringField({ required: false, blank: true })),
         bypasses: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+        bypassesByGroup: new fields.ObjectField({ initial: () => ({}) }),
         custom: new fields.StringField({ required: false, blank: true, initial: "" }),
       }),
       immunities: new fields.SchemaField({
         values: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+        bypasses: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+        bypassesByGroup: new fields.ObjectField({ initial: () => ({}) }),
         custom: new fields.StringField({ required: false, blank: true, initial: "" }),
       }),
       vulnerabilities: new fields.SchemaField({
@@ -162,7 +165,10 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
       drBypasses: dr?.bypasses ?? [],
       resistances: traits?.resistances?.values ?? [],
       resistanceBypasses: traits?.resistances?.bypasses ?? [],
+      resistanceBypassesByGroup: traits?.resistances?.bypassesByGroup ?? {},
       immunities: traits?.immunities?.values ?? [],
+      immunityBypasses: traits?.immunities?.bypasses ?? [],
+      immunityBypassesByGroup: traits?.immunities?.bypassesByGroup ?? {},
       vulnerabilities: traits?.vulnerabilities?.values ?? [],
       modifiers: {
         reductions,
@@ -174,6 +180,7 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
       groups: {
         physical: SYSTEM.DAMAGE_GROUPS.physical.types,
         elemental: SYSTEM.DAMAGE_GROUPS.elemental.types,
+        special: SYSTEM.DAMAGE_GROUPS.special.types,
       },
     })
   }

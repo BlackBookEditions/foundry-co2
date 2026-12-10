@@ -954,6 +954,15 @@ export default class ActionMessageData extends BaseMessageData {
               ? `${game.i18n.localize("CO.damageTraits.badges.resistanceBypassed")} (${typeLabel})`
               : game.i18n.localize("CO.damageTraits.badges.resistanceBypassed"),
           }
+        case "immunityBypassed":
+          return {
+            kind: b.kind,
+            icon: typeIcon,
+            label: "✕",
+            tooltip: typeLabel
+              ? `${game.i18n.localize("CO.damageTraits.badges.immunityBypassed")} (${typeLabel})`
+              : game.i18n.localize("CO.damageTraits.badges.immunityBypassed"),
+          }
         default:
           return { kind: b.kind, icon: "", label: b.kind, tooltip: "" }
       }

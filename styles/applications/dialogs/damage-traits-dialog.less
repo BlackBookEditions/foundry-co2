@@ -1,4 +1,16 @@
 &.damage-traits-dialog {
+  input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+
+    &:disabled {
+      background: transparent;
+    }
+  }
+
   .damage-traits-form {
     display: flex;
     flex-direction: column;
@@ -38,6 +50,29 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
+    }
+
+    .group-bypasses-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(128, 128, 128, 0.3);
+
+      .group-bypasses-label {
+        font-size: var(--font-size-11);
+        font-weight: bold;
+        opacity: 0.85;
+        white-space: nowrap;
+        padding-top: 2px;
+      }
+
+      .group-bypasses-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+      }
     }
   }
 

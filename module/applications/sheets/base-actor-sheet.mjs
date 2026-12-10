@@ -945,17 +945,24 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
       return id
     }
 
+    const findGroupId = (typeId) => {
+      for (const [groupId, groupDef] of Object.entries(SYSTEM.DAMAGE_GROUPS)) {
+        if (groupDef.types?.includes(typeId)) return groupId
+      }
+      return null
+    }
+
     const collapseGroups = (ids) => {
       const set = new Set(ids)
       const labels = []
       for (const groupId of ["physical", "elemental"]) {
         const group = SYSTEM.DAMAGE_GROUPS[groupId]
         if (group && group.types.every((t) => set.has(t))) {
-          labels.push(localize(`CO.damage.group.${groupId === "physical" ? "allPhysical" : "allElemental"}`))
+          labels.push({ text: localize(`CO.damage.group.${groupId === "physical" ? "allPhysical" : "allElemental"}`), groupId })
           group.types.forEach((t) => set.delete(t))
         }
       }
-      for (const id of set) labels.push(formatTypeLabel(id))
+      for (const id of set) labels.push({ text: formatTypeLabel(id), groupId: findGroupId(id) })
       return labels
     }
 
@@ -980,17 +987,19 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
       reductions.push({ text: actorData.combat.dr.custom, fromEffect: false })
     }
 
-    const buildRow = (mode, values, bypasses = [], custom = "") => {
+    const buildRow = (mode, values, bypasses = [], bypassesByGroup = {}, custom = "") => {
       const srcMap = sources[mode] ?? {}
       const baseValues = [...values].filter((v) => !(srcMap[v]?.length > 0))
       const effectValues = [...values].filter((v) => srcMap[v]?.length > 0)
 
       const pills = []
-      const baseLabels = collapseGroups(baseValues)
-      const excText = bypasses.length > 0 ? ` (sauf ${bypasses.map(formatTypeLabel).join(", ")})` : ""
-      baseLabels.forEach((lbl, idx) => {
-        pills.push({ text: `${lbl}${idx === 0 ? excText : ""}`, fromEffect: false })
-      })
+      const baseEntries = collapseGroups(baseValues)
+      for (const { text, groupId } of baseEntries) {
+        const groupBypasses = groupId && Array.isArray(bypassesByGroup?.[groupId]) ? bypassesByGroup[groupId] : []
+        const mergedExc = [...new Set([...(bypasses ?? []), ...groupBypasses])]
+        const excText = mergedExc.length > 0 ? ` (sauf ${mergedExc.map(formatTypeLabel).join(", ")})` : ""
+        pills.push({ text: `${text}${excText}`, fromEffect: false })
+      }
       for (const id of effectValues) {
         pills.push({
           text: `${formatTypeLabel(id)} ✦`,
@@ -1010,9 +1019,9 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     }
 
     const rows = [
-      buildRow("resistances", defenses.resistances, defenses.resistanceBypasses, actorData.damageTraits?.resistances?.custom ?? ""),
-      buildRow("immunities", defenses.immunities, [], actorData.damageTraits?.immunities?.custom ?? ""),
-      buildRow("vulnerabilities", defenses.vulnerabilities, [], actorData.damageTraits?.vulnerabilities?.custom ?? ""),
+      buildRow("resistances", defenses.resistances, defenses.resistanceBypasses, defenses.resistanceBypassesByGroup, actorData.damageTraits?.resistances?.custom ?? ""),
+      buildRow("immunities", defenses.immunities, defenses.immunityBypasses, defenses.immunityBypassesByGroup, actorData.damageTraits?.immunities?.custom ?? ""),
+      buildRow("vulnerabilities", defenses.vulnerabilities, [], {}, actorData.damageTraits?.vulnerabilities?.custom ?? ""),
     ]
 
     return {
