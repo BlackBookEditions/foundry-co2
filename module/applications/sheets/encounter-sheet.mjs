@@ -419,19 +419,8 @@ export default class COEncounterSheet extends COBaseActorSheet {
         // Crée le contenant + copie ses objets sur la rencontre et re-cible les liens
         return await this.actor.addContainer(item)
       case SYSTEM.ITEM_TYPE.equipment.id:
-        // Gestion des équipements empilables : fusionner si l'item existe déjà
-        if (item.system.properties?.stackable) {
-          const existingItem = this.actor.items.find((i) => i.system.slug === item.system.slug)
-          if (existingItem) {
-            let quantity = existingItem.system.quantity.current + item.system.quantity.current
-            if (existingItem.system.quantity.max) {
-              quantity = Math.min(quantity, existingItem.system.quantity.max)
-            }
-            await existingItem.update({ "system.quantity.current": quantity })
-            return existingItem
-          }
-        }
-        return await Item.implementation.create(item.toObject(), { parent: this.actor })
+        // Même règle d'empilement que pour un personnage
+        return await fromUuid(await this.actor.addEquipment(item))
       default:
         return await Item.implementation.create(item.toObject(), { parent: this.actor })
     }

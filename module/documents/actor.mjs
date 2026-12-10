@@ -8,6 +8,7 @@ import { resolveStatusId } from "../helpers/status-rules.mjs"
 import { summarizeSelectedSkillBonuses } from "../helpers/skill-bonuses.mjs"
 import { cleanFormulaSigns } from "../helpers/formula-signs.mjs"
 import { playItemCardAnimation } from "../helpers/automated-animations.mjs"
+import { fillStack, hasStackRoom } from "../helpers/stacks.mjs"
 
 /**
  * @class COActor
@@ -1597,10 +1598,10 @@ export default class COActor extends Actor {
   }
 
   /**
-   * Add an equipment as an embedded item
+   * Ajoute un équipement à l'acteur. Un objet empilable complète d'abord une pile existante qui a encore de la place ; le surplus éventuel forme une nouvelle pile.
    * @param {COItem} equipment
    * @param {string|null} [container=null] UUID du contenant dans lequel ranger l'objet (ou null s'il est libre)
-   * Retourne {number} id of the created path
+   * @returns {Promise<string>} UUID de l'objet créé, ou de la pile complétée si elle a tout absorbé
    */
   async addEquipment(equipment, container = null) {
     let equipmentData = equipment.toObject()
@@ -1613,17 +1614,17 @@ export default class COActor extends Actor {
     const targetContainer = container || null
     const existing = this.items.find((i) => {
       if (i.type !== SYSTEM.ITEM_TYPE.equipment.id || i.system.slug !== equipmentData.system.slug) return false
+      if (!i.system.properties?.stackable || !hasStackRoom(i.system.quantity)) return false
       let itemContainer = i.system.container || null
       if (itemContainer && !this.items.get(foundry.utils.parseUuid(itemContainer).id)) itemContainer = null
       return itemContainer === targetContainer
     })
-    if (existing?.system?.properties?.stackable) {
-      let quantity = existing.system.quantity.current + equipmentData.system.quantity.current
-      if (existing.system.quantity.max) {
-        quantity = Math.min(quantity, existing.system.quantity.max)
-      }
-      await existing.update({ "system.quantity.current": quantity })
-      return existing.uuid
+    if (existing) {
+      const { total, surplus } = fillStack(existing.system.quantity, equipmentData.system.quantity.current)
+      await existing.update({ "system.quantity.current": total })
+      if (surplus === 0) return existing.uuid
+      // La pile est pleine : le surplus est créé à part
+      equipmentData.system.quantity.current = surplus
     }
 
     // Création de l'objet

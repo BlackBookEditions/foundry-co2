@@ -1,3 +1,11 @@
+# 2.5.3
+
+## Corrections
+
+- Objets empilables avec une quantité maximale (Carquois de flèches, Ration…) : le surplus n'est plus perdu quand la pile de destination est pleine. La pile est complétée et le reste forme une seconde pile. Par exemple, donner 15 flèches à un personnage qui en a 12 sur 20 lui laisse un carquois de 20 et un de 7, au lieu d'un seul de 20. La règle vaut pour les échanges entre acteurs, les ajouts depuis un compendium, les contenants et les rencontres.
+- Contenant plein : un objet venant d'un autre acteur et déposé sur un contenant plein va dans l'inventaire libre, au lieu de disparaître. Une unité déplacée avec MAJ vers un contenant plein reste à sa place.
+- API : `actor.addEquipment()` renvoie l'UUID de la nouvelle pile quand il y a un surplus, celui de la pile complétée sinon.
+
 # 2.5.2
 
 ## Corrections

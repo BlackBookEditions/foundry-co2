@@ -5,6 +5,7 @@ const { DragDrop } = foundry.applications.ux
 import { SYSTEM } from "../../config/system.mjs"
 import Utils from "../../helpers/utils.mjs"
 import { INVENTORY_SORTINGS, getInventorySorting, applyInventorySorting } from "../../helpers/inventory-sorting.mjs"
+import { fillStack, hasStackRoom } from "../../helpers/stacks.mjs"
 import slideToggle from "../../elements/slide-toggle.mjs"
 
 export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.ActorSheetV2) {
@@ -629,7 +630,10 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
 
     // Objet externe : ajout tel quel (le clone d'1 unité pour le SHIFT est déjà fait dans _onDrop)
     if (item.parent?.uuid !== this.actor.uuid) {
-      return await target.addOrIncrementContent(item)
+      const added = await target.addOrIncrementContent(item)
+      // Contenant plein : l'objet a déjà quitté son acteur d'origine (_onDrop), il va dans l'inventaire libre au lieu d'être perdu
+      if (!added) await this.actor.addEquipment(item)
+      return true
     }
 
     const source = this.actor.containers.find((c) => c.uuid !== target.uuid && c.system.contents.includes(item.uuid)) ?? null
@@ -665,10 +669,18 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     // Ajout de `amount` unités à destination
     let destItem = dest
     if (dest) {
-      let quantity = dest.system.quantity.current + amount
-      if (dest.system.quantity.max) quantity = Math.min(quantity, dest.system.quantity.max)
-      await dest.update({ "system.quantity.current": quantity })
+      const { total, surplus } = fillStack(dest.system.quantity, amount)
+      await dest.update({ "system.quantity.current": total })
+      // Pile de destination pleine : l'objet déplacé garde le surplus et devient une seconde pile à destination
+      if (surplus > 0) {
+        await item.update({ "system.quantity.current": surplus })
+        if (source) await source.removeContent(item.uuid)
+        if (target) await target.addContent(item.uuid)
+        return item
+      }
     } else {
+      // Contenant plein : l'unité reste à sa place
+      if (target && !target.checkContentLimit()) return null
       const newUuid = await this.actor.addEquipment(item.clone({ "system.quantity.current": amount }), target?.uuid ?? null)
       if (target && newUuid) await target.addContent(newUuid)
       destItem = newUuid ? await fromUuid(newUuid) : null
@@ -686,7 +698,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
   }
 
   /**
-   * Cherche à destination un exemplaire empilable identique (même slug) pour y cumuler des unités.
+   * Cherche à destination un exemplaire empilable identique (même slug), dont la pile n'est pas pleine, pour y cumuler des unités.
    * @param {COItem} item
    * @param {COItem|null} target Contenant destination, ou null pour l'inventaire libre
    * @returns {Promise<COItem|null>}
@@ -695,11 +707,17 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     if (!item.system.properties?.stackable) return null
     if (target) {
       const contents = await target.system.getContents()
-      return contents.find((c) => c?.system.slug === item.system.slug && c.id !== item.id) ?? null
+      return contents.find((c) => c?.system.slug === item.system.slug && c.id !== item.id && hasStackRoom(c.system.quantity)) ?? null
     }
     return (
       this.actor.items.find(
-        (c) => c.type === SYSTEM.ITEM_TYPE.equipment.id && !c.system.container && c.system.properties?.stackable && c.system.slug === item.system.slug && c.id !== item.id,
+        (c) =>
+          c.type === SYSTEM.ITEM_TYPE.equipment.id &&
+          !c.system.container &&
+          c.system.properties?.stackable &&
+          c.system.slug === item.system.slug &&
+          c.id !== item.id &&
+          hasStackRoom(c.system.quantity),
       ) ?? null
     )
   }

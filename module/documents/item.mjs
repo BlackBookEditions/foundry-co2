@@ -1,6 +1,7 @@
 import { Action } from "../models/schemas/action.mjs"
 import { SYSTEM } from "../config/system.mjs"
 import RulesEngine from "../helpers/rules-engine.mjs"
+import { fillStack, hasStackRoom } from "../helpers/stacks.mjs"
 /**
  * Extend the base Item entity
  * @extends {Item}
@@ -283,20 +284,29 @@ export default class COItem extends Item {
   }
 
   /**
+   * Vérifie que le contenant n'a pas atteint sa limite `maxItems`, et avertit l'utilisateur s'il est plein.
+   * @returns {boolean} true si le contenant accepte encore un objet
+   */
+  checkContentLimit() {
+    const max = this.system.maxItems
+    if (!(max > 0 && this.system.contentsCount >= max)) return true
+    ui.notifications.warn(game.i18n.format("CO.notif.containerFull", { name: this.name, max }))
+    return false
+  }
+
+  /**
    * Ajoute un objet (par UUID) dans un contenant : ajoute l'UUID à `contents` (autorité d'affichage)
    * et synchronise le champ inverse `system.container` de l'objet. Respecte la limite `maxItems`.
    * @param {string} uuid L'UUID de l'objet à ajouter
+   * @param {object} [options]
+   * @param {boolean} [options.checkLimit=true] false si l'appelant a déjà vérifié la limite
    * @returns {Promise<boolean>} true si ajouté/synchronisé, false si l'ajout est refusé
    */
-  async addContent(uuid) {
+  async addContent(uuid, { checkLimit = true } = {}) {
     if (this.type !== SYSTEM.ITEM_TYPE.container.id) return false
     let newContents = foundry.utils.duplicate(this.system.contents)
     if (!newContents.includes(uuid)) {
-      const max = this.system.maxItems
-      if (max > 0 && this.system.contentsCount >= max) {
-        ui.notifications.warn(game.i18n.format("CO.notif.containerFull", { name: this.name, max }))
-        return false
-      }
+      if (checkLimit && !this.checkContentLimit()) return false
       newContents.push(uuid)
       await this.update({ "system.contents": newContents })
     }
@@ -310,7 +320,7 @@ export default class COItem extends Item {
   /**
    * Ajoute un équipement déposé dans le contenant.
    * - Si l'objet est empilable et qu'un objet de même clé (slug) est déjà présent dans CE contenant,
-   *   sa quantité est augmentée de la quantité déposée (plafonnée par `quantity.max`).
+   *   sa quantité est augmentée de la quantité déposée, jusqu'à `quantity.max`. Le surplus d'un objet externe forme une nouvelle pile dans le contenant.
    * - Sinon l'objet est rangé dans le contenant (créé sur l'acteur au préalable s'il est externe,
    *   directement dans ce contenant).
    * Un objet de type contenant est refusé (pas de nidification).
@@ -322,34 +332,32 @@ export default class COItem extends Item {
     // Pas de nidification : seul un équipement peut être rangé dans un contenant
     if (item.type !== SYSTEM.ITEM_TYPE.equipment.id) return false
     const actor = this.actor
+    const isExternal = !!actor && item.parent?.uuid !== actor.uuid
+
+    // Objet externe : limite vérifiée une seule fois, avant toute écriture sur l'acteur
+    if (isExternal && !this.checkContentLimit()) return false
 
     // Objet empilable déjà présent dans le contenant : on augmente sa quantité de la quantité déposée
     // (vaut aussi pour un contenant du monde, où this.actor est null)
     if (item.system.properties?.stackable) {
       const contents = await this.system.getContents()
-      const existing = contents.find((c) => c?.system.slug === item.system.slug && c.id !== item.id)
+      const existing = contents.find((c) => c?.system.slug === item.system.slug && c.id !== item.id && hasStackRoom(c.system.quantity))
       // On n'incrémente que si l'objet existant est modifiable (pas dans un compendium verrouillé).
       // Sinon on laisse passer pour ajouter une nouvelle référence plutôt que de planter.
       const existingLocked = existing?.pack && game.packs.get(existing.pack)?.locked
       if (existing && !existingLocked) {
-        const max = this.system.maxItems
-        if (max > 0 && this.system.contentsCount >= max) {
-          ui.notifications.warn(game.i18n.format("CO.notif.containerFull", { name: this.name, max }))
-          return false
-        }
-        let quantity = existing.system.quantity.current + item.system.quantity.current
-        if (existing.system.quantity.max) quantity = Math.min(quantity, existing.system.quantity.max)
-        await existing.update({ "system.quantity.current": quantity })
-        return existing
+        if (!isExternal && !this.checkContentLimit()) return false
+        const { total, surplus } = fillStack(existing.system.quantity, item.system.quantity.current)
+        // Seul un objet externe, recopié sur l'acteur, peut être réparti entre deux piles. Les autres sont rangés entiers plus bas s'ils ne tiennent pas dans la pile.
+        if (surplus === 0 || isExternal) await existing.update({ "system.quantity.current": total })
+        if (surplus === 0) return existing
+        if (isExternal) item = item.clone({ "system.quantity.current": surplus })
       }
     }
 
     // Sinon : on range l'objet. S'il est externe, on le crée sur l'acteur directement dans ce contenant.
-    let uuid = item.uuid
-    if (actor && item.parent?.uuid !== actor.uuid) {
-      uuid = await actor.addEquipment(item, this.uuid)
-    }
-    return this.addContent(uuid)
+    const uuid = isExternal ? await actor.addEquipment(item, this.uuid) : item.uuid
+    return this.addContent(uuid, { checkLimit: !isExternal })
   }
 
   /**
