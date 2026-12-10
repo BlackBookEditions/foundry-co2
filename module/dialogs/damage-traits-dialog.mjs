@@ -47,9 +47,26 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
       }
     }
     const trait = this.actor.system.damageTraits?.[this.mode]
+    const values = new Set(trait?.values ?? [])
+    const bypassesByGroup = {}
+    const existingByGroup = trait?.bypassesByGroup ?? {}
+    const hasStoredByGroup = Object.values(existingByGroup).some((arr) => Array.isArray(arr) && arr.length > 0)
+    const legacyBypasses = [...(trait?.bypasses ?? [])]
+
+    for (const [groupId, groupDef] of Object.entries(SYSTEM.DAMAGE_GROUPS)) {
+      if (hasStoredByGroup) {
+        bypassesByGroup[groupId] = new Set(existingByGroup[groupId] ?? [])
+      } else if (legacyBypasses.length > 0 && (groupDef.types ?? []).some((t) => values.has(t))) {
+        bypassesByGroup[groupId] = new Set(legacyBypasses)
+      } else {
+        bypassesByGroup[groupId] = new Set()
+      }
+    }
+
     return {
-      values: new Set(trait?.values ?? []),
-      bypasses: new Set(trait?.bypasses ?? []),
+      values,
+      bypasses: new Set(legacyBypasses),
+      bypassesByGroup,
       custom: trait?.custom ?? "",
     }
   }
@@ -79,7 +96,8 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
   /** @override */
   async _renderHTML(context, options) {
     const isReductions = this.mode === "reductions"
-    const showBypasses = this.mode === "reductions" || this.mode === "resistances"
+    const showGlobalBypasses = this.mode === "reductions"
+    const showGroupBypasses = this.mode === "resistances" || this.mode === "immunities"
     const showQualities = this.mode === "vulnerabilities"
 
     const groups = Object.values(SYSTEM.DAMAGE_GROUPS).map((group) => {
@@ -111,6 +129,13 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
         })
 
       const checkedCount = types.filter((t) => !isReductions && this.draft.values.has(t.id)).length
+      const groupBypasses = showGroupBypasses
+        ? Object.values(SYSTEM.DAMAGE_BYPASSES).map((b) => ({
+            id: b.id,
+            label: b.label,
+            checked: Boolean(this.draft.bypassesByGroup?.[group.id]?.has(b.id)),
+          }))
+        : []
       return {
         id: group.id,
         label: group.label,
@@ -118,6 +143,7 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
         allChecked: !group.noMaster && types.length > 0 && checkedCount === types.length,
         indeterminate: !group.noMaster && checkedCount > 0 && checkedCount < types.length,
         types,
+        bypasses: groupBypasses,
       }
     })
 
@@ -135,7 +161,7 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
         })
       : []
 
-    const bypasses = showBypasses
+    const bypasses = showGlobalBypasses
       ? Object.values(SYSTEM.DAMAGE_BYPASSES).map((b) => ({
           id: b.id,
           label: b.label,
@@ -146,7 +172,8 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
     return foundry.applications.handlebars.renderTemplate("systems/co2/templates/dialogs/damage-traits-dialog.hbs", {
       mode: this.mode,
       isReductions,
-      showBypasses,
+      showGlobalBypasses,
+      showGroupBypasses,
       showQualities,
       globalDr: this.actor.system.combat?.dr?.value ?? 0,
       groups,
@@ -198,8 +225,11 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
 
     content.querySelectorAll("input.bypass-cb").forEach((cb) => {
       cb.addEventListener("change", () => {
-        if (cb.checked) this.draft.bypasses.add(cb.value)
-        else this.draft.bypasses.delete(cb.value)
+        const groupId = cb.dataset.group
+        const targetSet = groupId ? this.draft.bypassesByGroup?.[groupId] : this.draft.bypasses
+        if (!targetSet) return
+        if (cb.checked) targetSet.add(cb.value)
+        else targetSet.delete(cb.value)
       })
     })
 
@@ -271,8 +301,13 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
       [`${basePath}.values`]: [...this.draft.values],
       [`${basePath}.custom`]: this.draft.custom.trim(),
     }
-    if (this.mode === "resistances") {
-      updates[`${basePath}.bypasses`] = [...this.draft.bypasses]
+    if (this.mode === "resistances" || this.mode === "immunities") {
+      const cleanByGroup = {}
+      for (const groupId of Object.keys(SYSTEM.DAMAGE_GROUPS)) {
+        cleanByGroup[groupId] = [...(this.draft.bypassesByGroup?.[groupId] ?? [])]
+      }
+      updates[`${basePath}.bypassesByGroup`] = cleanByGroup
+      updates[`${basePath}.bypasses`] = []
     }
     return this.actor.update(updates)
   }

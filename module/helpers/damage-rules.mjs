@@ -12,6 +12,7 @@ export const DEFAULT_DAMAGE_ALIASES = Object.freeze({
 export const DEFAULT_DAMAGE_GROUPS = Object.freeze({
   physical: ["slashing", "piercing", "bludgeoning"],
   elemental: ["fire", "cold", "acid", "lightning"],
+  special: ["poison", "sacred", "necrotic", "mental", "sonic", "falling"],
 })
 
 /**
@@ -166,7 +167,10 @@ export function mergeDamageDefenses({
   drBypasses = [],
   resistances = [],
   resistanceBypasses = [],
+  resistanceBypassesByGroup = {},
   immunities = [],
+  immunityBypasses = [],
+  immunityBypassesByGroup = {},
   vulnerabilities = [],
   modifiers = {},
   groups = DEFAULT_DAMAGE_GROUPS,
@@ -190,14 +194,28 @@ export function mergeDamageDefenses({
   const mergedResistances = new Set(expandGroupTargets([...(resistances ?? []), ...(modifiers.resistances ?? [])], groups))
   const mergedVulnerabilities = new Set(expandGroupTargets([...(vulnerabilities ?? []), ...(modifiers.vulnerabilities ?? [])], groups))
 
+  const normalizeByGroup = (raw) => {
+    const out = {}
+    for (const [groupId, list] of Object.entries(raw ?? {})) {
+      if (!Array.isArray(list)) continue
+      const clean = [...new Set(list.filter(Boolean))]
+      if (clean.length > 0) out[groupId] = clean
+    }
+    return out
+  }
+
   return {
     globalDr: Math.max(0, Number(globalDr) || 0),
     drByType: mergedDrByType,
     drBypasses: [...new Set(drBypasses ?? [])],
     resistances: [...mergedResistances],
     resistanceBypasses: [...new Set(resistanceBypasses ?? [])],
+    resistanceBypassesByGroup: normalizeByGroup(resistanceBypassesByGroup),
     immunities: [...mergedImmunities],
+    immunityBypasses: [...new Set(immunityBypasses ?? [])],
+    immunityBypassesByGroup: normalizeByGroup(immunityBypassesByGroup),
     vulnerabilities: [...mergedVulnerabilities],
+    groups,
   }
 }
 
@@ -253,8 +271,21 @@ export function computeEffectiveDamage({
   const vulnerabilities = new Set(defenses.vulnerabilities ?? [])
   const drBypasses = new Set(defenses.drBypasses ?? [])
   const resistanceBypasses = new Set(defenses.resistanceBypasses ?? [])
+  const immunityBypasses = new Set(defenses.immunityBypasses ?? [])
+  const resistanceBypassesByGroup = defenses.resistanceBypassesByGroup ?? {}
+  const immunityBypassesByGroup = defenses.immunityBypassesByGroup ?? {}
   const drByType = defenses.drByType ?? {}
   const globalDr = Math.max(0, Number(defenses.globalDr) || 0)
+
+  const typeToGroup = {}
+  for (const [groupId, types] of Object.entries(defenses.groups ?? DEFAULT_DAMAGE_GROUPS)) {
+    for (const t of types ?? []) typeToGroup[t] = groupId
+  }
+  const hasGroupBypass = (traits, damageType, globalSet, byGroupObj) => {
+    const groupId = damageType ? typeToGroup[damageType] : null
+    const groupList = groupId && Array.isArray(byGroupObj?.[groupId]) ? byGroupObj[groupId] : []
+    return traits.some((t) => globalSet.has(t) || groupList.includes(t))
+  }
 
   const breakdown = []
   const badges = []
@@ -274,8 +305,10 @@ export function computeEffectiveDamage({
   for (const part of critParts) {
     const traits = [part.damageType, ...(part.qualities ?? [])].filter(Boolean)
 
-    // 1. Immunité → 0 DM (aucun plancher à 1)
-    if (part.damageType && immunities.has(part.damageType)) {
+    // 1. Immunité → 0 DM (aucun plancher à 1), sauf contournement explicite
+    const hasImmunity = Boolean(part.damageType && immunities.has(part.damageType))
+    const isImmunityBypassed = hasImmunity && hasGroupBypass(traits, part.damageType, immunityBypasses, immunityBypassesByGroup)
+    if (hasImmunity && !isImmunityBypassed) {
       addBadge({ kind: "immune", type: part.damageType })
       breakdown.push({
         label: part.label,
@@ -290,6 +323,9 @@ export function computeEffectiveDamage({
         doubled: part.doubled,
       })
       continue
+    }
+    if (isImmunityBypassed) {
+      addBadge({ kind: "immunityBypassed", type: part.damageType })
     }
 
     // 2. Multiplicateur manuel (ex. sauvegarde réussie à ×0.5)
@@ -333,8 +369,9 @@ export function computeEffectiveDamage({
     const afterDr = Math.max(1, baseAmount - drApplied)
 
     // 4. Résistance (÷2) / Vulnérabilité (×2) après la RD (COF2 p. 219)
-    const isResistant = Boolean(part.damageType && resistances.has(part.damageType) && !traits.some((t) => resistanceBypasses.has(t)))
-    const isResistanceBypassed = Boolean(part.damageType && resistances.has(part.damageType) && traits.some((t) => resistanceBypasses.has(t)))
+    const hasResistance = Boolean(part.damageType && resistances.has(part.damageType))
+    const isResistanceBypassed = hasResistance && hasGroupBypass(traits, part.damageType, resistanceBypasses, resistanceBypassesByGroup)
+    const isResistant = hasResistance && !isResistanceBypassed
     const matchedVulnerability = traits.find((t) => vulnerabilities.has(t)) ?? null
     const isVulnerable = Boolean(matchedVulnerability)
 

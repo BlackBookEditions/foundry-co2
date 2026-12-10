@@ -173,3 +173,54 @@ test("mergeDamageDefenses étend allPhysical, allElemental et le pont poisonImmu
   assert.ok(merged.resistances.includes("lightning"))
   assert.ok(merged.immunities.includes("poison"))
 })
+
+test("immunité avec contournement (« sauf magique ») : 0 sans magie, plein avec qualité magic", () => {
+  const defenses = mergeDamageDefenses({
+    immunities: ["allPhysical"],
+    immunityBypasses: ["magic"],
+  })
+
+  const nonMagic = computeEffectiveDamage({
+    parts: [{ total: 10, damageType: "slashing", qualities: [] }],
+    defenses,
+  })
+  assert.equal(nonMagic.finalDamage, 0)
+  assert.deepEqual(nonMagic.badges.map((b) => b.kind), ["immune"])
+
+  const withMagic = computeEffectiveDamage({
+    parts: [{ total: 10, damageType: "slashing", qualities: ["magic"] }],
+    defenses,
+  })
+  assert.equal(withMagic.finalDamage, 10)
+  assert.deepEqual(withMagic.badges.map((b) => b.kind), ["immunityBypassed"])
+})
+
+test("exceptions séparées par groupe (physique sauf magique mais élémentaire conservé)", () => {
+  const resDefenses = mergeDamageDefenses({
+    resistances: ["allPhysical", "fire"],
+    resistanceBypassesByGroup: { physical: ["magic"] },
+  })
+  const resHit = computeEffectiveDamage({
+    parts: [
+      { total: 6, damageType: "slashing", qualities: ["magic"] },
+      { total: 6, damageType: "fire", qualities: ["magic"] },
+    ],
+    defenses: resDefenses,
+  })
+  assert.equal(resHit.finalDamage, 9)
+  assert.deepEqual(resHit.badges.map((b) => `${b.kind}:${b.type}`), ["resistanceBypassed:slashing", "resistant:fire"])
+
+  const immDefenses = mergeDamageDefenses({
+    immunities: ["allPhysical", "fire"],
+    immunityBypassesByGroup: { physical: ["magic"] },
+  })
+  const immHit = computeEffectiveDamage({
+    parts: [
+      { total: 6, damageType: "slashing", qualities: ["magic"] },
+      { total: 6, damageType: "fire", qualities: ["magic"] },
+    ],
+    defenses: immDefenses,
+  })
+  assert.equal(immHit.finalDamage, 6)
+  assert.deepEqual(immHit.badges.map((b) => `${b.kind}:${b.type}`), ["immunityBypassed:slashing", "immune:fire"])
+})
