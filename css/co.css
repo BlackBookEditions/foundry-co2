@@ -1158,6 +1158,40 @@ a.roll-check-enricher:hover {
   border-bottom: 2px solid var(--co-dialog-attack-accent);
   gap: 0;
 }
+.co.application.dialog.attack-roll .window-content .dommageDialog .damage-parts-preview {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 6px;
+}
+.co.application.dialog.attack-roll .window-content .dommageDialog .damage-parts-preview .damage-parts-preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.co.application.dialog.attack-roll .window-content .dommageDialog .damage-parts-preview .damage-part-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: rgba(128, 128, 128, 0.12);
+  font-size: var(--font-size-12);
+}
+.co.application.dialog.attack-roll .window-content .dommageDialog .damage-parts-preview .damage-part-preview-badge .part-bonus-icon {
+  opacity: 0.75;
+  font-size: var(--font-size-11);
+  cursor: help;
+}
+.co.application.dialog.attack-roll .window-content .dommageDialog .damage-parts-preview .damage-preview-qualities {
+  font-size: var(--font-size-12);
+  opacity: 0.85;
+  font-style: italic;
+}
 .co.application.dialog.attack-roll .window-content .tacticalTargets {
   display: grid;
   grid-template-columns: 0.6fr 1fr;
@@ -1396,6 +1430,100 @@ a.roll-check-enricher:hover {
 }
 .co.application.dialog.feature-modifier-choice-dialog .window-content .feature-modifier-choice .choice-group-fieldset .choice-option .option-target {
   color: var(--color-text-dark-secondary);
+}
+.co.application.dialog.damage-traits-dialog .damage-traits-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 2px;
+}
+.co.application.dialog.damage-traits-dialog .global-dr-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: rgba(128, 128, 128, 0.08);
+  font-size: var(--font-size-13);
+}
+.co.application.dialog.damage-traits-dialog .global-dr-banner .global-dr-value {
+  font-size: var(--font-size-16);
+}
+.co.application.dialog.damage-traits-dialog .damage-trait-group {
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 4px;
+  padding: 6px 10px 8px;
+  margin: 0;
+}
+.co.application.dialog.damage-traits-dialog .damage-trait-group legend {
+  padding: 0 4px;
+  font-size: var(--font-size-12);
+  font-weight: bold;
+}
+.co.application.dialog.damage-traits-dialog .damage-trait-group .group-master-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.co.application.dialog.damage-traits-dialog .damage-trait-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin-top: 4px;
+}
+.co.application.dialog.damage-traits-dialog .trait-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-size-12);
+  cursor: pointer;
+}
+.co.application.dialog.damage-traits-dialog .trait-checkbox-row.from-effect {
+  opacity: 0.85;
+  cursor: default;
+}
+.co.application.dialog.damage-traits-dialog .dm-type-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--font-size-12);
+}
+.co.application.dialog.damage-traits-dialog .dm-type-row .dm-type-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.co.application.dialog.damage-traits-dialog .dm-type-row .effect-bonus {
+  color: var(--co-sheet-accent-alt);
+  font-weight: bold;
+}
+.co.application.dialog.damage-traits-dialog .dm-type-row .dm-type-input {
+  width: 52px;
+  text-align: center;
+  flex: 0 0 52px;
+}
+.co.application.dialog.damage-traits-dialog .custom-trait-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.co.application.dialog.damage-traits-dialog .custom-trait-group label {
+  font-size: var(--font-size-12);
+  font-weight: bold;
+}
+.co.application.dialog.damage-traits-dialog .damage-traits-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+.co.application.dialog.damage-traits-dialog .damage-traits-footer button {
+  flex: 0 0 auto;
 }
 .co.application.sheet {
   --color-primary: var(--color-text-selection-bg);
@@ -1908,6 +2036,34 @@ a.roll-check-enricher:hover {
   flex-flow: column nowrap;
   flex: 1;
   max-height: calc(100% - 42px);
+}
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-parts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .add-damage-part-btn {
+  width: auto;
+  height: 22px;
+  padding: 0 8px;
+  font-size: var(--font-size-11);
+}
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part input[type="text"] {
+  flex: 1;
+}
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part select {
+  flex: 1;
+}
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part .delete-damage-part-btn {
+  flex: 0 0 auto;
+  width: auto;
 }
 .co.application.sheet.item.capacity {
   --co-item-dark: var(--co-item-capacity-dark);
@@ -3204,6 +3360,71 @@ a.roll-check-enricher:hover {
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section .state-modifier {
   color: var(--co-text-light);
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.dr-section .dr-label {
+  justify-content: space-between;
+  width: 100%;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section .edit-damage-traits-btn {
+  background: transparent;
+  border: none;
+  padding: 0 2px;
+  margin-left: auto;
+  cursor: pointer;
+  opacity: 0.85;
+  color: var(--co-text-light);
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section .edit-damage-traits-btn:hover {
+  opacity: 1;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section .damage-trait-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px 4px;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section .damage-trait-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: var(--font-size-13);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section .damage-trait-pill.from-effect {
+  border-color: var(--co-sheet-accent);
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section {
+  grid-column: auto / span 6;
+  background-color: var(--co-stat-defense);
+  color: var(--co-text-light);
+  padding: 4px 6px;
+  margin-top: 4px;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row {
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row:last-child {
+  border-bottom: none;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .sidebar-section-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2px 4px;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .sidebar-section-header .sidebar-label {
+  margin: 2px 0;
+  font-size: var(--font-size-14);
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .sidebar-section-header .sidebar-label h4 {
+  font-size: var(--font-size-14);
 }
 @-moz-document url-prefix('') {
   .co.application.sheet.actor .window-content .sheet-sidebar .scrollable {
@@ -4687,6 +4908,95 @@ a.roll-check-enricher:hover {
   border-color: #7f6748;
   background: linear-gradient(180deg, rgba(63, 48, 34, 0.85) 0%, rgba(50, 38, 26, 0.9) 100%);
 }
+#interface #sidebar .co.chat-card.roll-card .damage-parts-badges,
+#interface #ui-right-column-1 .co.chat-card.roll-card .damage-parts-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: 6px 0 4px;
+}
+#interface #sidebar .co.chat-card.roll-card .damage-parts-badges .damage-part-badge,
+#interface #ui-right-column-1 .co.chat-card.roll-card .damage-parts-badges .damage-part-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: rgba(128, 128, 128, 0.12);
+  font-size: var(--font-size-13);
+}
+#interface #sidebar .co.chat-card.roll-card .damage-parts-badges .damage-part-badge .part-bonus-icon,
+#interface #ui-right-column-1 .co.chat-card.roll-card .damage-parts-badges .damage-part-badge .part-bonus-icon {
+  opacity: 0.75;
+  font-size: var(--font-size-12);
+  cursor: help;
+}
+#interface #sidebar .co.chat-card.roll-card .damage-attack-qualities,
+#interface #ui-right-column-1 .co.chat-card.roll-card .damage-attack-qualities {
+  font-size: var(--font-size-12);
+  opacity: 0.85;
+  font-style: italic;
+  text-align: center;
+}
+#interface #sidebar .co.chat-card.roll-card .target-affinity-badges,
+#interface #ui-right-column-1 .co.chat-card.roll-card .target-affinity-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0;
+}
+#interface #sidebar .co.chat-card.roll-card .target-affinity-badges:empty,
+#interface #ui-right-column-1 .co.chat-card.roll-card .target-affinity-badges:empty {
+  display: none;
+}
+#interface #sidebar .co.chat-card.roll-card .target-affinity-badges .affinity-badge,
+#interface #ui-right-column-1 .co.chat-card.roll-card .target-affinity-badges .affinity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: var(--font-size-12);
+  font-weight: 600;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  background: rgba(128, 128, 128, 0.14);
+  cursor: help;
+}
+#interface #sidebar .co.chat-card.roll-card .target-affinity-badges .affinity-badge.affinity-immune,
+#interface #ui-right-column-1 .co.chat-card.roll-card .target-affinity-badges .affinity-badge.affinity-immune {
+  color: #8a4b00;
+  border-color: #b4690e;
+  background: rgba(180, 105, 14, 0.14);
+}
+.theme-dark #interface #sidebar .co.chat-card.roll-card .target-affinity-badges .affinity-badge.affinity-immune,
+.theme-dark #interface #ui-right-column-1 .co.chat-card.roll-card .target-affinity-badges .affinity-badge.affinity-immune {
+  color: var(--co-warning);
+  border-color: var(--co-warning);
+  background: color-mix(in srgb, var(--co-warning) 16%, transparent);
+}
+#interface #sidebar .co.chat-card.roll-card .target-affinity-badges .affinity-badge.affinity-vulnerable,
+#interface #ui-right-column-1 .co.chat-card.roll-card .target-affinity-badges .affinity-badge.affinity-vulnerable {
+  color: var(--co-chat-damages);
+  border-color: var(--co-chat-damages);
+  background: color-mix(in srgb, var(--co-chat-damages) 12%, transparent);
+}
+#interface #sidebar .co.chat-card.roll-card .target-crit-label,
+#interface #ui-right-column-1 .co.chat-card.roll-card .target-crit-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--font-size-11);
+  font-weight: bold;
+  white-space: nowrap;
+  margin-right: 6px;
+  cursor: pointer;
+}
+#interface #sidebar .co.chat-card.roll-card .target-crit-label input[type="checkbox"],
+#interface #ui-right-column-1 .co.chat-card.roll-card .target-crit-label input[type="checkbox"] {
+  margin: 0;
+}
 #interface #sidebar .co.chat-card.roll-card.attack-card .card-header,
 #interface #ui-right-column-1 .co.chat-card.roll-card.attack-card .card-header {
   border-top: none;
@@ -4818,7 +5128,9 @@ a.roll-check-enricher:hover {
 #interface #sidebar .co.chat-card.roll-card.damage-card .card-content .result,
 #interface #ui-right-column-1 .co.chat-card.roll-card.damage-card .card-content .result {
   width: 100%;
-  gap: 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 #interface #sidebar .co.chat-card.roll-card.damage-card .card-content .damage-total-group,
 #interface #ui-right-column-1 .co.chat-card.roll-card.damage-card .card-content .damage-total-group {
@@ -4913,7 +5225,8 @@ a.roll-check-enricher:hover {
 #interface #ui-right-column-1 .co.chat-card.roll-card.damage-card .apply-target-row {
   display: flex;
   flex-direction: column;
-  padding: 1px 4px;
+  gap: 4px;
+  padding: 4px 4px 6px;
   border-bottom: 1px solid #8888889c;
   margin-top: 2px;
 }
@@ -4929,14 +5242,12 @@ a.roll-check-enricher:hover {
 }
 #interface #sidebar .co.chat-card.roll-card.damage-card .apply-target-row .target-portrait,
 #interface #ui-right-column-1 .co.chat-card.roll-card.damage-card .apply-target-row .target-portrait {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   border-radius: 50%;
   object-fit: cover;
   border: none;
-  position: relative;
-  top: 10px;
 }
 #interface #sidebar .co.chat-card.roll-card.damage-card .apply-target-row .target-name,
 #interface #ui-right-column-1 .co.chat-card.roll-card.damage-card .apply-target-row .target-name {
@@ -4964,7 +5275,7 @@ a.roll-check-enricher:hover {
   font-weight: bold;
   white-space: nowrap;
   cursor: pointer;
-  margin-right: 15px;
+  margin-right: 6px;
 }
 #interface #sidebar .co.chat-card.roll-card.damage-card .apply-target-row .target-dr-label input[type="checkbox"],
 #interface #ui-right-column-1 .co.chat-card.roll-card.damage-card .apply-target-row .target-dr-label input[type="checkbox"] {
@@ -5035,16 +5346,17 @@ a.roll-check-enricher:hover {
 #interface #ui-right-column-1 .co.chat-card.roll-card.damage-card .apply-target-row .target-controls {
   display: flex;
   align-items: center;
-  margin-top: -8px;
-  padding-bottom: 3px;
+  margin-top: 0;
+  padding-bottom: 0;
 }
 #interface #sidebar .co.chat-card.roll-card.damage-card .damage-multipliers,
 #interface #ui-right-column-1 .co.chat-card.roll-card.damage-card .damage-multipliers {
   display: flex;
+  align-items: center;
   flex: 1;
-  gap: 2px;
-  margin-left: 44px;
-  margin-right: 0px;
+  gap: 3px;
+  margin-left: 0;
+  margin-right: 0;
 }
 #interface #sidebar .co.chat-card.roll-card.damage-card .damage-multipliers .multiplier-btn,
 #interface #ui-right-column-1 .co.chat-card.roll-card.damage-card .damage-multipliers .multiplier-btn {

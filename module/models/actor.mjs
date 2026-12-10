@@ -1,5 +1,6 @@
 import CustomEffectData from "./schemas/custom-effect.mjs"
 import Utils from "../helpers/utils.mjs"
+import { expandGroupTargets, mergeDamageDefenses } from "../helpers/damage-rules.mjs"
 
 export default class ActorData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
@@ -8,6 +9,21 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
     const schema = {}
 
     schema.currentEffects = new fields.ArrayField(new fields.EmbeddedDataField(CustomEffectData))
+    schema.damageTraits = new fields.SchemaField({
+      resistances: new fields.SchemaField({
+        values: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+        bypasses: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+        custom: new fields.StringField({ required: false, blank: true, initial: "" }),
+      }),
+      immunities: new fields.SchemaField({
+        values: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+        custom: new fields.StringField({ required: false, blank: true, initial: "" }),
+      }),
+      vulnerabilities: new fields.SchemaField({
+        values: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+        custom: new fields.StringField({ required: false, blank: true, initial: "" }),
+      }),
+    })
     return schema
   }
 
@@ -86,6 +102,136 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
    */
   get skillModifiers() {
     return this._getModifiers(SYSTEM.MODIFIERS_SUBTYPE.skill.id)
+  }
+
+  /**
+   * Récupère les modificateurs de réduction des dommages typée (`damageReduction`).
+   *
+   * @returns {Array}
+   */
+  get damageReductionModifiers() {
+    return this._getModifiers(SYSTEM.MODIFIERS_SUBTYPE.damageReduction.id)
+  }
+
+  /**
+   * Récupère les modificateurs de résistance aux dommages (`damageResistance`).
+   *
+   * @returns {Array}
+   */
+  get damageResistanceModifiers() {
+    return this._getModifiers(SYSTEM.MODIFIERS_SUBTYPE.damageResistance.id)
+  }
+
+  /**
+   * Récupère les modificateurs d'immunité aux dommages (`damageImmunity`).
+   *
+   * @returns {Array}
+   */
+  get damageImmunityModifiers() {
+    return this._getModifiers(SYSTEM.MODIFIERS_SUBTYPE.damageImmunity.id)
+  }
+
+  /**
+   * Récupère les modificateurs de vulnérabilité aux dommages (`damageVulnerability`).
+   *
+   * @returns {Array}
+   */
+  get damageVulnerabilityModifiers() {
+    return this._getModifiers(SYSTEM.MODIFIERS_SUBTYPE.damageVulnerability.id)
+  }
+
+  /**
+   * Retourne les défenses aux dommages fusionnées (RD globale `combat.dr`, RD par type,
+   * résistances, immunités, vulnérabilités et modificateurs actifs incluant le pont `poisonImmunity`).
+   *
+   * @returns {object}
+   */
+  get damageDefenses() {
+    const dr = this.combat?.dr
+    const traits = this.damageTraits
+    const hasPoisonImmunityState = this.stateModifiers.some((m) => m.target === SYSTEM.MODIFIERS_TARGET.poisonImmunity.id)
+
+    const reductions = this.damageReductionModifiers.map((m) => ({
+      target: m.target,
+      value: m.evaluate(this.parent),
+    }))
+
+    return mergeDamageDefenses({
+      globalDr: dr?.value ?? 0,
+      drByType: dr?.byType ?? {},
+      drBypasses: dr?.bypasses ?? [],
+      resistances: traits?.resistances?.values ?? [],
+      resistanceBypasses: traits?.resistances?.bypasses ?? [],
+      immunities: traits?.immunities?.values ?? [],
+      vulnerabilities: traits?.vulnerabilities?.values ?? [],
+      modifiers: {
+        reductions,
+        resistances: this.damageResistanceModifiers.map((m) => m.target),
+        immunities: this.damageImmunityModifiers.map((m) => m.target),
+        vulnerabilities: this.damageVulnerabilityModifiers.map((m) => m.target),
+        hasPoisonImmunityState,
+      },
+      groups: {
+        physical: SYSTEM.DAMAGE_GROUPS.physical.types,
+        elemental: SYSTEM.DAMAGE_GROUPS.elemental.types,
+      },
+    })
+  }
+
+  /**
+   * Résout la liste des sources de défenses provenant des items et effets actifs (lecture seule dans l'UI).
+   *
+   * @returns {{ reductions: Record<string, Array<{ source: string, value: number }>>, resistances: Record<string, string[]>, immunities: Record<string, string[]>, vulnerabilities: Record<string, string[]> }}
+   */
+  getDamageDefenseSources() {
+    const groups = {
+      physical: SYSTEM.DAMAGE_GROUPS.physical.types,
+      elemental: SYSTEM.DAMAGE_GROUPS.elemental.types,
+    }
+    const resolveSourceName = (modifier) => {
+      const id = modifier.source ? foundry.utils.parseUuid(modifier.source)?.id : null
+      const item = id ? this.parent?.items?.get(id) : null
+      if (item) return item.name
+      if (modifier.parent?.name) return modifier.parent.name
+      return game.i18n.localize("CO.ui.other")
+    }
+
+    const reductions = {}
+    for (const mod of this.damageReductionModifiers) {
+      const value = Number(mod.evaluate(this.parent)) || 0
+      if (value <= 0) continue
+      const source = resolveSourceName(mod)
+      for (const target of expandGroupTargets([mod.target], groups)) {
+        if (!reductions[target]) reductions[target] = []
+        reductions[target].push({ source, value })
+      }
+    }
+
+    const collectSetSources = (modifiersList) => {
+      const map = {}
+      for (const mod of modifiersList) {
+        const source = resolveSourceName(mod)
+        for (const target of expandGroupTargets([mod.target], groups)) {
+          if (!map[target]) map[target] = []
+          if (!map[target].includes(source)) map[target].push(source)
+        }
+      }
+      return map
+    }
+
+    const resistances = collectSetSources(this.damageResistanceModifiers)
+    const immunities = collectSetSources(this.damageImmunityModifiers)
+    const vulnerabilities = collectSetSources(this.damageVulnerabilityModifiers)
+
+    for (const mod of this.stateModifiers) {
+      if (mod.target === SYSTEM.MODIFIERS_TARGET.poisonImmunity.id) {
+        const source = resolveSourceName(mod)
+        if (!immunities.poison) immunities.poison = []
+        if (!immunities.poison.includes(source)) immunities.poison.push(source)
+      }
+    }
+
+    return { reductions, resistances, immunities, vulnerabilities }
   }
 
   /**

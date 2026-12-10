@@ -9,6 +9,7 @@ import { summarizeSelectedSkillBonuses } from "../helpers/skill-bonuses.mjs"
 import { cleanFormulaSigns } from "../helpers/formula-signs.mjs"
 import { playItemCardAnimation } from "../helpers/automated-animations.mjs"
 import { fillStack, hasStackRoom } from "../helpers/stacks.mjs"
+import { computeEffectiveDamage, normalizeDamageParts } from "../helpers/damage-rules.mjs"
 
 /**
  * @class COActor
@@ -2136,6 +2137,7 @@ export default class COActor extends Actor {
       skillFormulaSource = undefined,
       skillFormulaTooltip = "",
       damageFormula = undefined,
+      damageParts = undefined,
       damageFormulaTooltip = "",
       targetType = SYSTEM.RESOLVER_TARGET.none.id,
       targetScope = SYSTEM.RESOLVER_SCOPE.all.id,
@@ -2171,6 +2173,7 @@ export default class COActor extends Actor {
       skillFormulaSource,
       skillFormulaTooltip,
       damageFormula,
+      damageParts,
       damageFormulaTooltip,
       targetType,
       targets,
@@ -2343,8 +2346,34 @@ export default class COActor extends Actor {
       dice = "malus"
     }
 
-    // Gestion des modificateurs de dommages selon le type d'attaque
+    // Gestion des modificateurs de dommages selon le type d'attaque et des composantes typées
+    const baseParts =
+      Array.isArray(damageParts) && damageParts.length > 0
+        ? damageParts
+        : normalizeDamageParts({
+            fallbackFormula: damageFormula || "",
+            fallbackType: item?.system?.damagetype ?? "",
+            fallbackQualities: item?.system?.damageQualities ? [...item.system.damageQualities] : [],
+          })
+    const primaryDamageType = baseParts[0]?.damageType ?? ""
+    const primaryDamageQualities = baseParts[0]?.qualities ?? []
+    const extraDamageParts = []
+    const hasPrimaryFormula = Boolean(damageFormula && damageFormula !== "0")
+    const extraBaseParts = hasPrimaryFormula ? baseParts.slice(1) : baseParts
+
+    for (const part of extraBaseParts) {
+      if (!part.formula || part.formula === "0") continue
+      let evaluatedPart = Utils.evaluateFormulaCustomValues(this, part.formula, item.uuid)
+      evaluatedPart = cleanFormulaSigns(Roll.replaceFormulaData(evaluatedPart, this.getRollData()))
+      extraDamageParts.push({
+        ...part,
+        rawFormula: part.formula,
+        formula: evaluatedPart,
+      })
+    }
+
     let modifierTarget
+    let fixedDamageModifiersTooltip = ""
     switch (actionType) {
       case SYSTEM.ACTION_TYPES.melee.id:
         modifierTarget = SYSTEM.MODIFIERS_TARGET.damMelee.id
@@ -2353,15 +2382,41 @@ export default class COActor extends Actor {
         modifierTarget = SYSTEM.MODIFIERS_TARGET.damRanged.id
         break
       case SYSTEM.ACTION_TYPES.spell.id:
+      case SYSTEM.ACTION_TYPES.magical.id:
         modifierTarget = SYSTEM.MODIFIERS_TARGET.damMagic.id
         break
     }
     if (modifierTarget) {
-      let withDice = this.system.combatModifiers.some((m) => m.target === modifierTarget && m.value.match("[dD]\\d"))
-      const damModifiers = this.system.computeTotalModifiersByTarget(this.system.combatModifiers, modifierTarget, withDice)
-      if (damModifiers) {
-        if (damModifiers.total !== 0) damageFormula = `${damageFormula} + ${damModifiers.total}`
-        if (damModifiers.total !== 0) damageFormulaTooltip = damageFormulaTooltip.concat(" +", damModifiers.tooltip)
+      const damModsList = this.system.combatModifiers.filter((m) => m.target === modifierTarget)
+      const fixedMods = []
+      for (const mod of damModsList) {
+        const hasDice = Boolean(mod.value?.match("[dD]\\d"))
+        const modType = mod.damageType || ""
+        const hasDistinctType = Boolean(modType && modType !== primaryDamageType)
+        if (hasDice || hasDistinctType) {
+          const evalFormula = mod.evaluate(this, true)
+          if (evalFormula && evalFormula !== "0") {
+            const sourceItem = mod.source ? this.items.get(foundry.utils.parseUuid(mod.source)?.id) : null
+            extraDamageParts.push({
+              label: sourceItem?.name ?? mod.additionalInfos ?? "",
+              rawFormula: String(mod.value || evalFormula),
+              formula: String(evalFormula),
+              damageType: modType || primaryDamageType,
+              qualities: primaryDamageQualities,
+              isBonusDice: hasDice,
+            })
+          }
+        } else {
+          fixedMods.push(mod)
+        }
+      }
+      if (fixedMods.length > 0) {
+        const fixedTotal = fixedMods.map((m) => m.evaluate(this, false)).reduce((acc, curr) => acc + curr, 0)
+        const fixedTooltip = fixedMods.map((m) => m.getTooltip(this, false)).filter(Boolean).join("")
+        if (fixedTotal !== 0) {
+          damageFormula = `${damageFormula} + ${fixedTotal}`
+          fixedDamageModifiersTooltip = fixedTooltip
+        }
       }
     }
 
@@ -2440,6 +2495,52 @@ export default class COActor extends Actor {
       hasAvailableStatuses = availableStatuses.length > 0
     }
 
+    // Aperçu des composantes typées et qualités pour le dialogue de jet
+    const cleanPrimaryDamageFormula = cleanFormulaSigns(damageFormula)
+    const formatPreviewPart = ({ formula: partFormula, damageType, isBonusDice, label }) => {
+      const def = damageType && SYSTEM.DAMAGE_TYPES[damageType] ? SYSTEM.DAMAGE_TYPES[damageType] : null
+      return {
+        formula: partFormula,
+        icon: def?.icon ?? "",
+        typeLabel: def ? game.i18n.localize(def.label) : damageType || "",
+        isBonusDice: Boolean(isBonusDice),
+        source: label && label !== item.name ? label : "",
+      }
+    }
+    const dialogDamageParts = []
+    if (
+      cleanPrimaryDamageFormula &&
+      cleanPrimaryDamageFormula !== "0" &&
+      (primaryDamageType || extraDamageParts.length > 0 || primaryDamageQualities.length > 0)
+    ) {
+      dialogDamageParts.push(
+        formatPreviewPart({
+          formula: cleanPrimaryDamageFormula,
+          damageType: primaryDamageType,
+          isBonusDice: false,
+          label: item.name,
+        }),
+      )
+    }
+    for (const extra of extraDamageParts) {
+      dialogDamageParts.push(
+        formatPreviewPart({
+          formula: cleanFormulaSigns(extra.formula),
+          damageType: extra.damageType,
+          isBonusDice: extra.isBonusDice,
+          label: extra.label,
+        }),
+      )
+    }
+    const dialogDamageQualitiesLabel = (primaryDamageQualities ?? [])
+      .map((q) => (SYSTEM.DAMAGE_QUALITIES[q] ? game.i18n.localize(SYSTEM.DAMAGE_QUALITIES[q].label) : q))
+      .join(" · ")
+
+    const flavoredParts = dialogDamageParts.map((part) =>
+      part.typeLabel && !part.formula.includes("[") ? part.formula.replace(/(\d*[dD]\d+°?)/, `$1[${part.typeLabel}]`) : part.formula,
+    )
+    const formulaDamageDisplay = flavoredParts.length > 0 ? cleanFormulaSigns(flavoredParts.join(" + ")) : cleanPrimaryDamageFormula
+
     const dialogContext = {
       rollMode,
       rollModes: CONFIG.ChatMessage.modes,
@@ -2470,8 +2571,16 @@ export default class COActor extends Actor {
       initialSkillFormula: skillFormula,
       formulaAttack: cleanFormulaSigns(`${formula} + ${skillFormula}`),
       formulaAttackTooltip: skillFormulaTooltip,
-      formulaDamage: cleanFormulaSigns(damageFormula),
+      formulaDamage: cleanPrimaryDamageFormula,
+      formulaDamageDisplay,
       formulaDamageTooltip: damageFormulaTooltip,
+      fixedDamageModifiersTooltip,
+      primaryDamageType,
+      primaryDamageQualities,
+      extraDamageParts,
+      dialogDamageParts,
+      dialogDamageQualitiesLabel,
+      isOpposedOrAuto: Boolean(auto || oppositeRoll),
       targets: dialogTargets,
       hasTargets: dialogTargets?.length > 0,
       tempDamage,
@@ -2586,7 +2695,20 @@ export default class COActor extends Actor {
         if (!rolls[0].options.oppositeRoll && (displayDifficulty === "gm" || anyTargetHit)) {
           if (rolls[1]) {
             await rolls[1].toMessage(
-              { style: CONST.CHAT_MESSAGE_STYLES.OTHER, type: "action", system: { subtype: "damage", targets: targetsUuid, targetResults }, speaker },
+              {
+                style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+                type: "action",
+                system: {
+                  subtype: "damage",
+                  targets: targetsUuid,
+                  targetResults,
+                  damageParts: rolls[1].options.damageParts ?? [],
+                  actionType: rolls[1].options.actionType ?? actionType,
+                  spellCritTotal: rolls[1].options.spellCritTotal ?? 0,
+                  isOpposedOrAuto: rolls[1].options.isOpposedOrAuto ?? false,
+                },
+                speaker,
+              },
               { messageMode: rolls[1].options.rollMode },
             )
           }
@@ -2597,7 +2719,20 @@ export default class COActor extends Actor {
     // Jet de dommages
     else if (type === "damage") {
       await rolls[0].toMessage(
-        { style: CONST.CHAT_MESSAGE_STYLES.OTHER, type: "action", system: { subtype: "damage", targets: targetsUuid, targetResults }, speaker },
+        {
+          style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+          type: "action",
+          system: {
+            subtype: "damage",
+            targets: targetsUuid,
+            targetResults,
+            damageParts: rolls[0].options.damageParts ?? [],
+            actionType: rolls[0].options.actionType ?? actionType,
+            spellCritTotal: rolls[0].options.spellCritTotal ?? 0,
+            isOpposedOrAuto: rolls[0].options.isOpposedOrAuto ?? Boolean(auto),
+          },
+          speaker,
+        },
         { messageMode: rolls[0].options.rollMode },
       )
     }
@@ -2712,6 +2847,7 @@ export default class COActor extends Actor {
       dmgTotal = null,
       dmgFormula = null,
       dmgTooltip = null,
+      damageParts = [],
       halfDmgOnSave = true,
     } = {},
   ) {
@@ -2729,6 +2865,7 @@ export default class COActor extends Actor {
       dmgTotal,
       dmgFormula,
       dmgTooltip,
+      damageParts,
       halfDmgOnSave,
     }
 
@@ -2823,6 +2960,7 @@ export default class COActor extends Actor {
       dmgTotal,
       dmgFormula,
       dmgTooltip,
+      damageParts,
       halfDmgOnSave,
     }
 
@@ -2838,6 +2976,7 @@ export default class COActor extends Actor {
       dmgTotal: hasDmg ? dmgTotal : null,
       dmgFormula: hasDmg ? dmgFormula : null,
       dmgTooltip: hasDmg ? dmgTooltip : null,
+      damageParts: hasDmg ? damageParts : [],
       halfDmgOnSave,
     }
 
@@ -2867,9 +3006,25 @@ export default class COActor extends Actor {
    * @param {boolean} [ignoreDR=false] Indique si la résistance aux dégâts (DR) doit être ignorée.
    * @returns {Promise<void>} Résout lorsque la mise à jour des PV et la création du message de chat sont terminées.
    */
-  async applyDamage({ source = null, damage, isTemporaryDamage = false, ignoreDR = false } = {}) {
-    if (!Number.isFinite(damage) || damage === 0) return
-    const finalDamage = Math.max(1, ignoreDR ? damage : damage - this.system.combat.dr.value)
+  async applyDamage({ source = null, damage, damageType = "", damageParts = null, isTemporaryDamage = false, ignoreDR = false, alreadyComputed = false } = {}) {
+    if ((!Number.isFinite(damage) || damage === 0) && !(damageParts?.length > 0)) return
+    let finalDamage
+    if (alreadyComputed) {
+      finalDamage = Math.max(0, Number(damage) || 0)
+    } else {
+      const parts = normalizeDamageParts({
+        parts: damageParts,
+        fallbackTotal: damage,
+        fallbackType: damageType,
+      })
+      finalDamage = computeEffectiveDamage({
+        parts,
+        defenses: this.system.damageDefenses,
+        applyDr: !ignoreDR,
+        cof2Critical: false,
+      }).finalDamage
+    }
+    if (finalDamage <= 0) return
     // Gestion des dommages temporaires
     if (isTemporaryDamage) {
       const currentMaxHp = this.system.attributes.hp.max
@@ -2891,11 +3046,11 @@ export default class COActor extends Actor {
 
     let message
     if (!source) {
-      if (isTemporaryDamage) message = game.i18n.format("CO.notif.tmpDamaged", { actorName: this.name, amount: damage })
-      else message = game.i18n.format("CO.notif.damaged", { actorName: this.name, amount: damage })
+      if (isTemporaryDamage) message = game.i18n.format("CO.notif.tmpDamaged", { actorName: this.name, amount: finalDamage })
+      else message = game.i18n.format("CO.notif.damaged", { actorName: this.name, amount: finalDamage })
     } else {
-      if (isTemporaryDamage) message = game.i18n.format("CO.notif.tmpDamagedBy", { actorName: this.name, amount: damage, source: source })
-      else message = game.i18n.format("CO.notif.damagedBy", { actorName: this.name, amount: damage, source: source })
+      if (isTemporaryDamage) message = game.i18n.format("CO.notif.tmpDamagedBy", { actorName: this.name, amount: finalDamage, source: source })
+      else message = game.i18n.format("CO.notif.damagedBy", { actorName: this.name, amount: finalDamage, source: source })
     }
     new CoChat(this)
       .withTemplate(SYSTEM.TEMPLATE.MESSAGE)
@@ -3072,7 +3227,6 @@ export default class COActor extends Actor {
    * @param {CustomEffectData} effect : Custom effect appliqué sur l'acteur
    */
   async applyEffect(effect) {
-    // TODO Ici on devrait tenir compte du type d'energie (feu/glace etc) et d'eventuelle resistance/vulnerabilite à voir plus tard
     // Dé ou valeur fixe ou valeur vide (cas de l'action soutenir)
     if (effect.formula !== "") {
       const diceInclude = effect.formula.match("d[0-9]{1,}") || effect.formula.match("D[0-9]{1,}")
@@ -3085,8 +3239,12 @@ export default class COActor extends Actor {
         const roll = new Roll(effect.formula)
         formulaResult = roll.evaluateSync().total
       }
-      if (effect.formulaType === "damage") await this.applyDamage({ damage: formulaResult })
-      if (effect.formulaType === "heal") await this.applyHeal({ heal: formulaResult })
+      if (effect.formulaType === "damage") {
+        await this.applyDamage({ source: effect.name, damage: formulaResult, damageType: effect.elementType ?? "" })
+      }
+      if (effect.formulaType === "heal") {
+        await this.applyHeal({ source: effect.name, heal: formulaResult })
+      }
     }
   }
 
@@ -3245,12 +3403,12 @@ export default class COActor extends Actor {
    * @param {boolean} [options.ignoreDR=false] Indicates if damage resistance should be ignored
    * @returns {Promise<void>}
    */
-  static async _handleQueryDamage({ fromActor, targets, damageAmount, isTemporaryDamage = false, ignoreDR = false } = {}) {
+  static async _handleQueryDamage({ fromActor, targets, damageAmount, damageType = "", damageParts = null, isTemporaryDamage = false, ignoreDR = false, alreadyComputed = false } = {}) {
     const sourceActor = fromUuidSync(fromActor)
     const source = sourceActor ? sourceActor.name : null
     for (const target of targets) {
       const targetActor = fromUuidSync(target)
-      await targetActor.applyDamage({ source, damage: damageAmount, isTemporaryDamage, ignoreDR })
+      await targetActor.applyDamage({ source, damage: damageAmount, damageType, damageParts, isTemporaryDamage, ignoreDR, alreadyComputed })
     }
   }
 
@@ -3269,10 +3427,20 @@ export default class COActor extends Actor {
    * @param {boolean} [options.ignoreDR=false] Indicates if damage resistance should be ignored
    * @returns {Promise<void>}
    */
-  static async _handleQueryDamageSingleTarget({ fromActor, fromSource, targetUuid, damageAmount, isTemporaryDamage, ignoreDR = false } = {}) {
+  static async _handleQueryDamageSingleTarget({
+    fromActor,
+    fromSource,
+    targetUuid,
+    damageAmount,
+    damageType = "",
+    damageParts = null,
+    isTemporaryDamage,
+    ignoreDR = false,
+    alreadyComputed = false,
+  } = {}) {
     const source = `${fromSource} (${fromActor})`
     const targetActor = fromUuidSync(targetUuid)
-    await targetActor.applyDamage({ source, damage: damageAmount, isTemporaryDamage, ignoreDR })
+    await targetActor.applyDamage({ source, damage: damageAmount, damageType, damageParts, isTemporaryDamage, ignoreDR, alreadyComputed })
   }
 
   // #endregion

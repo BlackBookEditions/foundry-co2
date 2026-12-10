@@ -41,6 +41,8 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
       deleteModifier: COBaseItemSheet.#onDeleteModifier,
       addResolver: COBaseItemSheet.#onAddResolver,
       deleteResolver: COBaseItemSheet.#onDeleteResolver,
+      addDamagePart: COBaseItemSheet.#onAddDamagePart,
+      deleteDamagePart: COBaseItemSheet.#onDeleteDamagePart,
       addCondition: COBaseItemSheet.#onAddCondition,
       deleteCondition: COBaseItemSheet.#onDeleteCondition,
       addAction: COBaseItemSheet.#onAddAction,
@@ -205,29 +207,16 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
     context.choiceResolverTargets = SYSTEM.RESOLVER_TARGET
     context.choiceResolverScopes = SYSTEM.RESOLVER_SCOPE
     context.choiceResolverEffectDurationUnit = SYSTEM.COMBAT_UNITE
-    context.choiceResolverEffectElementTypes = SYSTEM.CUSTOM_EFFECT_ELEMENT
+    context.choiceResolverEffectElementTypes = {
+      ...SYSTEM.DAMAGE_TYPES,
+      disease: SYSTEM.CUSTOM_EFFECT_ELEMENT.disease,
+      ice: SYSTEM.CUSTOM_EFFECT_ELEMENT.ice,
+    }
     context.choiceResolverEffectFormulaTypes = SYSTEM.RESOLVER_FORMULA_TYPE
-    context.choiceModifierSubtypes = SYSTEM.MODIFIERS.MODIFIERS_SUBTYPE
-    context.choiceModifierTargets = SYSTEM.MODIFIERS.MODIFIERS_TARGET
-    context.choiceModifierApplies = SYSTEM.MODIFIERS.MODIFIERS_APPLY
-    context.choiceModifierSkillTargetsWithoutAll = Object.fromEntries(
-      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([key, value]) => value.subtype === "ability" && value.id !== "all"),
-    )
-    context.choiceResolverApplyOnSave = Object.fromEntries(Object.entries(SYSTEM.RESOLVER_RESULT).filter(([key, value]) => key === "saveFailure" || key === "saveSuccess"))
-    context.choiceModifierAbilityTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([key, value]) => value.subtype === "ability"))
-    context.choiceModifierCombatTargets = Object.fromEntries(
-      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([key, value]) => value.subtype === "combat" || value.subtype === "attack"),
-    )
-    context.choiceModifierAttributeTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([key, value]) => value.subtype === "attribute"))
-    context.choiceModifierResourceTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([key, value]) => value.subtype === "resource"))
-    context.choiceModifierSkillTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([key, value]) => value.subtype === "ability"))
-    context.choiceModifierStateTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([key, value]) => value.subtype === "state"))
-    context.choiceModifierBonusDiceTargets = Object.fromEntries(
-      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([key, value]) => value.id !== "all" && (value.subtype === "ability" || value.subtype === "attack")),
-    )
-    context.choiceModifierMalusDiceTargets = Object.fromEntries(
-      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([key, value]) => value.id !== "all" && (value.subtype === "ability" || value.subtype === "attack")),
-    )
+    context.choiceDamageTypes = SYSTEM.DAMAGE_TYPES
+    context.choiceDamageQualities = SYSTEM.DAMAGE_QUALITIES
+    context.damageQualityChoices = Object.values(SYSTEM.DAMAGE_QUALITIES).map((q) => ({ value: q.id, label: q.label }))
+    COBaseItemSheet.populateModifierChoices(context)
 
     context.evaluatedTargetNumbers = {}
     if (this.document.isOwned && this.document.system.actions) {
@@ -505,6 +494,90 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
     const actions = this.item.toObject().system.actions
     actions[actionId].resolvers.splice(modId, 1)
     return await this.item.update({ "system.actions": actions })
+  }
+
+  /**
+   * Ajoute une composante de dommages supplémentaire dans un resolver d'action.
+   *
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static async #onAddDamagePart(event, target) {
+    if (!this.isEditable) return
+    event.preventDefault()
+    const resolverEl = target.closest(".resolver")
+    const actionId = resolverEl.dataset.actionId
+    const resolverId = resolverEl.dataset.itemId
+
+    const actions = this.item.toObject().system.actions
+    const resolver = actions[actionId].resolvers[resolverId]
+    if (!Array.isArray(resolver.damageParts)) resolver.damageParts = []
+    resolver.damageParts.push({ label: "", formula: "", damageType: "", qualities: [], isBonusDice: true })
+    return await this.item.update({ "system.actions": actions })
+  }
+
+  /**
+   * Supprime une composante de dommages supplémentaire d'un resolver d'action.
+   *
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static async #onDeleteDamagePart(event, target) {
+    if (!this.isEditable) return
+    event.preventDefault()
+    const partEl = target.closest(".damage-part")
+    const resolverEl = target.closest(".resolver")
+    const actionId = resolverEl.dataset.actionId
+    const resolverId = resolverEl.dataset.itemId
+    const partIdx = Number(partEl.dataset.partIndex)
+
+    const actions = this.item.toObject().system.actions
+    actions[actionId].resolvers[resolverId].damageParts.splice(partIdx, 1)
+    return await this.item.update({ "system.actions": actions })
+  }
+
+  /**
+   * Alimente les listes de cibles des modificateurs sur le contexte de rendu.
+   *
+   * @param {object} context Contexte Handlebars de la feuille d'item.
+   */
+  static populateModifierChoices(context) {
+    context.choiceModifierSubtypes = SYSTEM.MODIFIERS.MODIFIERS_SUBTYPE
+    context.choiceModifierTargets = SYSTEM.MODIFIERS.MODIFIERS_TARGET
+    context.choiceModifierApplies = SYSTEM.MODIFIERS.MODIFIERS_APPLY
+    context.choiceModifierSkillTargetsWithoutAll = Object.fromEntries(
+      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.subtype === "ability" && value.id !== "all"),
+    )
+    context.choiceResolverApplyOnSave = Object.fromEntries(Object.entries(SYSTEM.RESOLVER_RESULT).filter(([key]) => key === "saveFailure" || key === "saveSuccess"))
+    context.choiceModifierAbilityTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.subtype === "ability"))
+    context.choiceModifierCombatTargets = Object.fromEntries(
+      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.subtype === "combat" || value.subtype === "attack"),
+    )
+    context.choiceModifierAttributeTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.subtype === "attribute"))
+    context.choiceModifierResourceTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.subtype === "resource"))
+    context.choiceModifierSkillTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.subtype === "ability"))
+    context.choiceModifierStateTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.subtype === "state"))
+    context.choiceModifierBonusDiceTargets = Object.fromEntries(
+      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.id !== "all" && (value.subtype === "ability" || value.subtype === "attack")),
+    )
+    context.choiceModifierMalusDiceTargets = Object.fromEntries(
+      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.id !== "all" && (value.subtype === "ability" || value.subtype === "attack")),
+    )
+
+    const damageGroupChoices = {
+      allPhysical: { id: "allPhysical", label: "CO.damage.group.allPhysical" },
+      allElemental: { id: "allElemental", label: "CO.damage.group.allElemental" },
+    }
+    context.choiceModifierDamageTargets = {
+      ...damageGroupChoices,
+      ...SYSTEM.DAMAGE_TYPES,
+    }
+    context.choiceModifierVulnerabilityTargets = {
+      ...damageGroupChoices,
+      ...SYSTEM.DAMAGE_TYPES,
+      ...SYSTEM.DAMAGE_QUALITIES,
+    }
+    context.choiceModifierDamageBonusTypes = SYSTEM.DAMAGE_TYPES
   }
 
   /**

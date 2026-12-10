@@ -6,6 +6,7 @@ import { SYSTEM } from "../../config/system.mjs"
 import Utils from "../../helpers/utils.mjs"
 import { INVENTORY_SORTINGS, getInventorySorting, applyInventorySorting } from "../../helpers/inventory-sorting.mjs"
 import { fillStack, hasStackRoom } from "../../helpers/stacks.mjs"
+import { CoDamageTraitsDialog } from "../../dialogs/damage-traits-dialog.mjs"
 import slideToggle from "../../elements/slide-toggle.mjs"
 
 export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.ActorSheetV2) {
@@ -53,6 +54,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
       sortActionsByActionType: COBaseActorSheet.#onSortActionsByActionType,
       sortInventory: COBaseActorSheet.#onSortInventory,
       shareImage: COBaseActorSheet.#onShareImage,
+      editDamageTraits: COBaseActorSheet.#onEditDamageTraits,
     },
   }
 
@@ -288,6 +290,11 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
 
     // Règles propres à un univers, activées par un module de contenu
     context.rules = game.system.CONST.rules
+
+    // Défenses aux dommages (RD par type/contournements + résistances/immunités/vulnérabilités)
+    const defenseSummary = this._prepareDamageTraitsSummary()
+    context.damageReductionPills = defenseSummary.reductions
+    context.damageTraitsSummary = defenseSummary.traitsSummary
 
     // Status Effects
     // Un acteur peut porter un statut qui n'est plus déclaré dans CONFIG.statusEffects, par exemple si le module qui l'ajoutait a été désactivé
@@ -916,6 +923,119 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     event.preventDefault()
     Utils.setStoredState(`co-${this.document.id}-inventory-sorting`, "sorting", getInventorySorting(target.dataset.sorting).id, INVENTORY_SORTINGS.default.id)
     this.render()
+  }
+
+  /**
+   * Prépare les pilules affichées dans la colonne latérale pour `combat.dr` et `damageTraits`.
+   * Regroupe automatiquement les groupes complets (`Tous physiques`, `Tous élémentaires`).
+   *
+   * @returns {{ reductions: Array<{ text: string, fromEffect: boolean, tooltip?: string }>, traitsSummary: { hasAnyTrait: boolean, rows: Array<object> } }}
+   * @private
+   */
+  _prepareDamageTraitsSummary() {
+    const actorData = this.document.system
+    const defenses = actorData.damageDefenses
+    const sources = actorData.getDamageDefenseSources()
+    const localize = (key) => game.i18n.localize(key)
+
+    const formatTypeLabel = (id) => {
+      if (SYSTEM.DAMAGE_TYPES[id]) return localize(SYSTEM.DAMAGE_TYPES[id].label)
+      if (SYSTEM.DAMAGE_QUALITIES[id]) return localize(SYSTEM.DAMAGE_QUALITIES[id].label)
+      if (SYSTEM.DAMAGE_BYPASSES[id]) return localize(SYSTEM.DAMAGE_BYPASSES[id].label)
+      return id
+    }
+
+    const collapseGroups = (ids) => {
+      const set = new Set(ids)
+      const labels = []
+      for (const groupId of ["physical", "elemental"]) {
+        const group = SYSTEM.DAMAGE_GROUPS[groupId]
+        if (group && group.types.every((t) => set.has(t))) {
+          labels.push(localize(`CO.damage.group.${groupId === "physical" ? "allPhysical" : "allElemental"}`))
+          group.types.forEach((t) => set.delete(t))
+        }
+      }
+      for (const id of set) labels.push(formatTypeLabel(id))
+      return labels
+    }
+
+    // Pilules de RD étendue (bypasses de la RD globale + RD par type + custom)
+    const reductions = []
+    if (defenses.drBypasses.length > 0 && defenses.globalDr > 0) {
+      reductions.push({
+        text: `sauf ${defenses.drBypasses.map(formatTypeLabel).join(", ")}`,
+        fromEffect: false,
+      })
+    }
+    for (const [typeId, val] of Object.entries(defenses.drByType)) {
+      if (!(val > 0)) continue
+      const effList = sources.reductions[typeId] ?? []
+      reductions.push({
+        text: `${formatTypeLabel(typeId)} ${val}`,
+        fromEffect: effList.length > 0,
+        tooltip: effList.length > 0 ? effList.map((e) => `${e.source} (+${e.value})`).join(", ") : "",
+      })
+    }
+    if (actorData.combat?.dr?.custom) {
+      reductions.push({ text: actorData.combat.dr.custom, fromEffect: false })
+    }
+
+    const buildRow = (mode, values, bypasses = [], custom = "") => {
+      const srcMap = sources[mode] ?? {}
+      const baseValues = [...values].filter((v) => !(srcMap[v]?.length > 0))
+      const effectValues = [...values].filter((v) => srcMap[v]?.length > 0)
+
+      const pills = []
+      const baseLabels = collapseGroups(baseValues)
+      const excText = bypasses.length > 0 ? ` (sauf ${bypasses.map(formatTypeLabel).join(", ")})` : ""
+      baseLabels.forEach((lbl, idx) => {
+        pills.push({ text: `${lbl}${idx === 0 ? excText : ""}`, fromEffect: false })
+      })
+      for (const id of effectValues) {
+        pills.push({
+          text: `${formatTypeLabel(id)} ✦`,
+          fromEffect: true,
+          tooltip: game.i18n.format("CO.damageTraits.fromEffect", { source: srcMap[id].join(", ") }),
+        })
+      }
+      if (custom) pills.push({ text: custom, fromEffect: false })
+
+      return {
+        mode,
+        label: `CO.damageTraits.${mode}.label`,
+        dialogTitle: `CO.damageTraits.${mode}.dialogTitle`,
+        pills,
+        hasPills: pills.length > 0,
+      }
+    }
+
+    const rows = [
+      buildRow("resistances", defenses.resistances, defenses.resistanceBypasses, actorData.damageTraits?.resistances?.custom ?? ""),
+      buildRow("immunities", defenses.immunities, [], actorData.damageTraits?.immunities?.custom ?? ""),
+      buildRow("vulnerabilities", defenses.vulnerabilities, [], actorData.damageTraits?.vulnerabilities?.custom ?? ""),
+    ]
+
+    return {
+      reductions,
+      traitsSummary: {
+        hasAnyTrait: rows.some((r) => r.hasPills),
+        rows,
+      },
+    }
+  }
+
+  /**
+   * Ouvre la fenêtre modale de configuration des défenses aux dommages (RD, résistances, immunités, vulnérabilités).
+   *
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static async #onEditDamageTraits(event, target) {
+    if (!this.isEditable) return
+    event.preventDefault()
+    const mode = target.dataset.mode
+    if (!mode) return
+    new CoDamageTraitsDialog({ actor: this.document, mode }).render(true)
   }
 
   /**

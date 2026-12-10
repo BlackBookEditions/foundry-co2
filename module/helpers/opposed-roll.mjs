@@ -117,7 +117,13 @@ export default class OpposedRollHandler {
   static async triggerLinkedDamage({ linkedRoll, speaker, rollMode, customEffect, additionalEffect }) {
     if (!linkedRoll || Object.keys(linkedRoll).length === 0) return
     const damageRoll = Roll.fromData(linkedRoll)
-    const damageSystem = { subtype: "damage" }
+    const damageSystem = {
+      subtype: "damage",
+      damageParts: damageRoll.options?.damageParts ?? [],
+      actionType: damageRoll.options?.actionType ?? "",
+      spellCritTotal: damageRoll.options?.spellCritTotal ?? 0,
+      isOpposedOrAuto: damageRoll.options?.isOpposedOrAuto ?? false,
+    }
     if (customEffect && additionalEffect?.active) {
       damageSystem.customEffect = customEffect
       damageSystem.additionalEffect = additionalEffect
@@ -151,7 +157,13 @@ export default class OpposedRollHandler {
     if (!hasAnySuccess) return null
 
     const damageRoll = Roll.fromData(linkedRoll)
-    const damageSystem = { subtype: "damage" }
+    const damageSystem = {
+      subtype: "damage",
+      damageParts: damageRoll.options?.damageParts ?? [],
+      actionType: damageRoll.options?.actionType ?? "",
+      spellCritTotal: damageRoll.options?.spellCritTotal ?? 0,
+      isOpposedOrAuto: damageRoll.options?.isOpposedOrAuto ?? false,
+    }
     if (resolvedTargets.length > 0) damageSystem.targetResults = resolvedTargets
     if (customEffect && additionalEffect?.active) {
       damageSystem.customEffect = customEffect

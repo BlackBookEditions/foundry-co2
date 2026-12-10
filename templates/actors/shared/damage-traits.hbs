@@ -1,0 +1,29 @@
+{{#if (or unlocked damageTraitsSummary.hasAnyTrait)}}
+  <div class="sidebar-section damage-traits-section">
+    {{#each damageTraitsSummary.rows as |row|}}
+      {{#if (or @root.unlocked row.hasPills)}}
+        <div class="damage-trait-row" data-trait-mode="{{row.mode}}">
+          <div class="sidebar-section-header">
+            <div class="sidebar-label">
+              <h4>{{localize row.label}}</h4>
+            </div>
+            {{#if @root.unlocked}}
+              <button type="button" class="edit-damage-traits-btn" data-action="editDamageTraits" data-mode="{{row.mode}}" data-tooltip="{{localize row.dialogTitle}}">
+                <i class="fa-solid fa-gear"></i>
+              </button>
+            {{/if}}
+          </div>
+          {{#if row.hasPills}}
+            <div class="damage-trait-pills">
+              {{#each row.pills as |pill|}}
+                <span class="damage-trait-pill {{#if pill.fromEffect}}from-effect{{/if}}" {{#if pill.tooltip}}data-tooltip="{{pill.tooltip}}"{{/if}}>
+                  {{pill.text}}
+                </span>
+              {{/each}}
+            </div>
+          {{/if}}
+        </div>
+      {{/if}}
+    {{/each}}
+  </div>
+{{/if}}

@@ -54,6 +54,22 @@ export const MODIFIERS_SUBTYPE = Object.freeze({
     id: "malusDice",
     label: "CO.modifier.subtype.malusDice",
   },
+  damageReduction: {
+    id: "damageReduction",
+    label: "CO.modifier.subtype.damageReduction",
+  },
+  damageResistance: {
+    id: "damageResistance",
+    label: "CO.modifier.subtype.damageResistance",
+  },
+  damageImmunity: {
+    id: "damageImmunity",
+    label: "CO.modifier.subtype.damageImmunity",
+  },
+  damageVulnerability: {
+    id: "damageVulnerability",
+    label: "CO.modifier.subtype.damageVulnerability",
+  },
 })
 
 // Non figé (pas d'Object.freeze) afin qu'un module puisse ajouter des cibles de modificateur (ex. "ep" / Points d'Ego)

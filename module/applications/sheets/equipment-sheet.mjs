@@ -85,6 +85,7 @@ export default class CoEquipmentSheet extends CoBaseItemSheet {
         context.choiceEquipmentSubTypes = SYSTEM.EQUIPMENT_SUBTYPES
         context.choiceEquipmentRarity = SYSTEM.EQUIPMENT_RARITY
         context.choiceDamageType = SYSTEM.EQUIPMENT_DAMAGETYPE
+        context.damageQualityChoices = Object.values(SYSTEM.DAMAGE_QUALITIES).map((q) => ({ value: q.id, label: q.label }))
 
         context.isWeapon = doc.system.isWeapon
         context.isArmor = doc.system.isArmor

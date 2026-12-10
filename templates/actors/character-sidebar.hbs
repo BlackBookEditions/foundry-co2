@@ -273,7 +273,12 @@
     <div class="sidebar-section dr-section">
       <div class="sidebar-section-header">
         <div class="sidebar-label dr-label">
-          <h4>{{localize "CO.ui.dr"}}</h4>
+          <h4 data-tooltip="{{localize 'CO.damageTraits.reductions.label'}}">{{localize "CO.ui.dr"}}</h4>
+          {{#if unlocked}}
+            <button type="button" class="edit-damage-traits-btn" data-action="editDamageTraits" data-mode="reductions" data-tooltip="{{localize 'CO.damageTraits.reductions.dialogTitle'}}">
+              <i class="fa-solid fa-gear"></i>
+            </button>
+          {{/if}}
         </div>
         {{#if viewLimited}}
           <div class="dr-base labelled-field">
@@ -286,6 +291,15 @@
         </div>
         {{/if}}
       </div>
+      {{#if damageReductionPills.length}}
+        <div class="damage-trait-pills">
+          {{#each damageReductionPills as |pill|}}
+            <span class="damage-trait-pill {{#if pill.fromEffect}}from-effect{{/if}}" {{#if pill.tooltip}}data-tooltip="{{pill.tooltip}}"{{/if}}>
+              {{pill.text}}
+            </span>
+          {{/each}}
+        </div>
+      {{/if}}
       {{#if unlocked}}
         <div class="sidebar-section-content">
           <div class="field">
@@ -313,6 +327,7 @@
         </div>
       {{/if}}
     </div>
+    {{> "systems/co2/templates/actors/shared/damage-traits.hbs"}}
     <!-- HP -->
     <div class="sidebar-section health-section">
       <div class="sidebar-section-header">

@@ -1,0 +1,177 @@
+/**
+ * Taxonomie des types, groupes, qualités et contournements de dommages.
+ *
+ * Ces registres sont volontairement non figés afin qu'un module d'univers
+ * (cof2-base, coc2-base, cth-base…) puisse les compléter au hook `init` via
+ * `game.system.CONST.DAMAGE_*`.
+ */
+
+export const DAMAGE_GROUPS = {
+  physical: {
+    id: "physical",
+    label: "CO.damage.group.physical",
+    types: ["slashing", "piercing", "bludgeoning"],
+  },
+  elemental: {
+    id: "elemental",
+    label: "CO.damage.group.elemental",
+    types: ["fire", "cold", "acid", "lightning"],
+  },
+  special: {
+    id: "special",
+    label: "CO.damage.group.special",
+    types: ["poison", "sacred", "necrotic", "mental", "sonic", "falling"],
+    noMaster: true,
+  },
+}
+
+export const DAMAGE_TYPES = {
+  slashing: {
+    id: "slashing",
+    label: "CO.damage.slashing",
+    group: "CO.damage.groupLabel.physical",
+    icon: "fa-solid fa-sword",
+  },
+  piercing: {
+    id: "piercing",
+    label: "CO.damage.piercing",
+    group: "CO.damage.groupLabel.physical",
+    icon: "fa-solid fa-bow-arrow",
+  },
+  bludgeoning: {
+    id: "bludgeoning",
+    label: "CO.damage.bludgeoning",
+    group: "CO.damage.groupLabel.physical",
+    icon: "fa-solid fa-hammer",
+  },
+  fire: {
+    id: "fire",
+    label: "CO.damage.fire",
+    group: "CO.damage.groupLabel.elemental",
+    icon: "fa-solid fa-fire",
+  },
+  cold: {
+    id: "cold",
+    label: "CO.damage.cold",
+    group: "CO.damage.groupLabel.elemental",
+    icon: "fa-solid fa-snowflake",
+  },
+  acid: {
+    id: "acid",
+    label: "CO.damage.acid",
+    group: "CO.damage.groupLabel.elemental",
+    icon: "fa-solid fa-flask",
+  },
+  lightning: {
+    id: "lightning",
+    label: "CO.damage.lightning",
+    group: "CO.damage.groupLabel.elemental",
+    icon: "fa-solid fa-bolt",
+  },
+  poison: {
+    id: "poison",
+    label: "CO.damage.poison",
+    group: "CO.damage.groupLabel.special",
+    icon: "fa-solid fa-skull-crossbones",
+  },
+  sacred: {
+    id: "sacred",
+    label: "CO.damage.sacred",
+    group: "CO.damage.groupLabel.special",
+    icon: "fa-solid fa-sun",
+  },
+  necrotic: {
+    id: "necrotic",
+    label: "CO.damage.necrotic",
+    group: "CO.damage.groupLabel.special",
+    icon: "fa-solid fa-skull",
+  },
+  mental: {
+    id: "mental",
+    label: "CO.damage.mental",
+    group: "CO.damage.groupLabel.special",
+    icon: "fa-solid fa-brain",
+  },
+  sonic: {
+    id: "sonic",
+    label: "CO.damage.sonic",
+    group: "CO.damage.groupLabel.special",
+    icon: "fa-solid fa-wave-square",
+  },
+  falling: {
+    id: "falling",
+    label: "CO.damage.falling",
+    group: "CO.damage.groupLabel.special",
+    icon: "fa-solid fa-person-falling",
+  },
+}
+
+export const DAMAGE_QUALITIES = {
+  magic: {
+    id: "magic",
+    label: "CO.damage.quality.magic",
+    group: "CO.damage.group.qualities",
+  },
+  silver: {
+    id: "silver",
+    label: "CO.damage.quality.silver",
+    group: "CO.damage.group.qualities",
+  },
+  coldIron: {
+    id: "coldIron",
+    label: "CO.damage.quality.coldIron",
+    group: "CO.damage.group.qualities",
+  },
+  blessed: {
+    id: "blessed",
+    label: "CO.damage.quality.blessed",
+    group: "CO.damage.group.qualities",
+  },
+  unholy: {
+    id: "unholy",
+    label: "CO.damage.quality.unholy",
+    group: "CO.damage.group.qualities",
+  },
+}
+
+export const DAMAGE_BYPASSES = {
+  magic: {
+    id: "magic",
+    label: "CO.damage.bypass.magic",
+    kind: "quality",
+  },
+  silver: {
+    id: "silver",
+    label: "CO.damage.bypass.silver",
+    kind: "quality",
+  },
+  coldIron: {
+    id: "coldIron",
+    label: "CO.damage.bypass.coldIron",
+    kind: "quality",
+  },
+  blessed: {
+    id: "blessed",
+    label: "CO.damage.bypass.blessed",
+    kind: "quality",
+  },
+  unholy: {
+    id: "unholy",
+    label: "CO.damage.bypass.unholy",
+    kind: "quality",
+  },
+  fire: {
+    id: "fire",
+    label: "CO.damage.bypass.fire",
+    kind: "type",
+  },
+}
+
+/**
+ * Alias rétrocompatibles pour les valeurs historiques présentes dans les compendiums
+ * (`impact` → `bludgeoning`, `ice` → `cold`).
+ */
+export const DAMAGE_TYPE_ALIASES = {
+  impact: "bludgeoning",
+  ice: "cold",
+}

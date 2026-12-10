@@ -1,5 +1,5 @@
 import { SYSTEM } from "../config/system.mjs"
-import { CompanionCombatValue, CompanionAbilityValue } from "./schemas/companion-value.mjs"
+import { CompanionCombatValue, CompanionAbilityValue, CompanionDamageReductionValue } from "./schemas/companion-value.mjs"
 import { BaseValue } from "./schemas/base-value.mjs"
 import ActorData from "./actor.mjs"
 import Utils from "../helpers/utils.mjs"
@@ -56,7 +56,7 @@ export default class EncounterData extends ActorData {
     schema.combat = new fields.SchemaField({
       init: new fields.EmbeddedDataField(CompanionCombatValue),
       def: new fields.EmbeddedDataField(CompanionCombatValue),
-      dr: new fields.EmbeddedDataField(CompanionCombatValue),
+      dr: new fields.EmbeddedDataField(CompanionDamageReductionValue),
       crit: new fields.EmbeddedDataField(CompanionCombatValue),
       melee: new fields.EmbeddedDataField(CompanionCombatValue), // Va servir à stocker les modifiers
       ranged: new fields.EmbeddedDataField(CompanionCombatValue), // Va servir à stocker les modifiers

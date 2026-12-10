@@ -1,0 +1,175 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { normalizeDamageType, normalizeDamageParts, expandGroupTargets, applyCriticalToParts, mergeDamageDefenses, computeEffectiveDamage } from "../module/helpers/damage-rules.mjs"
+
+test("normalizeDamageType gère les alias historiques des compendiums", () => {
+  assert.deepEqual(normalizeDamageType("impact"), { type: "bludgeoning", extraQualities: [] })
+  assert.deepEqual(normalizeDamageType("ice"), { type: "cold", extraQualities: [] })
+  assert.deepEqual(normalizeDamageType("magic"), { type: "", extraQualities: ["magic"] })
+  assert.deepEqual(normalizeDamageType("disease"), { type: "disease", extraQualities: [] })
+  assert.deepEqual(normalizeDamageType(""), { type: "", extraQualities: [] })
+})
+
+test("critique physique COF2 : double la base mais pas les dés bonus (COF2 p. 213)", () => {
+  // Exemple du livre : Wilibert inflige 1d6+3 (ici 7) + Attaque sournoise 3d4° (ici 8) → (7 × 2) + 8 = 22
+  const parts = normalizeDamageParts({
+    parts: [
+      { label: "Rapière", formula: "1d6+3", total: 7, damageType: "piercing", isBonusDice: false },
+      { label: "Attaque sournoise", formula: "3d4°", total: 8, damageType: "piercing", isBonusDice: true },
+    ],
+  })
+  const res = computeEffectiveDamage({
+    parts,
+    isCritical: true,
+    actionType: "melee",
+    cof2Critical: true,
+  })
+  assert.equal(res.finalDamage, 22)
+  assert.equal(res.breakdown[0].doubled, true)
+  assert.equal(res.breakdown[1].doubled, false)
+})
+
+test("critique sur sort COF2 : pas de doublement, ajout de +1d4° du même type (COF2 p. 213)", () => {
+  const parts = normalizeDamageParts({
+    parts: [{ label: "Flèche de feu", formula: "3d6", total: 11, damageType: "fire", isBonusDice: false }],
+  })
+  const res = computeEffectiveDamage({
+    parts,
+    isCritical: true,
+    actionType: "spell",
+    spellCritTotal: 4,
+    cof2Critical: true,
+  })
+  assert.equal(res.finalDamage, 15)
+  assert.equal(res.breakdown.length, 2)
+  assert.equal(res.breakdown[1].damageType, "fire")
+  assert.ok(res.breakdown[1].qualities.includes("magic"))
+})
+
+test("sort opposé ou touche automatique : pas de critique de sort", () => {
+  const parts = normalizeDamageParts({
+    parts: [{ formula: "2d6", total: 9, damageType: "fire" }],
+  })
+  const res = computeEffectiveDamage({
+    parts,
+    isCritical: true,
+    actionType: "spell",
+    isOpposedOrAuto: true,
+    spellCritTotal: 4,
+    cof2Critical: true,
+  })
+  assert.equal(res.finalDamage, 9)
+})
+
+test("cof2Critical = false (COC2/CTH) : aucun doublement ni +1d4°", () => {
+  const parts = normalizeDamageParts({
+    parts: [{ formula: "1d8+4", total: 12, damageType: "slashing" }],
+  })
+  const res = computeEffectiveDamage({
+    parts,
+    isCritical: true,
+    actionType: "melee",
+    cof2Critical: false,
+  })
+  assert.equal(res.finalDamage, 12)
+})
+
+test("ordre COF2 p. 219 : RD d'abord puis Résistance ÷2, plancher à 1 DM", () => {
+  // Élémentaire d'eau : RD 3 + résistant physiques sauf magique, reçoit 11 DM tranchants non magiques → (11 - 3) / 2 = 4
+  const defenses = mergeDamageDefenses({
+    globalDr: 3,
+    resistances: ["slashing", "piercing", "bludgeoning"],
+    resistanceBypasses: ["magic"],
+  })
+  const res = computeEffectiveDamage({
+    parts: [{ total: 11, damageType: "slashing" }],
+    defenses,
+  })
+  assert.equal(res.finalDamage, 4)
+
+  // Même attaque mais avec arme magique : RD 3 s'applique (11 - 3 = 8), la résistance est contournée
+  const resMagic = computeEffectiveDamage({
+    parts: [{ total: 11, damageType: "slashing", qualities: ["magic"] }],
+    defenses,
+  })
+  assert.equal(resMagic.finalDamage, 8)
+  assert.ok(resMagic.badges.some((b) => b.kind === "resistanceBypassed"))
+
+  // Plancher à 1 DM quand la RD dépasse les DM (COF2 p. 261 : Squelette RD 5 froid reçoit 4 DM froid → 1 DM)
+  const skeletonDefenses = mergeDamageDefenses({
+    drByType: { cold: 5 },
+    resistances: ["slashing", "piercing"],
+  })
+  const resCold = computeEffectiveDamage({
+    parts: [{ total: 4, damageType: "cold" }],
+    defenses: skeletonDefenses,
+  })
+  assert.equal(resCold.finalDamage, 1)
+})
+
+test("immunité annule totalement les DM (0 DM, sans plancher à 1)", () => {
+  const defenses = mergeDamageDefenses({ immunities: ["fire"] })
+  const res = computeEffectiveDamage({
+    parts: [{ total: 18, damageType: "fire" }],
+    defenses,
+  })
+  assert.equal(res.finalDamage, 0)
+  assert.ok(res.badges.some((b) => b.kind === "immune"))
+})
+
+test("bestiaire COF2 : Vampire, Fantôme, Momie, Barghest, Zombie et Licorne", () => {
+  // Vampire : RD 10 sauf argent et feu + RD 5 froid
+  const vampire = mergeDamageDefenses({ globalDr: 10, drByType: { cold: 5 }, drBypasses: ["silver", "fire"] })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 14, damageType: "slashing" }], defenses: vampire }).finalDamage, 4)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 14, damageType: "slashing", qualities: ["silver"] }], defenses: vampire }).finalDamage, 14)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 14, damageType: "fire" }], defenses: vampire }).finalDamage, 14)
+  // Attaque composite du Vampire ancien (épée + froid) contre un autre Vampire : RD 10 contournée par argent, RD 5 froid reste active
+  const composite = [
+    { total: 12, damageType: "slashing", qualities: ["silver"] },
+    { total: 6, damageType: "cold" },
+  ]
+  assert.equal(computeEffectiveDamage({ parts: composite, defenses: vampire }).finalDamage, 13)
+
+  // Fantôme : RD 5 sauf magie + RD 5 froid (même magique)
+  const ghost = mergeDamageDefenses({ globalDr: 5, drByType: { cold: 5 }, drBypasses: ["magic"] })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "cold", qualities: ["magic"] }], defenses: ghost }).finalDamage, 3)
+
+  // Barghest : RD 5 sauf feu et béni/sacré
+  const barghest = mergeDamageDefenses({ globalDr: 5, drBypasses: ["fire", "blessed"] })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "bludgeoning", qualities: ["blessed"] }], defenses: barghest }).finalDamage, 10)
+
+  // Licorne : RD 5 sauf fer froid + vulnérable fer froid (×2)
+  const unicorn = mergeDamageDefenses({ globalDr: 5, drBypasses: ["coldIron"], vulnerabilities: ["coldIron"] })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "piercing" }], defenses: unicorn }).finalDamage, 3)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "piercing", qualities: ["coldIron"] }], defenses: unicorn }).finalDamage, 16)
+
+  // Zombie : résistant perforant et contondant, normal contre tranchant
+  const zombie = mergeDamageDefenses({ resistances: ["piercing", "bludgeoning"] })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "bludgeoning" }], defenses: zombie }).finalDamage, 5)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "slashing" }], defenses: zombie }).finalDamage, 9)
+})
+
+test("résistance et vulnérabilité simultanées s'annulent", () => {
+  const defenses = mergeDamageDefenses({ resistances: ["fire"], vulnerabilities: ["fire"] })
+  const res = computeEffectiveDamage({ parts: [{ total: 9, damageType: "fire" }], defenses })
+  assert.equal(res.finalDamage, 9)
+})
+
+test("mergeDamageDefenses étend allPhysical, allElemental et le pont poisonImmunity", () => {
+  assert.deepEqual(expandGroupTargets(["allPhysical"]), ["slashing", "piercing", "bludgeoning"])
+  const merged = mergeDamageDefenses({
+    globalDr: 2,
+    modifiers: {
+      reductions: [{ target: "allPhysical", value: 3 }],
+      resistances: ["allElemental"],
+      hasPoisonImmunityState: true,
+    },
+  })
+  assert.equal(merged.globalDr, 2)
+  assert.equal(merged.drByType.slashing, 3)
+  assert.equal(merged.drByType.piercing, 3)
+  assert.equal(merged.drByType.bludgeoning, 3)
+  assert.ok(merged.resistances.includes("fire"))
+  assert.ok(merged.resistances.includes("lightning"))
+  assert.ok(merged.immunities.includes("poison"))
+})

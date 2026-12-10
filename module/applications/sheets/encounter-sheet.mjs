@@ -25,7 +25,7 @@ export default class COEncounterSheet extends COBaseActorSheet {
   /** @override */
   static PARTS = {
     header: { template: "systems/co2/templates/actors/encounter-header.hbs" },
-    sidebar: { template: "systems/co2/templates/actors/encounter-sidebar.hbs" },
+    sidebar: { template: "systems/co2/templates/actors/encounter-sidebar.hbs", templates: ["systems/co2/templates/actors/shared/damage-traits.hbs"] },
     tabs: { template: "templates/generic/tab-navigation.hbs" },
     main: { template: "systems/co2/templates/actors/encounter-main.hbs", templates: ["systems/co2/templates/actors/shared/actions.hbs"] },
     loot: { template: "systems/co2/templates/actors/encounter-loot.hbs", templates: ["systems/co2/templates/actors/shared/inventory-sorting.hbs"] },

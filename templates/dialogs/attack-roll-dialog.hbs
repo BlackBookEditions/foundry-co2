@@ -93,7 +93,7 @@
         <div class="form-group">
             <label data-tooltip="{{localize 'CO.tooltip.formulaDamage'}}">Jet de Dommages</label>          
             <div class="form-fields">
-                <input class="field-value" id="formulaDamage" name="formulaDamage" type="text" value="{{formulaDamage}}" data-dtype="String" data-tooltip="{{formulaDamageTooltip}}"/>                    
+                <input class="field-value" id="formulaDamage" name="formulaDamage" type="text" value="{{formulaDamageDisplay}}" data-dtype="String" data-tooltip="{{formulaDamageTooltip}}"/>                    
             </div>
         </div>
         <div class="form-group">
@@ -114,6 +114,25 @@
             <div class="form-fields">
                 <input class="temp-checkbox" type="checkbox" name="tempDamage" {{checked tempDamage}} data-canBeTempDamage="{{canBeTempDamage}}" />
             </div>  
+        </div>
+        {{/if}}
+        {{#if (or dialogDamageParts.length dialogDamageQualitiesLabel)}}
+        <div class="damage-parts-preview">
+            {{#if dialogDamageParts.length}}
+            <div class="damage-parts-preview-list">
+                {{#each dialogDamageParts as |part|}}
+                <span class="damage-part-preview-badge" {{#if part.source}}data-tooltip="{{part.source}}" data-tooltip-direction="UP"{{/if}}>
+                    {{#if part.icon}}<i class="{{part.icon}}"></i>{{/if}}
+                    {{#if part.typeLabel}}<span>{{part.typeLabel}}</span>{{/if}}
+                    {{#if part.isBonusDice}}<i class="fa-solid fa-dice part-bonus-icon" data-tooltip="{{localize 'CO.damageTraits.badges.bonusDice'}}" data-tooltip-direction="UP"></i>{{/if}}
+                    <strong>{{part.formula}}</strong>
+                </span>
+                {{/each}}
+            </div>
+            {{/if}}
+            {{#if dialogDamageQualitiesLabel}}
+            <div class="damage-preview-qualities">✦ {{dialogDamageQualitiesLabel}}</div>
+            {{/if}}
         </div>
         {{/if}}
     </fieldset>           
