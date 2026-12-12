@@ -703,7 +703,8 @@ export class COAttackRoll extends CORoll {
       }
     }
 
-    if (tacticalDie) {
+    // Pas de dé tactique pour une action qui n'inflige aucun dommage
+    if (tacticalDie && (hasPrimaryPart || dialogContext.extraDamageParts?.length > 0)) {
       const evalTactical = Utils.evaluateFormulaCustomValues(dialogContext.actor, tacticalDie)
       if (evalTactical && Roll.validate(evalTactical)) {
         partsToRoll.push({
@@ -719,7 +720,9 @@ export class COAttackRoll extends CORoll {
 
     if (includeExtraParts) {
       for (const extra of dialogContext.extraDamageParts ?? []) {
-        const evalExtra = Utils.evaluateFormulaCustomValues(dialogContext.actor, extra.formula)
+        // Attaque assurée : la moitié porte sur tous les dommages, dés bonus compris
+        const extraFormula = tactical === "confident" && extra.formula && extra.formula !== "0" ? `(${extra.formula})/2` : extra.formula
+        const evalExtra = Utils.evaluateFormulaCustomValues(dialogContext.actor, extraFormula)
         if (evalExtra && evalExtra !== "0" && Roll.validate(evalExtra)) {
           partsToRoll.push({
             label: extra.label || dialogContext.itemName || "",
