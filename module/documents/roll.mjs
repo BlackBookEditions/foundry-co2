@@ -704,23 +704,12 @@ export class COAttackRoll extends CORoll {
       }
     }
 
-    if (tacticalDie) {
-      const evalTactical = Utils.evaluateFormulaCustomValues(dialogContext.actor, tacticalDie)
-      if (evalTactical && Roll.validate(evalTactical)) {
-        partsToRoll.push({
-          label: game.i18n.localize(tactical === "precise" ? "CO.ui.tactiquePrecise" : "CO.ui.tactiqueViolente"),
-          rawFormula: tacticalDie,
-          formula: evalTactical,
-          damageType: dialogContext.primaryDamageType ?? "",
-          qualities: dialogContext.primaryDamageQualities ?? [],
-          isBonusDice: true,
-        })
-      }
-    }
-
     if (includeExtraParts) {
       for (const extra of dialogContext.extraDamageParts ?? []) {
-        const evalExtra = Utils.evaluateFormulaCustomValues(dialogContext.actor, extra.formula)
+        // Attaque assurée : la moitié porte sur tous les dommages, dés bonus compris
+        const rawExtraFormula = String(extra.formula ?? "").trim()
+        const extraFormula = tactical === "confident" && rawExtraFormula && rawExtraFormula !== "0" ? `(${rawExtraFormula})/2` : rawExtraFormula
+        const evalExtra = Utils.evaluateFormulaCustomValues(dialogContext.actor, extraFormula)
         if (evalExtra && evalExtra !== "0" && Roll.validate(evalExtra)) {
           partsToRoll.push({
             label: extra.label || dialogContext.itemName || "",
@@ -731,6 +720,22 @@ export class COAttackRoll extends CORoll {
             isBonusDice: Boolean(extra.isBonusDice),
           })
         }
+      }
+    }
+
+    // Pas de dé tactique pour une action qui n'inflige aucun dommage
+    if (tacticalDie && partsToRoll.length > 0) {
+      const evalTactical = Utils.evaluateFormulaCustomValues(dialogContext.actor, tacticalDie)
+      if (evalTactical && Roll.validate(evalTactical)) {
+        const tacticalPart = {
+          label: game.i18n.localize(tactical === "precise" ? "CO.ui.tactiquePrecise" : "CO.ui.tactiqueViolente"),
+          rawFormula: tacticalDie,
+          formula: evalTactical,
+          damageType: dialogContext.primaryDamageType ?? "",
+          qualities: dialogContext.primaryDamageQualities ?? [],
+          isBonusDice: true,
+        }
+        partsToRoll.splice(hasPrimaryPart ? 1 : 0, 0, tacticalPart)
       }
     }
 
