@@ -74,6 +74,10 @@ export default class AttackData extends ItemData {
     return this.properties.reloadable
   }
 
+  get isSpell() {
+    return this.properties.spell
+  }
+
   get displayValues() {
     let attack = ""
     let damage = ""
