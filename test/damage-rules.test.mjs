@@ -107,6 +107,26 @@ test("ordre COF2 p. 219 : RD d'abord puis Résistance ÷2, plancher à 1 DM", ()
   assert.equal(resCold.finalDamage, 1)
 })
 
+test("RD retranchée une seule fois du total de l'attaque", () => {
+  const sneak = [
+    { total: 8, damageType: "slashing" },
+    { total: 8, damageType: "slashing", isBonusDice: true },
+  ]
+  const total = (parts, defenses) => computeEffectiveDamage({ parts, defenses: mergeDamageDefenses(defenses) }).finalDamage
+  assert.equal(total(sneak, { globalDr: 10 }), 6)
+  assert.equal(total(sneak, { drByType: { slashing: 5 } }), 11)
+  // Ce que la première composante ne consomme pas passe à la suivante, dans les deux sens
+  const burning = [
+    { total: 3, damageType: "slashing" },
+    { total: 10, damageType: "fire" },
+  ]
+  assert.equal(total(burning, { globalDr: 10 }), 3)
+  assert.equal(total([...burning].reverse(), { globalDr: 10 }), 3)
+  // 1 DM minimum par attaque, pas par composante ; un seul arrondi pour un même type
+  assert.equal(total(sneak, { globalDr: 50 }), 1)
+  assert.equal(total([{ total: 7, damageType: "slashing" }, { total: 5, damageType: "slashing" }], { resistances: ["slashing"] }), 6)
+})
+
 test("immunité annule totalement les DM (0 DM, sans plancher à 1)", () => {
   const defenses = mergeDamageDefenses({ immunities: ["fire"] })
   const res = computeEffectiveDamage({
@@ -126,7 +146,7 @@ test("bestiaire COF2 : Vampire, Fantôme, Momie, Barghest, Zombie et Licorne", (
   // Attaque composite du Vampire ancien (épée + froid) contre un autre Vampire : RD 10 contournée par argent, RD 5 froid reste active
   const composite = [
     { total: 12, damageType: "slashing", qualities: ["silver"] },
-    { total: 6, damageType: "cold" },
+    { total: 6, damageType: "cold", qualities: ["silver"] }, // les qualités de l'arme valent pour toutes ses composantes
   ]
   assert.equal(computeEffectiveDamage({ parts: composite, defenses: vampire }).finalDamage, 13)
 
@@ -223,4 +243,74 @@ test("exceptions séparées par groupe (physique sauf magique mais élémentaire
   })
   assert.equal(immHit.finalDamage, 6)
   assert.deepEqual(immHit.badges.map((b) => `${b.kind}:${b.type}`), ["immunityBypassed:slashing", "immune:fire"])
+})
+
+test("allocation commutative de la RD avec résistance, vulnérabilité et contournement", () => {
+  const dmg = (parts, defenses) => computeEffectiveDamage({ parts, defenses: mergeDamageDefenses(defenses) })
+
+  // RD globale + résistance : les DM normaux (×1) absorbent la RD avant les résistés (÷2)
+  const resAttack = [
+    { total: 10, damageType: "slashing" },
+    { total: 10, damageType: "fire" },
+  ]
+  const resDefenses = { globalDr: 10, resistances: ["fire"] }
+  assert.equal(dmg(resAttack, resDefenses).finalDamage, 5)
+  assert.equal(dmg([...resAttack].reverse(), resDefenses).finalDamage, 5)
+
+  // RD globale + vulnérabilité : les DM vulnérables (×2) absorbent la RD avant les normaux (×1)
+  const vulnDefenses = { globalDr: 10, vulnerabilities: ["fire"] }
+  assert.equal(dmg(resAttack, vulnDefenses).finalDamage, 10)
+  assert.equal(dmg([...resAttack].reverse(), vulnDefenses).finalDamage, 10)
+
+  // RD par type + bypass de la RD globale : la composante qui contourne la RD globale consomme drByType en priorité
+  const bypassAttack = [
+    { total: 4, damageType: "slashing", qualities: [] },
+    { total: 6, damageType: "slashing", qualities: ["magic"] },
+  ]
+  const bypassDefenses = { globalDr: 10, drBypasses: ["magic"], drByType: { slashing: 5 } }
+  assert.equal(dmg(bypassAttack, bypassDefenses).finalDamage, 1)
+  assert.equal(dmg([...bypassAttack].reverse(), bypassDefenses).finalDamage, 1)
+
+  // Attaque mixte bypass / non-bypass contre Vampire (RD 10 sauf argent et feu)
+  const vampire = { globalDr: 10, drByType: { cold: 5 }, drBypasses: ["silver", "fire"] }
+  const mixedVampire = [
+    { total: 8, damageType: "slashing" },
+    { total: 8, damageType: "fire" },
+  ]
+  assert.equal(dmg(mixedVampire, vampire).finalDamage, 8)
+  assert.equal(dmg([...mixedVampire].reverse(), vampire).finalDamage, 8)
+})
+
+test("badge dr absent si drByType absorbe 100 %, immunité partielle + RD, DM négatifs et ordre du breakdown", () => {
+  // Fantôme : 4 cold non magique entièrement absorbé par drByType.cold = 5 → pas de badge dr global
+  const ghost = mergeDamageDefenses({ globalDr: 5, drByType: { cold: 5 }, drBypasses: ["magic"] })
+  const ghostHit = computeEffectiveDamage({ parts: [{ total: 4, damageType: "cold" }], defenses: ghost })
+  assert.equal(ghostHit.finalDamage, 1)
+  assert.ok(ghostHit.badges.some((b) => b.kind === "drTyped" && b.type === "cold"))
+  assert.ok(!ghostHit.badges.some((b) => b.kind === "dr"))
+
+  // Immunité partielle + composante absorbée par RD → 1 DM minimum
+  const partialImm = computeEffectiveDamage({
+    parts: [
+      { total: 10, damageType: "fire" },
+      { total: 4, damageType: "slashing" },
+    ],
+    defenses: mergeDamageDefenses({ immunities: ["fire"], globalDr: 10 }),
+  })
+  assert.equal(partialImm.finalDamage, 1)
+
+  // DM négatifs → 0 DM (pas de transformation en +1 par Math.abs)
+  const negHit = computeEffectiveDamage({ parts: [{ total: -1, damageType: "slashing" }] })
+  assert.equal(negHit.finalDamage, 0)
+
+  // Préservation de l'ordre d'origine dans breakdown même après regroupement / tri
+  const ordered = computeEffectiveDamage({
+    parts: [
+      { label: "A", total: 7, damageType: "slashing" },
+      { label: "B", total: 4, damageType: "fire" },
+      { label: "C", total: 5, damageType: "slashing" },
+    ],
+    defenses: mergeDamageDefenses({ globalDr: 5 }),
+  })
+  assert.deepEqual(ordered.breakdown.map((b) => b.label), ["A", "B", "C"])
 })
