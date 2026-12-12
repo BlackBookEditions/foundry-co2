@@ -285,13 +285,13 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
       const existingByType = this.actor.system.combat?.dr?.byType ?? {}
       for (const existingKey of Object.keys(existingByType)) {
         if (!(existingKey in this.draft.byType)) {
-          updates[`system.combat.dr.byType.-=${existingKey}`] = null
+          updates[`system.combat.dr.byType.${existingKey}`] = new foundry.data.operators.ForcedDeletion()
         }
       }
       for (const [typeId, val] of Object.entries(this.draft.byType)) {
         const num = Math.max(0, parseInt(val, 10) || 0)
         if (num > 0) updates[`system.combat.dr.byType.${typeId}`] = num
-        else if (typeId in existingByType) updates[`system.combat.dr.byType.-=${typeId}`] = null
+        else if (typeId in existingByType) updates[`system.combat.dr.byType.${typeId}`] = new foundry.data.operators.ForcedDeletion()
       }
       return this.actor.update(updates)
     }
