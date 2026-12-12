@@ -84,8 +84,11 @@ export default class CharacterData extends ActorData {
             effects: 0,
           },
         }
-        const fieldClass = combat.id === SYSTEM.COMBAT.dr.id ? DamageReductionValue : BaseValue
-        obj[combat.id] = new fields.EmbeddedDataField(fieldClass, { label: combat.label, nullable: false, initial: initial })
+        if (combat.id === SYSTEM.COMBAT.dr.id) {
+          obj[combat.id] = new fields.EmbeddedDataField(DamageReductionValue, { label: combat.label, nullable: false })
+          return obj
+        }
+        obj[combat.id] = new fields.EmbeddedDataField(BaseValue, { label: combat.label, nullable: false, initial: initial })
         return obj
       }, {}),
     )
