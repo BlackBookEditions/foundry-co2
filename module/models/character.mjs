@@ -84,6 +84,8 @@ export default class CharacterData extends ActorData {
             effects: 0,
           },
         }
+        // La RD porte des champs de plus que les autres valeurs : absents de l'initial, ils bloquent la création d'un personnage
+        if (combat.id === SYSTEM.COMBAT.dr.id) Object.assign(initial, { byType: {}, bypasses: [], custom: "" })
         const fieldClass = combat.id === SYSTEM.COMBAT.dr.id ? DamageReductionValue : BaseValue
         obj[combat.id] = new fields.EmbeddedDataField(fieldClass, { label: combat.label, nullable: false, initial: initial })
         return obj

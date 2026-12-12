@@ -190,7 +190,7 @@ export class Resolver extends foundry.abstract.DataModel {
 
     if (CONFIG.debug.co2?.resolvers) console.debug(Utils.log("Resolver attack - Targets", targets))
 
-    const configuredDamageParts = this.getConfiguredDamageParts(item)
+    const configuredDamageParts = this.getConfiguredDamageParts(item, action?.type)
 
     const attack = await actor.rollAttack(item, {
       auto: false,
@@ -287,7 +287,7 @@ export class Resolver extends foundry.abstract.DataModel {
 
       if (CONFIG.debug.co2?.resolvers) console.debug(Utils.log("Resolver auto - Targets", targets))
 
-      const configuredDamageParts = this.getConfiguredDamageParts(item)
+      const configuredDamageParts = this.getConfiguredDamageParts(item, action?.type)
       const attack = await actor.rollAttack(item, {
         auto: true,
         type: "damage",
@@ -387,7 +387,7 @@ export class Resolver extends foundry.abstract.DataModel {
     let dmgTooltip = null
     let evaluatedDamageParts = []
     if (this.hasDamageFormulaDefined) {
-      const configuredParts = this.getConfiguredDamageParts(item)
+      const configuredParts = this.getConfiguredDamageParts(item, action?.type)
       const partRolls = []
       for (const part of configuredParts) {
         if (!part.formula || part.formula === "0") continue
@@ -701,11 +701,14 @@ export class Resolver extends foundry.abstract.DataModel {
    * `dmg.formula` / `dmg.type` et sur `item.system.damagetype` / `item.system.damageQualities`.
    *
    * @param {COItem|null} [item=null] L'objet propriétaire du resolver.
+   * @param {string} [actionType=""] Type de l'action : un sort est toujours magique (« RD X sauf magie », COF2 p. 219).
    * @returns {Array<{ label: string, formula: string, total: number, damageType: string, qualities: string[], isBonusDice: boolean }>}
    */
-  getConfiguredDamageParts(item = null) {
+  getConfiguredDamageParts(item = null, actionType = "") {
     const itemType = item?.system?.damagetype ?? ""
     const itemQualities = item?.system?.damageQualities ? [...item.system.damageQualities] : []
+    const isMagical = item?.system?.isSpell || actionType === SYSTEM.ACTION_TYPES.spell.id || actionType === SYSTEM.ACTION_TYPES.magical.id
+    if (isMagical && !itemQualities.includes("magic")) itemQualities.push("magic")
 
     const parts = []
     if (this.dmg?.formula && this.dmg.formula !== "0") {
