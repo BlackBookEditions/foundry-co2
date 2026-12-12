@@ -298,11 +298,44 @@ export function computeEffectiveDamage({
     }
   }
 
-  // La RD globale ne s'applique qu'une fois par attaque (sur la première composante non immunisée dont elle n'est pas contournée)
-  let globalDrAvailable = applyDr && globalDr > 0
+  // La RD se retranche une seule fois du total de l'attaque : ce qu'une composante n'a pas consommé passe à la suivante
+  let globalDrLeft = applyDr ? globalDr : 0
+  const typedDrLeft = {}
   let totalFinal = 0
+  let hasDamage = false
 
+  // Les composantes de même type et de mêmes qualités (arme + dés bonus) sont réunies : elles subissent ensemble RD, résistance et arrondi
+  const groups = new Map()
   for (const part of critParts) {
+    const key = [part.damageType, ...[...(part.qualities ?? [])].sort()].join("|")
+    const group = groups.get(key)
+    if (group) {
+      group.effectiveTotal += part.effectiveTotal
+      group.members.push(part)
+    } else groups.set(key, { ...part, members: [part] })
+  }
+
+  // Détail par composante : la part finale d'un groupe est répartie au prorata
+  const pushBreakdown = (group, details) => {
+    for (const member of group.members) {
+      const share = group.effectiveTotal > 0 ? member.effectiveTotal / group.effectiveTotal : 0
+      breakdown.push({
+        label: member.label,
+        damageType: member.damageType,
+        qualities: member.qualities,
+        doubled: member.doubled,
+        immune: false,
+        resistant: false,
+        vulnerable: false,
+        ...details,
+        raw: details.raw * share,
+        drApplied: details.drApplied * share,
+        final: details.final * share,
+      })
+    }
+  }
+
+  for (const part of groups.values()) {
     const traits = [part.damageType, ...(part.qualities ?? [])].filter(Boolean)
 
     // 1. Immunité → 0 DM (aucun plancher à 1), sauf contournement explicite
@@ -310,18 +343,7 @@ export function computeEffectiveDamage({
     const isImmunityBypassed = hasImmunity && hasGroupBypass(traits, part.damageType, immunityBypasses, immunityBypassesByGroup)
     if (hasImmunity && !isImmunityBypassed) {
       addBadge({ kind: "immune", type: part.damageType })
-      breakdown.push({
-        label: part.label,
-        damageType: part.damageType,
-        qualities: part.qualities,
-        raw: part.effectiveTotal,
-        drApplied: 0,
-        final: 0,
-        immune: true,
-        resistant: false,
-        vulnerable: false,
-        doubled: part.doubled,
-      })
+      pushBreakdown(part, { raw: part.effectiveTotal, drApplied: 0, final: 0, immune: true })
       continue
     }
     if (isImmunityBypassed) {
@@ -331,42 +353,36 @@ export function computeEffectiveDamage({
     // 2. Multiplicateur manuel (ex. sauvegarde réussie à ×0.5)
     const baseAmount = Math.ceil(Math.abs(part.effectiveTotal * manualMultiplier))
     if (baseAmount <= 0) {
-      breakdown.push({
-        label: part.label,
-        damageType: part.damageType,
-        qualities: part.qualities,
-        raw: 0,
-        drApplied: 0,
-        final: 0,
-        immune: false,
-        resistant: false,
-        vulnerable: false,
-        doubled: part.doubled,
-      })
+      pushBreakdown(part, { raw: 0, drApplied: 0, final: 0 })
       continue
     }
+    hasDamage = true
 
     // 3. RD globale + RD spécifique au type (COF2 p. 219)
     let drApplied = 0
     if (applyDr) {
-      if (globalDrAvailable) {
+      const typedDr = part.damageType ? Number(drByType[part.damageType]) || 0 : 0
+      if (typedDr > 0) {
+        const left = typedDrLeft[part.damageType] ?? typedDr
+        const used = Math.min(left, baseAmount)
+        typedDrLeft[part.damageType] = left - used
+        drApplied += used
+        addBadge({ kind: "drTyped", type: part.damageType, value: typedDr })
+      }
+      if (globalDr > 0) {
         const isGlobalBypassed = traits.some((t) => drBypasses.has(t))
         if (isGlobalBypassed) {
           addBadge({ kind: "drBypassed" })
-        } else {
-          drApplied += globalDr
-          globalDrAvailable = false
+        } else if (globalDrLeft > 0) {
+          const used = Math.min(globalDrLeft, baseAmount - drApplied)
+          globalDrLeft -= used
+          drApplied += used
           addBadge({ kind: "dr", value: globalDr })
         }
       }
-      const typedDr = part.damageType ? Number(drByType[part.damageType]) || 0 : 0
-      if (typedDr > 0) {
-        drApplied += typedDr
-        addBadge({ kind: "drTyped", type: part.damageType, value: typedDr })
-      }
     }
 
-    const afterDr = Math.max(1, baseAmount - drApplied)
+    const afterDr = baseAmount - drApplied
 
     // 4. Résistance (÷2) / Vulnérabilité (×2) après la RD (COF2 p. 219)
     const hasResistance = Boolean(part.damageType && resistances.has(part.damageType))
@@ -379,7 +395,7 @@ export function computeEffectiveDamage({
 
     let finalPart = afterDr
     if (isResistant && !isVulnerable) {
-      finalPart = Math.max(1, Math.ceil(afterDr / 2))
+      finalPart = Math.ceil(afterDr / 2)
       addBadge({ kind: "resistant", type: part.damageType })
     } else if (isVulnerable && !isResistant) {
       finalPart = afterDr * 2
@@ -387,19 +403,17 @@ export function computeEffectiveDamage({
     }
 
     totalFinal += finalPart
-    breakdown.push({
-      label: part.label,
-      damageType: part.damageType,
-      qualities: part.qualities,
+    pushBreakdown(part, {
       raw: baseAmount,
       drApplied,
       final: finalPart,
-      immune: false,
       resistant: isResistant && !isVulnerable,
       vulnerable: isVulnerable && !isResistant,
-      doubled: part.doubled,
     })
   }
+
+  // Dommages minimaux : une attaque qui touche inflige au moins 1 DM au total, sauf immunité complète
+  if (hasDamage && totalFinal < 1) totalFinal = 1
 
   return {
     finalDamage: totalFinal,

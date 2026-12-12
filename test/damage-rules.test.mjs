@@ -107,6 +107,26 @@ test("ordre COF2 p. 219 : RD d'abord puis Résistance ÷2, plancher à 1 DM", ()
   assert.equal(resCold.finalDamage, 1)
 })
 
+test("RD retranchée une seule fois du total de l'attaque", () => {
+  const sneak = [
+    { total: 8, damageType: "slashing" },
+    { total: 8, damageType: "slashing", isBonusDice: true },
+  ]
+  const total = (parts, defenses) => computeEffectiveDamage({ parts, defenses: mergeDamageDefenses(defenses) }).finalDamage
+  assert.equal(total(sneak, { globalDr: 10 }), 6)
+  assert.equal(total(sneak, { drByType: { slashing: 5 } }), 11)
+  // Ce que la première composante ne consomme pas passe à la suivante, dans les deux sens
+  const burning = [
+    { total: 3, damageType: "slashing" },
+    { total: 10, damageType: "fire" },
+  ]
+  assert.equal(total(burning, { globalDr: 10 }), 3)
+  assert.equal(total([...burning].reverse(), { globalDr: 10 }), 3)
+  // 1 DM minimum par attaque, pas par composante ; un seul arrondi pour un même type
+  assert.equal(total(sneak, { globalDr: 50 }), 1)
+  assert.equal(total([{ total: 7, damageType: "slashing" }, { total: 5, damageType: "slashing" }], { resistances: ["slashing"] }), 6)
+})
+
 test("immunité annule totalement les DM (0 DM, sans plancher à 1)", () => {
   const defenses = mergeDamageDefenses({ immunities: ["fire"] })
   const res = computeEffectiveDamage({
@@ -126,7 +146,7 @@ test("bestiaire COF2 : Vampire, Fantôme, Momie, Barghest, Zombie et Licorne", (
   // Attaque composite du Vampire ancien (épée + froid) contre un autre Vampire : RD 10 contournée par argent, RD 5 froid reste active
   const composite = [
     { total: 12, damageType: "slashing", qualities: ["silver"] },
-    { total: 6, damageType: "cold" },
+    { total: 6, damageType: "cold", qualities: ["silver"] }, // les qualités de l'arme valent pour toutes ses composantes
   ]
   assert.equal(computeEffectiveDamage({ parts: composite, defenses: vampire }).finalDamage, 13)
 
