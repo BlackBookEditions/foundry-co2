@@ -15,6 +15,9 @@ export const DEFAULT_DAMAGE_GROUPS = Object.freeze({
   special: ["poison", "sacred", "necrotic", "mental", "sonic", "falling"],
 })
 
+/** Qualités portées d'office par un type : des DM sacrés contournent « sauf Béni / Sacré » */
+const IMPLIED_QUALITIES = Object.freeze({ sacred: ["blessed"] })
+
 /**
  * Normalise un type de dégâts brut (y compris les valeurs historiques `impact`, `ice`, `magic`).
  *
@@ -336,7 +339,7 @@ export function computeEffectiveDamage({
   }
 
   for (const part of groups.values()) {
-    const traits = [part.damageType, ...(part.qualities ?? [])].filter(Boolean)
+    const traits = [part.damageType, ...(part.qualities ?? []), ...(IMPLIED_QUALITIES[part.damageType] ?? [])].filter(Boolean)
 
     // 1. Immunité → 0 DM (aucun plancher à 1), sauf contournement explicite
     const hasImmunity = Boolean(part.damageType && immunities.has(part.damageType))

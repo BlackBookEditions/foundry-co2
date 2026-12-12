@@ -158,6 +158,8 @@ test("bestiaire COF2 : Vampire, Fantôme, Momie, Barghest, Zombie et Licorne", (
   const barghest = mergeDamageDefenses({ globalDr: 5, drBypasses: ["fire", "blessed"] })
   assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "bludgeoning", qualities: ["blessed"] }], defenses: barghest }).finalDamage, 10)
 
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "sacred" }], defenses: barghest }).finalDamage, 10)
+
   // Licorne : RD 5 sauf fer froid + vulnérable fer froid (×2)
   const unicorn = mergeDamageDefenses({ globalDr: 5, drBypasses: ["coldIron"], vulnerabilities: ["coldIron"] })
   assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "piercing" }], defenses: unicorn }).finalDamage, 3)
