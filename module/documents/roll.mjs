@@ -659,10 +659,11 @@ export class COAttackRoll extends CORoll {
     else if (tactical === "precise") expectedDisplay = `(${baseDisplay})+1d4°`
     else if (tactical === "violent") expectedDisplay = `(${baseDisplay})+2d4°`
 
-    const rawTrimmed = String(rawContext.formulaDamage ?? "").trim()
-    const isUnmodifiedDisplay = !rawTrimmed || rawTrimmed === expectedDisplay.trim() || rawTrimmed === String(dialogContext.formulaDamage ?? "").trim()
+    const hasFormulaInput = rawContext.formulaDamage !== undefined && rawContext.formulaDamage !== null
+    const rawTrimmed = hasFormulaInput ? String(rawContext.formulaDamage).trim() : ""
+    const isUnmodifiedDisplay = !hasFormulaInput || rawTrimmed === expectedDisplay.trim() || rawTrimmed === String(dialogContext.formulaDamage ?? "").trim()
 
-    let formulaDamage = isUnmodifiedDisplay ? dialogContext.formulaDamage : rawContext.formulaDamage
+    let formulaDamage = isUnmodifiedDisplay ? dialogContext.formulaDamage : rawTrimmed
     let tacticalDie = null
     let includeExtraParts = isUnmodifiedDisplay
 
