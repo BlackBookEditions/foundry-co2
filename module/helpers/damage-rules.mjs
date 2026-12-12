@@ -15,6 +15,9 @@ export const DEFAULT_DAMAGE_GROUPS = Object.freeze({
   special: ["poison", "sacred", "necrotic", "mental", "sonic", "falling"],
 })
 
+/** Qualités portées d'office par un type : des DM sacrés contournent « sauf Béni / Sacré » */
+export const DEFAULT_IMPLIED_QUALITIES = Object.freeze({ sacred: ["blessed"] })
+
 /**
  * Normalise un type de dégâts brut (y compris les valeurs historiques `impact`, `ice`, `magic`).
  *
@@ -308,7 +311,7 @@ export function computeEffectiveDamage({
   // elles subissent ensemble RD, résistance et arrondi. L'ordre d'origine est conservé dans breakdown.
   const groups = new Map()
   for (const [index, part] of critParts.entries()) {
-    const effectiveQualities = [...new Set(part.qualities ?? [])].sort()
+    const effectiveQualities = [...new Set([...(part.qualities ?? []), ...(DEFAULT_IMPLIED_QUALITIES[part.damageType] ?? [])])].sort()
     const key = [part.damageType, ...effectiveQualities].join("|")
     const group = groups.get(key)
     if (group) {

@@ -158,6 +158,8 @@ test("bestiaire COF2 : Vampire, Fantôme, Momie, Barghest, Zombie et Licorne", (
   const barghest = mergeDamageDefenses({ globalDr: 5, drBypasses: ["fire", "blessed"] })
   assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "bludgeoning", qualities: ["blessed"] }], defenses: barghest }).finalDamage, 10)
 
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "sacred" }], defenses: barghest }).finalDamage, 10)
+
   // Licorne : RD 5 sauf fer froid + vulnérable fer froid (×2)
   const unicorn = mergeDamageDefenses({ globalDr: 5, drBypasses: ["coldIron"], vulnerabilities: ["coldIron"] })
   assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "piercing" }], defenses: unicorn }).finalDamage, 3)
@@ -313,4 +315,49 @@ test("badge dr absent si drByType absorbe 100 %, immunité partielle + RD, DM n�
     defenses: mergeDamageDefenses({ globalDr: 5 }),
   })
   assert.deepEqual(ordered.breakdown.map((b) => b.label), ["A", "B", "C"])
+})
+
+test("sacred fusionne avec blessed et contourne RD, résistance et immunité", () => {
+  // Fusion { sacred } + { sacred, ["blessed"] } : un seul arrondi sur résistance (5 + 5 → 5)
+  const mergedSacred = computeEffectiveDamage({
+    parts: [
+      { total: 5, damageType: "sacred" },
+      { total: 5, damageType: "sacred", qualities: ["blessed"] },
+    ],
+    defenses: mergeDamageDefenses({ resistances: ["sacred"] }),
+  })
+  assert.equal(mergedSacred.finalDamage, 5)
+  assert.deepEqual(mergedSacred.breakdown[0].qualities, [])
+
+  // Badge drBypassed pour sacred contre RD sauf blessed
+  const drHit = computeEffectiveDamage({
+    parts: [{ total: 10, damageType: "sacred" }],
+    defenses: mergeDamageDefenses({ globalDr: 5, drBypasses: ["blessed"] }),
+  })
+  assert.equal(drHit.finalDamage, 10)
+  assert.ok(drHit.badges.some((b) => b.kind === "drBypassed"))
+
+  // Résistance avec contournement blessed
+  const resHit = computeEffectiveDamage({
+    parts: [{ total: 10, damageType: "sacred" }],
+    defenses: mergeDamageDefenses({ resistances: ["sacred"], resistanceBypasses: ["blessed"] }),
+  })
+  assert.equal(resHit.finalDamage, 10)
+  assert.ok(resHit.badges.some((b) => b.kind === "resistanceBypassed" && b.type === "sacred"))
+
+  // Immunité avec contournement blessed
+  const immHit = computeEffectiveDamage({
+    parts: [{ total: 10, damageType: "sacred" }],
+    defenses: mergeDamageDefenses({ immunities: ["sacred"], immunityBypasses: ["blessed"] }),
+  })
+  assert.equal(immHit.finalDamage, 10)
+  assert.ok(immHit.badges.some((b) => b.kind === "immunityBypassed" && b.type === "sacred"))
+
+  // Vulnérabilité blessed déclenchée par sacred
+  const vulnHit = computeEffectiveDamage({
+    parts: [{ total: 10, damageType: "sacred" }],
+    defenses: mergeDamageDefenses({ vulnerabilities: ["blessed"] }),
+  })
+  assert.equal(vulnHit.finalDamage, 20)
+  assert.ok(vulnHit.badges.some((b) => b.kind === "vulnerable" && b.type === "blessed"))
 })
