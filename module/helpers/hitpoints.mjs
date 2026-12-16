@@ -66,7 +66,7 @@ export default class Hitpoints {
         const amountTempDamage = Math.max(0, finalAmount - targetFor)
         let newTempDamage = Math.max(currentTempDamage - amountTempDamage, 0)
         if (game.user.isGM) await targetActor.update({ "system.attributes.tempDm": newTempDamage })
-        else if (game.settings.get("co2", "allowPlayersToModifyTargets"))
+        else if (game.settings.get("co2", "allowPlayersToHealTargets"))
           await game.users.activeGM.query("co2.actorHealSingleTarget", {
             fromActor: sourceActorName,
             fromSource: source,
@@ -78,7 +78,7 @@ export default class Hitpoints {
       } else {
         const newHp = Math.min(currentHp + finalAmount, currentMaxHp)
         if (game.user.isGM) await targetActor.update({ "system.attributes.hp.value": newHp })
-        else if (game.settings.get("co2", "allowPlayersToModifyTargets"))
+        else if (game.settings.get("co2", "allowPlayersToHealTargets"))
           await game.users.activeGM.query("co2.actorHealSingleTarget", {
             fromActor: sourceActorName,
             fromSource: source,

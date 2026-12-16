@@ -447,6 +447,8 @@
       "containerFull": "Le contenant « {name} » est plein ({max} objet(s) maximum).",
       "inventorySortedByName": "L'inventaire est affiché trié par nom : revenez à l'ordre de l'inventaire, avec le sélecteur de tri à droite de Richesse, pour réordonner les objets par glisser-déposer.",
       "warningOnlyOneTarget": "Vous ne pouvez désigner qu'une cible pour l'action !",
+      "warningHealNotAllowed": "Le soin n'a pas été appliqué : le MJ n'autorise pas les joueurs à soigner les cibles (réglages du système).",
+      "warningHealNoGM": "Le soin n'a pas été appliqué : aucun MJ n'est connecté.",
       "warningNoTargetOrTooManyTargets": "Vous n'avez ciblé personne ou trop de cibles pour cette action !",
       "warningNoValidTarget": "Aucune cible valide pour cette action",
       "warningInvalidScopeTargets": "Certaines cibles sélectionnées ne sont pas valides pour cette action",
@@ -1393,9 +1395,13 @@
         "name": "Activer les jets combinés attaque et dommages",
         "hint": "Permet de lancer les jets d'attaque et de dommages simultanément."
       },
+      "allowPlayersToHealTargets": {
+        "name": "Autoriser les joueurs à soigner les cibles",
+        "hint": "Le soin qu'un joueur lance sur un autre personnage ou un PNJ est appliqué à sa cible. Le MJ doit être connecté : c'est son poste qui modifie les points de vie."
+      },
       "allowPlayersToModifyTargets": {
-        "name": "Autoriser les joueurs à modifier les cibles",
-        "hint": "Permet aux joueurs de soigner ou blesser les cibles, y compris les autres joueurs ou PNJs. Affiche les boutons d'application des dommages et des soins dans les messages de chat."
+        "name": "Autoriser les joueurs à infliger des dommages aux cibles",
+        "hint": "Permet aux joueurs d'appliquer leurs dommages et les effets de leurs actions aux cibles, y compris aux autres joueurs et aux PNJ. Affiche les boutons d'application des dommages dans les messages de chat. Les soins ont leur propre réglage."
       },
       "checkFreeHandsBeforeEquip": {
         "name": "Vérification des mains libres",

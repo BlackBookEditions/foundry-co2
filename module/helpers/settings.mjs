@@ -47,6 +47,15 @@ export function registerSystemSettings() {
     type: Boolean,
   })
 
+  game.settings.register("co2", "allowPlayersToHealTargets", {
+    name: "CO.settings.allowPlayersToHealTargets.name",
+    hint: "CO.settings.allowPlayersToHealTargets.hint",
+    scope: "world",
+    config: true,
+    default: true,
+    type: Boolean,
+  })
+
   game.settings.register("co2", "allowPlayersToModifyTargets", {
     name: "CO.settings.allowPlayersToModifyTargets.name",
     hint: "CO.settings.allowPlayersToModifyTargets.hint",
