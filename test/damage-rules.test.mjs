@@ -361,3 +361,266 @@ test("sacred fusionne avec blessed et contourne RD, résistance et immunité", (
   assert.equal(vulnHit.finalDamage, 20)
   assert.ok(vulnHit.badges.some((b) => b.kind === "vulnerable" && b.type === "blessed"))
 })
+
+test("manualMultiplier : 0, 0.5 (avant RD + résistance + regroupement), 2 et -1 (soin)", () => {
+  const parts = [{ total: 10, damageType: "fire" }]
+  const defenses = mergeDamageDefenses({ globalDr: 3, resistances: ["fire"], immunities: ["poison"] })
+
+  // ×0 : aucun DM, aucun breakdown, aucun badge
+  const zero = computeEffectiveDamage({ parts, defenses, manualMultiplier: 0 })
+  assert.equal(zero.finalDamage, 0)
+  assert.deepEqual(zero.breakdown, [])
+  assert.deepEqual(zero.badges, [])
+
+  // ×0.5 avant RD puis résistance : ceil(10 × 0.5) = 5 → 5 - 3 = 2 → ceil(2 / 2) = 1
+  const half = computeEffectiveDamage({ parts, defenses, manualMultiplier: 0.5 })
+  assert.equal(half.finalDamage, 1)
+
+  // ×0.5 avec regroupement sur un même type : ceil((7 + 5) × 0.5) = 6 → 6 - 2 = 4 → ceil(4 / 2) = 2
+  const groupedHalf = computeEffectiveDamage({
+    parts: [
+      { total: 7, damageType: "slashing" },
+      { total: 5, damageType: "slashing" },
+    ],
+    defenses: mergeDamageDefenses({ globalDr: 2, resistances: ["slashing"] }),
+    manualMultiplier: 0.5,
+  })
+  assert.equal(groupedHalf.finalDamage, 2)
+
+  // ×2 manuel avant RD : ceil(6 × 2) - 2 = 10
+  const doubled = computeEffectiveDamage({
+    parts: [{ total: 6, damageType: "fire" }],
+    defenses: mergeDamageDefenses({ globalDr: 2 }),
+    manualMultiplier: 2,
+  })
+  assert.equal(doubled.finalDamage, 10)
+
+  // -1 (soin) : ignore RD, résistance et immunité, aucun badge
+  const healDefenses = mergeDamageDefenses({ globalDr: 5, resistances: ["fire"], immunities: ["fire"] })
+  const heal = computeEffectiveDamage({ parts: [{ total: 8, damageType: "fire" }], defenses: healDefenses, manualMultiplier: -1 })
+  assert.equal(heal.finalDamage, 8)
+  assert.deepEqual(heal.breakdown, [])
+  assert.deepEqual(heal.badges, [])
+
+  const multiHeal = computeEffectiveDamage({
+    parts: [
+      { total: 5, damageType: "slashing" },
+      { total: 4, damageType: "fire" },
+    ],
+    defenses: healDefenses,
+    manualMultiplier: -1,
+  })
+  assert.equal(multiHeal.finalDamage, 9)
+})
+
+test("applyDr = false ignore toute RD sans poser de badge dr/drTyped/drBypassed", () => {
+  const defenses = mergeDamageDefenses({
+    globalDr: 10,
+    drByType: { slashing: 5 },
+    drBypasses: ["magic"],
+    immunities: ["poison"],
+    resistances: ["fire"],
+    vulnerabilities: ["cold"],
+  })
+  const res = computeEffectiveDamage({
+    parts: [
+      { total: 10, damageType: "slashing", qualities: ["magic"] },
+      { total: 9, damageType: "fire" },
+      { total: 4, damageType: "cold" },
+      { total: 12, damageType: "poison" },
+    ],
+    defenses,
+    applyDr: false,
+  })
+  assert.equal(res.finalDamage, 23)
+  assert.ok(res.badges.some((b) => b.kind === "resistant" && b.type === "fire"))
+  assert.ok(res.badges.some((b) => b.kind === "vulnerable" && b.type === "cold"))
+  assert.ok(res.badges.some((b) => b.kind === "immune" && b.type === "poison"))
+  assert.ok(!res.badges.some((b) => ["dr", "drTyped", "drBypassed"].includes(b.kind)))
+})
+
+test("attaque à 0 DM et dommages sans type (damageType vide)", () => {
+  // 0 DM pur : ne déclenche pas le plancher à 1 DM
+  const zeroOnly = computeEffectiveDamage({
+    parts: [{ total: 0, damageType: "slashing" }],
+    defenses: mergeDamageDefenses({ globalDr: 5 }),
+  })
+  assert.equal(zeroOnly.finalDamage, 0)
+
+  // 0 DM + composante positive absorbée par RD : plancher à 1 DM
+  const zeroPlusPos = computeEffectiveDamage({
+    parts: [
+      { total: 0, damageType: "fire" },
+      { total: 3, damageType: "slashing" },
+    ],
+    defenses: mergeDamageDefenses({ globalDr: 10 }),
+  })
+  assert.equal(zeroPlusPos.finalDamage, 1)
+
+  // Sans type : subit globalDr, peut contourner/être vulnérable par qualité, ignore drByType/immunité/résistance par type
+  const untypedDefenses = mergeDamageDefenses({
+    globalDr: 5,
+    drBypasses: ["magic"],
+    drByType: { "": 99 },
+    immunities: ["slashing"],
+    resistances: ["slashing"],
+    vulnerabilities: ["silver"],
+  })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "" }], defenses: untypedDefenses }).finalDamage, 3)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "", qualities: ["magic"] }], defenses: untypedDefenses }).finalDamage, 8)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "", qualities: ["silver"] }], defenses: untypedDefenses }).finalDamage, 6)
+})
+
+test("cumul de défenses, cascade drByType + globalDr et commutativité sur groupes résistés", () => {
+  // Immunité contournée + RD globale non contournée
+  const immAndDr = computeEffectiveDamage({
+    parts: [{ total: 10, damageType: "slashing", qualities: ["magic"] }],
+    defenses: mergeDamageDefenses({ immunities: ["slashing"], immunityBypasses: ["magic"], globalDr: 4 }),
+  })
+  assert.equal(immAndDr.finalDamage, 6)
+  assert.ok(immAndDr.badges.some((b) => b.kind === "immunityBypassed" && b.type === "slashing"))
+  assert.ok(immAndDr.badges.some((b) => b.kind === "dr"))
+
+  // Résistance sur le type + vulnérabilité sur une qualité s'annulent (×1, sans badge)
+  const cancelResVuln = computeEffectiveDamage({
+    parts: [{ total: 9, damageType: "slashing", qualities: ["silver"] }],
+    defenses: mergeDamageDefenses({ resistances: ["slashing"], vulnerabilities: ["silver"] }),
+  })
+  assert.equal(cancelResVuln.finalDamage, 9)
+  assert.ok(!cancelResVuln.badges.some((b) => b.kind === "resistant" || b.kind === "vulnerable"))
+  assert.equal(cancelResVuln.breakdown[0].resistant, false)
+  assert.equal(cancelResVuln.breakdown[0].vulnerable, false)
+
+  // Cascade drByType + globalDr sur attaque mixte (symétrique)
+  const cascadeParts = [
+    { total: 4, damageType: "fire" },
+    { total: 4, damageType: "slashing" },
+  ]
+  const cascadeDef = mergeDamageDefenses({ globalDr: 5, drByType: { fire: 3 } })
+  const c1 = computeEffectiveDamage({ parts: cascadeParts, defenses: cascadeDef })
+  const c2 = computeEffectiveDamage({ parts: [...cascadeParts].reverse(), defenses: cascadeDef })
+  assert.equal(c1.finalDamage, 1)
+  assert.equal(c2.finalDamage, 1)
+  assert.ok(c1.badges.some((b) => b.kind === "drTyped" && b.type === "fire"))
+  assert.ok(c1.badges.some((b) => b.kind === "dr"))
+
+  // Composante résistée réduite à 0 par drByType + autre composante positive : pas de +1 fantôme
+  const zeroAfterDr = computeEffectiveDamage({
+    parts: [
+      { total: 4, damageType: "fire" },
+      { total: 10, damageType: "slashing" },
+    ],
+    defenses: mergeDamageDefenses({ drByType: { fire: 5 }, resistances: ["fire"] }),
+  })
+  assert.equal(zeroAfterDr.finalDamage, 10)
+
+  // Commutativité de deux groupes résistés de parités différentes avec RD impaire
+  const oddResParts = [
+    { total: 3, damageType: "fire" },
+    { total: 4, damageType: "cold" },
+  ]
+  const oddResDef = mergeDamageDefenses({ globalDr: 1, resistances: ["fire", "cold"] })
+  const r1 = computeEffectiveDamage({ parts: oddResParts, defenses: oddResDef })
+  const r2 = computeEffectiveDamage({ parts: [...oddResParts].reverse(), defenses: oddResDef })
+  assert.equal(r1.finalDamage, 4)
+  assert.equal(r2.finalDamage, 4)
+})
+
+test("critiques COF2 aux limites (magical, spellCritTotal = 0, fusion magie + résistance, bonus seuls)", () => {
+  // actionType "magical" ajoute +1d4° du même type avec qualité magic
+  const magicalCrit = computeEffectiveDamage({
+    parts: [{ total: 8, damageType: "cold" }],
+    isCritical: true,
+    actionType: "magical",
+    spellCritTotal: 3,
+    cof2Critical: true,
+  })
+  assert.equal(magicalCrit.finalDamage, 11)
+  assert.equal(magicalCrit.breakdown.length, 2)
+  assert.equal(magicalCrit.breakdown[1].damageType, "cold")
+  assert.ok(magicalCrit.breakdown[1].qualities.includes("magic"))
+
+  // spellCritTotal = 0 : aucune composante ajoutée
+  const zeroSpellCrit = computeEffectiveDamage({
+    parts: [{ total: 8, damageType: "fire" }],
+    isCritical: true,
+    actionType: "spell",
+    spellCritTotal: 0,
+    cof2Critical: true,
+  })
+  assert.equal(zeroSpellCrit.finalDamage, 8)
+  assert.equal(zeroSpellCrit.breakdown.length, 1)
+
+  // Sort déjà magique + +1d4° magique face à une résistance : fusion et un seul arrondi (ceil((5 + 3) / 2) = 4)
+  const mergedSpellCrit = computeEffectiveDamage({
+    parts: [{ total: 5, damageType: "fire", qualities: ["magic"] }],
+    defenses: mergeDamageDefenses({ resistances: ["fire"] }),
+    isCritical: true,
+    actionType: "spell",
+    spellCritTotal: 3,
+    cof2Critical: true,
+  })
+  assert.equal(mergedSpellCrit.finalDamage, 4)
+
+  // Critique physique composé uniquement de dés bonus : rien n'est doublé
+  const bonusOnlyCrit = computeEffectiveDamage({
+    parts: [{ total: 7, damageType: "piercing", isBonusDice: true }],
+    isCritical: true,
+    actionType: "melee",
+    cof2Critical: true,
+  })
+  assert.equal(bonusOnlyCrit.finalDamage, 7)
+  assert.equal(bonusOnlyCrit.breakdown[0].doubled, false)
+})
+
+test("entrées sales, défenses dégénérées et groupes mixtes positif/négatif", () => {
+  // normalizeDamageType
+  assert.deepEqual(normalizeDamageType(null), { type: "", extraQualities: [] })
+  assert.deepEqual(normalizeDamageType(undefined), { type: "", extraQualities: [] })
+  assert.deepEqual(normalizeDamageType("  ice  "), { type: "cold", extraQualities: [] })
+  assert.deepEqual(normalizeDamageType("frost", { frost: "cold" }), { type: "cold", extraQualities: [] })
+
+  // normalizeDamageParts : fallback quand parts: []
+  assert.deepEqual(
+    normalizeDamageParts({ parts: [], fallbackType: "magic", fallbackTotal: 5 }),
+    [{ label: "", formula: "", total: 5, damageType: "", qualities: ["magic"], isBonusDice: false }],
+  )
+  // part.type, total: NaN, qualités dupliquées/vides
+  assert.deepEqual(
+    normalizeDamageParts({ parts: [{ type: "impact", total: Number.NaN, qualities: ["magic", "", "magic", null] }] }),
+    [{ label: "", formula: "", total: 0, damageType: "bludgeoning", qualities: ["magic"], isBonusDice: false }],
+  )
+
+  // mergeDamageDefenses : cumul fiche + modificateurs, valeurs <= 0 ignorées
+  const merged = mergeDamageDefenses({
+    drByType: { slashing: 2, fire: -3, cold: 0 },
+    modifiers: {
+      reductions: [
+        { target: "slashing", value: 3 },
+        { target: "fire", value: 0 },
+        { target: "acid", value: -1 },
+      ],
+    },
+  })
+  assert.deepEqual(merged.drByType, { slashing: 5 })
+
+  // Groupes mixtes positif / négatif du même type
+  assert.equal(
+    computeEffectiveDamage({
+      parts: [
+        { total: 5, damageType: "slashing" },
+        { total: -2, damageType: "slashing" },
+      ],
+    }).finalDamage,
+    3,
+  )
+  assert.equal(
+    computeEffectiveDamage({
+      parts: [
+        { total: 2, damageType: "slashing" },
+        { total: -5, damageType: "slashing" },
+      ],
+    }).finalDamage,
+    0,
+  )
+})
