@@ -7,6 +7,19 @@
   Ce fichier est destiné aux joueuses et joueurs : il complète le CHANGELOG.md, qui reste le  journal exhaustif et technique.
 -->
 
+# 2.5.4
+
+## Corrections
+
+- Un soin lancé sur votre propre jeton ciblé vous soigne désormais directement, comme un soin « Soi-même ». Auparavant, il ne se passait rien si le MJ n'autorisait pas les joueurs à modifier les cibles.
+
+# 2.5.3
+
+## Corrections
+
+- **Objets empilables** (Carquois de flèches, Ration…) : quand la pile qui les reçoit est pleine, le surplus n'est plus perdu, il forme une seconde pile. Par exemple, donner 15 flèches à un personnage qui en a 12 sur 20 lui laisse un carquois de 20 et un de 7.
+- **Contenant plein** : un objet donné par un autre personnage et déposé sur un contenant plein va dans l'inventaire au lieu de disparaître.
+
 # 2.5.2
 
 ## Corrections
