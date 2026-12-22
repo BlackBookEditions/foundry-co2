@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Foundry Virtual Tabletop game system for "Chroniques Oubliées 2e édition" (CO2), a French fantasy tabletop RPG by Black Book Editions. Requires Foundry VTT v13.
+Foundry Virtual Tabletop game system for "Chroniques Oubliées 2e édition" (CO2), a French fantasy tabletop RPG by Black Book Editions. Requires Foundry VTT v14.
 
 ## Build Commands
 
