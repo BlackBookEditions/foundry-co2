@@ -2678,7 +2678,7 @@ export default class COActor extends Actor {
       this.applyHeal({ heal: healAmount, source: flavor })
     }
     // Si le soin est pour une cible et que celle-ci est l'acteur joueur, on applique le soin
-    else if (targetType === SYSTEM.RESOLVER_TARGET.single.id && targets.length === 1 && targets[0] === this.uuid) {
+    else if (targetType === SYSTEM.RESOLVER_TARGET.single.id && targetUuids.length === 1 && targetUuids[0] === this.uuid) {
       this.applyHeal({ heal: healAmount, source: flavor })
     }
     // Sinon on applique si c'est le MJ, sinon on demande au MJ de l'appliquer

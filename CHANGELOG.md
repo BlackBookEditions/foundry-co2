@@ -1,3 +1,9 @@
+# 2.5.4
+
+## Corrections
+
+- Un joueur qui ciblait son propre jeton et lançait un soin à cible unique n'était pas soigné quand « Autoriser les joueurs à modifier les cibles » était décoché, sans aucun message. Il est désormais soigné directement, comme avec un soin « Soi-même ».
+
 # 2.5.3
 
 ## Corrections
