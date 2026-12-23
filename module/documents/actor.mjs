@@ -2687,9 +2687,12 @@ export default class COActor extends Actor {
         for (const target of targets) {
           target.actor.applyHeal({ heal: healAmount, source: flavor })
         }
+      } else if (!game.settings.get("co2", "allowPlayersToHealTargets")) {
+        ui.notifications.warn(game.i18n.localize("CO.notif.warningHealNotAllowed"))
+      } else if (!game.users.activeGM) {
+        ui.notifications.warn(game.i18n.localize("CO.notif.warningHealNoGM"))
       } else {
-        if (game.settings.get("co2", "allowPlayersToModifyTargets"))
-          await game.users.activeGM.query("co2.actorHeal", { fromSource: actionName, fromActor: this.name, targets: targetUuids, healAmount: healAmount })
+        await game.users.activeGM.query("co2.actorHeal", { fromSource: actionName, fromActor: this.name, targets: targetUuids, healAmount: healAmount })
       }
     }
 
@@ -3190,6 +3193,20 @@ export default class COActor extends Actor {
   // #region Queries handlers
 
   /**
+   * Checks, on the GM's client, that the user who sent a heal or damage query is allowed to modify targets.
+   * The player's client already checks the setting, but a query can be sent from the console.
+   *
+   * @param {User} [user] User who sent the query (context given by Foundry), undefined when called directly
+   * @param {string} setting World setting that allows players to do it
+   * @returns {boolean} True if the query can be applied
+   */
+  static _isQueryAllowed(user, setting) {
+    if (!user || user.isGM || game.settings.get("co2", setting)) return true
+    console.warn(`CO2 | Requête de ${user.name} refusée : le réglage ${setting} n'est pas coché`)
+    return false
+  }
+
+  /**
    * Handles healing query for multiple targets.
    * Validates the targets array and applies healing amount to each target actor.
    *
@@ -3200,9 +3217,12 @@ export default class COActor extends Actor {
    * @param {number} [options.healAmount] The amount of healing to apply
    * @param {boolean} [options.isTemporaryHeal=false] Indicates if the healing is temporary
    * @param {boolean} [options.ignoreDR=true] Indicates if damage resistance should be ignored
+   * @param {Object} [context] Query context given by Foundry
+   * @param {User} [context.user] User who sent the query
    * @returns {Promise<void>}
    */
-  static async _handleQueryHeal({ fromActor = "", fromSource = "", targets, healAmount, isTemporaryHeal = false, ignoreDR = true } = {}) {
+  static async _handleQueryHeal({ fromActor = "", fromSource = "", targets, healAmount, isTemporaryHeal = false, ignoreDR = true } = {}, { user } = {}) {
+    if (!COActor._isQueryAllowed(user, "allowPlayersToHealTargets")) return
     const source = `${fromSource} (${fromActor})`
     for (const target of targets) {
       const targetActor = fromUuidSync(target)
@@ -3222,10 +3242,13 @@ export default class COActor extends Actor {
    * @param {number} options.healAmount Amount of healing to apply to each target
    * @param {boolean} options.isTemporaryHeal Indicates if the healing is temporary
    * @param {boolean} [options.ignoreDR=false] Indicates if damage resistance should be ignored
+   * @param {Object} [context] Query context given by Foundry
+   * @param {User} [context.user] User who sent the query
    * @returns {Promise<void>}
    * @private
    */
-  static async _handleQueryHealSingleTarget({ fromActor = "", fromSource = "", targetUuid, healAmount, isTemporaryHeal = false, ignoreDR = true } = {}) {
+  static async _handleQueryHealSingleTarget({ fromActor = "", fromSource = "", targetUuid, healAmount, isTemporaryHeal = false, ignoreDR = true } = {}, { user } = {}) {
+    if (!COActor._isQueryAllowed(user, "allowPlayersToHealTargets")) return
     const source = `${fromSource} (${fromActor})`
     const targetActor = fromUuidSync(targetUuid)
     await targetActor.applyHeal({ source, heal: healAmount, isTemporaryHeal, ignoreDR })
@@ -3243,9 +3266,12 @@ export default class COActor extends Actor {
    * @param {number} options.damageAmount Amount of damage to apply to each target
    * @param {boolean} options.isTemporaryDamage Indicates if the damage is temporary
    * @param {boolean} [options.ignoreDR=false] Indicates if damage resistance should be ignored
+   * @param {Object} [context] Query context given by Foundry
+   * @param {User} [context.user] User who sent the query
    * @returns {Promise<void>}
    */
-  static async _handleQueryDamage({ fromActor, targets, damageAmount, isTemporaryDamage = false, ignoreDR = false } = {}) {
+  static async _handleQueryDamage({ fromActor, targets, damageAmount, isTemporaryDamage = false, ignoreDR = false } = {}, { user } = {}) {
+    if (!COActor._isQueryAllowed(user, "allowPlayersToModifyTargets")) return
     const sourceActor = fromUuidSync(fromActor)
     const source = sourceActor ? sourceActor.name : null
     for (const target of targets) {
@@ -3267,9 +3293,12 @@ export default class COActor extends Actor {
    * @param {number} options.damageAmount Amount of damage to apply to each target
    * @param {boolean} options.isTemporaryDamage Indicates if the damage is temporary
    * @param {boolean} [options.ignoreDR=false] Indicates if damage resistance should be ignored
+   * @param {Object} [context] Query context given by Foundry
+   * @param {User} [context.user] User who sent the query
    * @returns {Promise<void>}
    */
-  static async _handleQueryDamageSingleTarget({ fromActor, fromSource, targetUuid, damageAmount, isTemporaryDamage, ignoreDR = false } = {}) {
+  static async _handleQueryDamageSingleTarget({ fromActor, fromSource, targetUuid, damageAmount, isTemporaryDamage, ignoreDR = false } = {}, { user } = {}) {
+    if (!COActor._isQueryAllowed(user, "allowPlayersToModifyTargets")) return
     const source = `${fromSource} (${fromActor})`
     const targetActor = fromUuidSync(targetUuid)
     await targetActor.applyDamage({ source, damage: damageAmount, isTemporaryDamage, ignoreDR })
