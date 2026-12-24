@@ -665,13 +665,20 @@ export class COAttackRoll extends CORoll {
 
     let formulaDamage = isUnmodifiedDisplay ? dialogContext.formulaDamage : rawTrimmed
     let tacticalDie = null
+    let halvePrimary = false
     let includeExtraParts = isUnmodifiedDisplay
 
     if (isUnmodifiedDisplay) {
       if (tactical === "confident" && formulaDamage) {
-        formulaDamage = `(${formulaDamage})/2`
+        halvePrimary = true
       } else if (tactical === "precise" || tactical === "violent") {
         tacticalDie = tactical === "precise" ? "1d4°" : "2d4°"
+      }
+    } else if (tactical === "confident") {
+      const match = String(formulaDamage ?? "").match(/^\((.*)\)\s*\/\s*2$/)
+      if (match) {
+        formulaDamage = match[1]
+        halvePrimary = true
       }
     } else if (tactical === "precise" || tactical === "violent") {
       const expectedDie = tactical === "precise" ? "1d4°" : "2d4°"
@@ -683,11 +690,14 @@ export class COAttackRoll extends CORoll {
     }
 
     const partsToRoll = []
-    const primaryFormulaRaw = COAttackRoll._buildDamageFormula({
+    let primaryFormulaRaw = COAttackRoll._buildDamageFormula({
       formulaDamage,
       damageBonus: rawContext.damageBonus,
       damageMalus: rawContext.damageMalus,
     })
+    if (primaryFormulaRaw && (halvePrimary || (isUnmodifiedDisplay && tactical === "confident"))) {
+      primaryFormulaRaw = `ceil((${primaryFormulaRaw})/2)`
+    }
     let hasPrimaryPart = false
     if (primaryFormulaRaw) {
       const evalPrimary = Utils.evaluateFormulaCustomValues(dialogContext.actor, primaryFormulaRaw)
@@ -706,9 +716,9 @@ export class COAttackRoll extends CORoll {
 
     if (includeExtraParts) {
       for (const extra of dialogContext.extraDamageParts ?? []) {
-        // Attaque assurée : la moitié porte sur tous les dommages, dés bonus compris
+        // Attaque assurée : la moitié (arrondie au supérieur) porte sur tous les dommages, dés bonus compris
         const rawExtraFormula = String(extra.formula ?? "").trim()
-        const extraFormula = tactical === "confident" && rawExtraFormula && rawExtraFormula !== "0" ? `(${rawExtraFormula})/2` : rawExtraFormula
+        const extraFormula = tactical === "confident" && rawExtraFormula && rawExtraFormula !== "0" ? `ceil((${rawExtraFormula})/2)` : rawExtraFormula
         const evalExtra = Utils.evaluateFormulaCustomValues(dialogContext.actor, extraFormula)
         if (evalExtra && evalExtra !== "0" && Roll.validate(evalExtra)) {
           partsToRoll.push({
@@ -788,7 +798,7 @@ export class COAttackRoll extends CORoll {
       partRolls.push(partRoll)
       evaluatedParts.push({
         ...part,
-        total: partRoll.total,
+        total: Math.ceil(partRoll.total),
       })
     }
 
