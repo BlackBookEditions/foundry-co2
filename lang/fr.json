@@ -1405,7 +1405,10 @@
       "reductions": {
         "label": "Réduction des dommages",
         "dialogTitle": "Configurer la Réduction des dommages (RD)",
-        "globalHint": "RD globale (saisie sur la fiche)"
+        "globalHint": "RD globale (saisie sur la fiche)",
+        "stackTyped": "Cumuler les RD par type avec la RD globale",
+        "stackTypedHint": "Coché par défaut (COF2 p. 219). Décocher lorsque la RD globale englobe une RD par type sans s'y ajouter (ex. Vampire, Fantôme).",
+        "nonCumulativePill": "max avec RD globale"
       },
       "resistances": {
         "label": "Résistances (÷2)",

@@ -26,6 +26,8 @@ export class CompanionDamageReductionValue extends CompanionCombatValue {
     const schema = super.defineSchema()
     schema.byType = new fields.ObjectField({ required: true, initial: {} })
     schema.bypasses = new fields.SetField(new fields.StringField({ required: false, blank: true }))
+    schema.bypassesByGroup = new fields.ObjectField({ initial: () => ({}) })
+    schema.stackTyped = new fields.BooleanField({ initial: true })
     schema.custom = new fields.StringField({ required: false, blank: true, initial: "" })
     return schema
   }

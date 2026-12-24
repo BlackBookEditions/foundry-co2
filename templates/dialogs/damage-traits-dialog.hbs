@@ -4,6 +4,10 @@
       <span>{{localize "CO.damageTraits.reductions.globalHint"}}</span>
       <strong class="global-dr-value">{{globalDr}}</strong>
     </div>
+    <label class="trait-checkbox-row" data-tooltip="{{localize 'CO.damageTraits.reductions.stackTypedHint'}}">
+      <input type="checkbox" class="dr-stack-typed-cb" {{checked stackTyped}} />
+      <span>{{localize "CO.damageTraits.reductions.stackTyped"}}</span>
+    </label>
   {{/if}}
 
   {{#each groups as |group|}}

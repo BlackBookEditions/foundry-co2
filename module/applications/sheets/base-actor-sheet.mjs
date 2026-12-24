@@ -966,7 +966,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
       return labels
     }
 
-    // Pilules de RD étendue (bypasses de la RD globale + RD par type + custom)
+    // Pilules de RD étendue (bypasses de la RD globale + RD par type/groupe + custom)
     const reductions = []
     if (defenses.drBypasses.length > 0 && defenses.globalDr > 0) {
       reductions.push({
@@ -974,13 +974,40 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
         fromEffect: false,
       })
     }
-    for (const [typeId, val] of Object.entries(defenses.drByType)) {
-      if (!(val > 0)) continue
-      const effList = sources.reductions[typeId] ?? []
+    const remainingDrTypes = new Set(Object.entries(defenses.drByType).filter(([, val]) => val > 0).map(([k]) => k))
+    const formatGroupDrExc = (groupId) => {
+      const exc = groupId && Array.isArray(defenses.drBypassesByGroup?.[groupId]) ? defenses.drBypassesByGroup[groupId] : []
+      return exc.length > 0 ? ` (sauf ${exc.map(formatTypeLabel).join(", ")})` : ""
+    }
+    for (const groupId of ["physical", "elemental"]) {
+      const group = SYSTEM.DAMAGE_GROUPS[groupId]
+      if (!group || !group.types.every((t) => remainingDrTypes.has(t))) continue
+      const firstVal = defenses.drByType[group.types[0]]
+      if (!group.types.every((t) => defenses.drByType[t] === firstVal)) continue
+      const effEntries = group.types.flatMap((t) => sources.reductions[t] ?? [])
+      const label = localize(`CO.damage.group.${groupId === "physical" ? "allPhysical" : "allElemental"}`)
       reductions.push({
-        text: `${formatTypeLabel(typeId)} ${val}`,
+        text: `${label} ${firstVal}${formatGroupDrExc(groupId)}`,
+        fromEffect: effEntries.length > 0,
+        tooltip: effEntries.length > 0 ? [...new Set(effEntries.map((e) => `${e.source} (+${e.value})`))].join(", ") : "",
+      })
+      group.types.forEach((t) => remainingDrTypes.delete(t))
+    }
+    for (const typeId of remainingDrTypes) {
+      const val = defenses.drByType[typeId]
+      const effList = sources.reductions[typeId] ?? []
+      const groupId = findGroupId(typeId)
+      reductions.push({
+        text: `${formatTypeLabel(typeId)} ${val}${formatGroupDrExc(groupId)}`,
         fromEffect: effList.length > 0,
         tooltip: effList.length > 0 ? effList.map((e) => `${e.source} (+${e.value})`).join(", ") : "",
+      })
+    }
+    if (!defenses.stackTypedDr && defenses.globalDr > 0 && Object.keys(defenses.drByType).length > 0) {
+      reductions.push({
+        text: localize("CO.damageTraits.reductions.nonCumulativePill"),
+        fromEffect: false,
+        tooltip: localize("CO.damageTraits.reductions.stackTypedHint"),
       })
     }
     if (actorData.combat?.dr?.custom) {

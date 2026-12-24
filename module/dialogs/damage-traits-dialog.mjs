@@ -40,9 +40,16 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
   _initDraft() {
     if (this.mode === "reductions") {
       const dr = this.actor.system.combat?.dr
+      const bypassesByGroup = {}
+      const existingByGroup = dr?.bypassesByGroup ?? {}
+      for (const groupId of Object.keys(SYSTEM.DAMAGE_GROUPS)) {
+        bypassesByGroup[groupId] = new Set(existingByGroup[groupId] ?? [])
+      }
       return {
         byType: foundry.utils.deepClone(dr?.byType ?? {}),
         bypasses: new Set(dr?.bypasses ?? []),
+        bypassesByGroup,
+        stackTyped: dr?.stackTyped ?? true,
         custom: dr?.custom ?? "",
       }
     }
@@ -97,7 +104,7 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
   async _renderHTML(context, options) {
     const isReductions = this.mode === "reductions"
     const showGlobalBypasses = this.mode === "reductions"
-    const showGroupBypasses = this.mode === "resistances" || this.mode === "immunities"
+    const showGroupBypasses = this.mode === "reductions" || this.mode === "resistances" || this.mode === "immunities"
     const showQualities = this.mode === "vulnerabilities"
 
     const groups = Object.values(SYSTEM.DAMAGE_GROUPS).map((group) => {
@@ -176,6 +183,7 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
       showGroupBypasses,
       showQualities,
       globalDr: this.actor.system.combat?.dr?.value ?? 0,
+      stackTyped: this.draft.stackTyped ?? true,
       groups,
       qualities,
       bypasses,
@@ -233,6 +241,13 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
       })
     })
 
+    const stackTypedCb = content.querySelector("input.dr-stack-typed-cb")
+    if (stackTypedCb) {
+      stackTypedCb.addEventListener("change", () => {
+        this.draft.stackTyped = stackTypedCb.checked
+      })
+    }
+
     const customInput = content.querySelector("input.trait-custom-input")
     if (customInput) {
       customInput.addEventListener("input", () => {
@@ -278,8 +293,14 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
    */
   async _save() {
     if (this.mode === "reductions") {
+      const cleanByGroup = {}
+      for (const groupId of Object.keys(SYSTEM.DAMAGE_GROUPS)) {
+        cleanByGroup[groupId] = [...(this.draft.bypassesByGroup?.[groupId] ?? [])]
+      }
       const updates = {
         "system.combat.dr.bypasses": [...this.draft.bypasses],
+        "system.combat.dr.bypassesByGroup": cleanByGroup,
+        "system.combat.dr.stackTyped": Boolean(this.draft.stackTyped),
         "system.combat.dr.custom": this.draft.custom.trim(),
       }
       const existingByType = this.actor.system.combat?.dr?.byType ?? {}

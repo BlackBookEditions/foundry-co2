@@ -150,9 +150,45 @@ test("bestiaire COF2 : Vampire, Fantôme, Momie, Barghest, Zombie et Licorne", (
   ]
   assert.equal(computeEffectiveDamage({ parts: composite, defenses: vampire }).finalDamage, 13)
 
-  // Fantôme : RD 5 sauf magie + RD 5 froid (même magique)
-  const ghost = mergeDamageDefenses({ globalDr: 5, drByType: { cold: 5 }, drBypasses: ["magic"] })
+  // Fantôme : RD 5 sauf magie + RD 5 froid (même magique), non cumulables (Bestiaire p. 99)
+  const ghost = mergeDamageDefenses({ globalDr: 5, drByType: { cold: 5 }, drBypasses: ["magic"], stackTypedDr: false })
   assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "cold", qualities: ["magic"] }], defenses: ghost }).finalDamage, 3)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "cold" }], defenses: ghost }).finalDamage, 3)
+
+  // Vampire avec stackTypedDr: false (COF2 p. 299 : RD 10 sauf argent/feu ne s'ajoute pas à RD 5 froid des morts-vivants)
+  const vampireExact = mergeDamageDefenses({ globalDr: 10, drByType: { cold: 5 }, drBypasses: ["silver", "fire"], stackTypedDr: false })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 14, damageType: "cold" }], defenses: vampireExact }).finalDamage, 4)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 14, damageType: "cold", qualities: ["silver"] }], defenses: vampireExact }).finalDamage, 9)
+  assert.equal(
+    computeEffectiveDamage({
+      parts: [
+        { total: 8, damageType: "slashing" },
+        { total: 8, damageType: "cold" },
+      ],
+      defenses: vampireExact,
+    }).finalDamage,
+    6,
+  )
+
+  // Démon (COF2 p. 278, Bestiaire p. 66) : RD 5 physiques sauf magie + RD 10 feu et acide (sans affecter la foudre ni cumuler sur le feu non magique)
+  const demon = mergeDamageDefenses({
+    drByType: { slashing: 5, piercing: 5, bludgeoning: 5, fire: 10, acid: 10 },
+    drBypassesByGroup: { physical: ["magic"] },
+  })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "slashing" }], defenses: demon }).finalDamage, 4)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "slashing", qualities: ["magic"] }], defenses: demon }).finalDamage, 9)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "lightning", qualities: ["magic"] }], defenses: demon }).finalDamage, 9)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 14, damageType: "fire" }], defenses: demon }).finalDamage, 4)
+
+  // Dryade / Licorne (COF2 p. 290, Bestiaire p. 87) : RD 5 sur les armes hors fer froid + vulnérable fer froid (les sorts ne subissent pas la RD 5)
+  const dryad = mergeDamageDefenses({
+    drByType: { slashing: 5, piercing: 5, bludgeoning: 5 },
+    drBypassesByGroup: { physical: ["coldIron"] },
+    vulnerabilities: ["coldIron"],
+  })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "piercing" }], defenses: dryad }).finalDamage, 3)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "piercing", qualities: ["coldIron"] }], defenses: dryad }).finalDamage, 16)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "fire", qualities: ["magic"] }], defenses: dryad }).finalDamage, 8)
 
   // Barghest : RD 5 sauf feu et béni/sacré
   const barghest = mergeDamageDefenses({ globalDr: 5, drBypasses: ["fire", "blessed"] })

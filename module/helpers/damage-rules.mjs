@@ -168,6 +168,8 @@ export function mergeDamageDefenses({
   globalDr = 0,
   drByType = {},
   drBypasses = [],
+  drBypassesByGroup = {},
+  stackTypedDr = true,
   resistances = [],
   resistanceBypasses = [],
   resistanceBypassesByGroup = {},
@@ -211,6 +213,8 @@ export function mergeDamageDefenses({
     globalDr: Math.max(0, Number(globalDr) || 0),
     drByType: mergedDrByType,
     drBypasses: [...new Set(drBypasses ?? [])],
+    drBypassesByGroup: normalizeByGroup(drBypassesByGroup),
+    stackTypedDr: stackTypedDr !== false,
     resistances: [...mergedResistances],
     resistanceBypasses: [...new Set(resistanceBypasses ?? [])],
     resistanceBypassesByGroup: normalizeByGroup(resistanceBypassesByGroup),
@@ -275,6 +279,8 @@ export function computeEffectiveDamage({
   const resistances = new Set(defenses.resistances ?? [])
   const vulnerabilities = new Set(defenses.vulnerabilities ?? [])
   const drBypasses = new Set(defenses.drBypasses ?? [])
+  const drBypassesByGroup = defenses.drBypassesByGroup ?? {}
+  const stackTypedDr = defenses.stackTypedDr !== false
   const resistanceBypasses = new Set(defenses.resistanceBypasses ?? [])
   const immunityBypasses = new Set(defenses.immunityBypasses ?? [])
   const resistanceBypassesByGroup = defenses.resistanceBypassesByGroup ?? {}
@@ -349,6 +355,8 @@ export function computeEffectiveDamage({
   const buildActiveGroup = (group, baseAmount) => {
     const traits = [group.damageType, ...group.effectiveQualities].filter(Boolean)
     const isGlobalBypassed = globalDr > 0 && traits.some((t) => drBypasses.has(t))
+    const rawTypedDr = group.damageType ? Number(drByType[group.damageType]) || 0 : 0
+    const isTypedBypassed = rawTypedDr > 0 && hasGroupBypass(traits, group.damageType, new Set(), drBypassesByGroup)
     const hasResistance = Boolean(group.damageType && resistances.has(group.damageType))
     const isResistanceBypassed = hasResistance && hasGroupBypass(traits, group.damageType, resistanceBypasses, resistanceBypassesByGroup)
     const isResistant = hasResistance && !isResistanceBypassed
@@ -357,6 +365,7 @@ export function computeEffectiveDamage({
     const multiplier = isVulnerable && !isResistant ? 2 : isResistant && !isVulnerable ? 0.5 : 1
 
     if (applyDr && isGlobalBypassed) addBadge({ kind: "drBypassed" })
+    if (applyDr && isTypedBypassed) addBadge({ kind: "drBypassed", type: group.damageType })
     if (isResistanceBypassed) addBadge({ kind: "resistanceBypassed", type: group.damageType })
 
     return {
@@ -364,6 +373,7 @@ export function computeEffectiveDamage({
       baseAmount,
       drApplied: 0,
       isGlobalBypassed,
+      isTypedBypassed,
       isResistant,
       isVulnerable,
       matchedVulnerability,
@@ -416,11 +426,16 @@ export function computeEffectiveDamage({
       (a, b) => Number(b.isGlobalBypassed) - Number(a.isGlobalBypassed) || b.multiplier - a.multiplier || compareKeys(a, b),
     )
     for (const group of typedOrder) {
+      if (group.isTypedBypassed) continue
       const typedDr = group.damageType ? Number(drByType[group.damageType]) || 0 : 0
       if (typedDr <= 0) continue
-      const left = typedDrLeft[group.damageType] ?? typedDr
+      // En mode non cumulatif (ex. Vampire COF2 p. 299, Fantôme Bestiaire p. 99), la RD par type
+      // n'ajoute que son éventuel excédent au-delà de la RD globale lorsque celle-ci s'applique aussi.
+      const cap = stackTypedDr || group.isGlobalBypassed ? typedDr : Math.max(0, typedDr - globalDr)
+      if (cap <= 0) continue
+      const left = Math.min(typedDrLeft[group.damageType] ?? typedDr, cap)
       const used = Math.min(left, group.baseAmount - group.drApplied)
-      typedDrLeft[group.damageType] = left - used
+      typedDrLeft[group.damageType] = (typedDrLeft[group.damageType] ?? typedDr) - used
       group.drApplied += used
       if (used > 0) addBadge({ kind: "drTyped", type: group.damageType, value: typedDr })
     }

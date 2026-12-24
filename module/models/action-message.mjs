@@ -941,9 +941,11 @@ export default class ActionMessageData extends BaseMessageData {
         case "drBypassed":
           return {
             kind: b.kind,
-            icon: "fa-solid fa-shield",
+            icon: typeIcon || "fa-solid fa-shield",
             label: "✕",
-            tooltip: game.i18n.localize("CO.damageTraits.badges.drBypassed"),
+            tooltip: typeLabel
+              ? `${game.i18n.localize("CO.damageTraits.badges.drBypassed")} (${typeLabel})`
+              : game.i18n.localize("CO.damageTraits.badges.drBypassed"),
           }
         case "resistanceBypassed":
           return {

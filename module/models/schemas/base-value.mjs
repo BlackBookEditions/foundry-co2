@@ -28,6 +28,8 @@ export class DamageReductionValue extends BaseValue {
       ...super.defineSchema(),
       byType: new fields.ObjectField({ required: true, initial: {} }),
       bypasses: new fields.SetField(new fields.StringField({ required: false, blank: true })),
+      bypassesByGroup: new fields.ObjectField({ initial: () => ({}) }),
+      stackTyped: new fields.BooleanField({ initial: true }),
       custom: new fields.StringField({ required: false, blank: true, initial: "" }),
     }
   }

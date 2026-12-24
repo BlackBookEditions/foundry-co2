@@ -163,6 +163,8 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
       globalDr: dr?.value ?? 0,
       drByType: dr?.byType ?? {},
       drBypasses: dr?.bypasses ?? [],
+      drBypassesByGroup: dr?.bypassesByGroup ?? {},
+      stackTypedDr: dr?.stackTyped ?? true,
       resistances: traits?.resistances?.values ?? [],
       resistanceBypasses: traits?.resistances?.bypasses ?? [],
       resistanceBypassesByGroup: traits?.resistances?.bypassesByGroup ?? {},
