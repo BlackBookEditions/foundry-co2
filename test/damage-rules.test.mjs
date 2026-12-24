@@ -470,6 +470,28 @@ test("attaque à 0 DM et dommages sans type (damageType vide)", () => {
   })
   assert.equal(noDamageFormulaZero.finalDamage, 0)
 
+  // minDamageAfterDr = false (COC2/CTH) : un gilet pare-balles absorbe 100 % des DM, mais le plancher pré-RD reste actif sans RD
+  const vestAbsorbs = computeEffectiveDamage({
+    parts: [{ formula: "1d8", total: 4, damageType: "piercing" }],
+    defenses: mergeDamageDefenses({ globalDr: 8 }),
+    minDamageAfterDr: false,
+  })
+  assert.equal(vestAbsorbs.finalDamage, 0)
+
+  const coc2RatNoArmor = computeEffectiveDamage({
+    parts: [{ formula: "1d2 - 2", total: -1, damageType: "piercing" }],
+    defenses: mergeDamageDefenses({ globalDr: 0 }),
+    minDamageAfterDr: false,
+  })
+  assert.equal(coc2RatNoArmor.finalDamage, 1)
+
+  const coc2RatVsVest = computeEffectiveDamage({
+    parts: [{ formula: "1d2 - 2", total: -1, damageType: "piercing" }],
+    defenses: mergeDamageDefenses({ globalDr: 2 }),
+    minDamageAfterDr: false,
+  })
+  assert.equal(coc2RatVsVest.finalDamage, 0)
+
   // 0 DM + composante positive absorbée par RD : plancher à 1 DM
   const zeroPlusPos = computeEffectiveDamage({
     parts: [

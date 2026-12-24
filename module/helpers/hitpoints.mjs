@@ -15,6 +15,7 @@ export default class Hitpoints {
     isOpposedOrAuto = false,
     spellCritTotal = 0,
     cof2Critical = Boolean(game.system.CONST.rules.cof2Critical),
+    minDamageAfterDr = Boolean(game.system.CONST.rules.minDamageAfterDr),
     manualMultiplier = null,
   } = {}) {
     const targets = [...game.user.targets]
@@ -38,6 +39,7 @@ export default class Hitpoints {
         isOpposedOrAuto,
         spellCritTotal,
         cof2Critical,
+        minDamageAfterDr,
         manualMultiplier,
       })
     }
@@ -58,6 +60,7 @@ export default class Hitpoints {
     isOpposedOrAuto = false,
     spellCritTotal = 0,
     cof2Critical = Boolean(game.system.CONST.rules.cof2Critical),
+    minDamageAfterDr = Boolean(game.system.CONST.rules.minDamageAfterDr),
     manualMultiplier = null,
   } = {}) {
     if (!targetActor) return
@@ -87,6 +90,7 @@ export default class Hitpoints {
         manualMultiplier: effectiveMultiplier,
         applyDr: Boolean(drChecked),
         cof2Critical,
+        minDamageAfterDr,
       })
       finalAmount = computed.finalDamage
       if (finalAmount <= 0) return

@@ -3022,6 +3022,7 @@ export default class COActor extends Actor {
         defenses: this.system.damageDefenses,
         applyDr: !ignoreDR,
         cof2Critical: false,
+        minDamageAfterDr: Boolean(game.system.CONST.rules.minDamageAfterDr),
       }).finalDamage
     }
     if (finalDamage <= 0) return

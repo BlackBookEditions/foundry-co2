@@ -355,6 +355,7 @@ export default class SaveMessageData extends BaseMessageData {
       manualMultiplier: multiplier,
       applyDr: drChecked,
       cof2Critical: false,
+      minDamageAfterDr: Boolean(game.system.CONST.rules.minDamageAfterDr),
     })
     const sign = multiplier < 0 ? "+" : "-"
     return {
@@ -366,7 +367,9 @@ export default class SaveMessageData extends BaseMessageData {
   static computeDamageDisplay(total, multiplier, drChecked, targetDr) {
     if (multiplier === 0) return "0"
     let computed = Math.ceil(Math.abs(total * multiplier))
-    if (drChecked && multiplier > 0) computed = Math.max(1, computed - targetDr)
+    const minDmg = game.system?.CONST?.rules?.minDamageAfterDr ? 1 : 0
+    if (drChecked && multiplier > 0) computed = Math.max(minDmg, computed - targetDr)
+    if (computed === 0) return "0"
     return multiplier < 0 ? `+${computed}` : `-${computed}`
   }
 

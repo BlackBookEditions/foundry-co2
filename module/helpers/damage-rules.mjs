@@ -236,6 +236,7 @@ export function mergeDamageDefenses({
  * @param {number} [params.manualMultiplier=1] Multiplicateur manuel (0, 0.5, 1, 2, ou -1 pour soin).
  * @param {boolean} [params.applyDr=true] Appliquer la RD.
  * @param {boolean} [params.cof2Critical=false] Activer la règle critique COF2.
+ * @param {boolean} [params.minDamageAfterDr=true] Conserver au moins 1 DM après la RD (COF2 : true, COC2/CTH : false).
  * @returns {{ finalDamage: number, breakdown: Array<object>, badges: Array<{ kind: string, type?: string, value?: number }> }}
  */
 export function computeEffectiveDamage({
@@ -248,6 +249,7 @@ export function computeEffectiveDamage({
   manualMultiplier = 1,
   applyDr = true,
   cof2Critical = false,
+  minDamageAfterDr = true,
 } = {}) {
   const normalized = normalizeDamageParts({ parts })
   if (manualMultiplier === 0 || normalized.length === 0) {
@@ -459,8 +461,8 @@ export function computeEffectiveDamage({
     })
   }
 
-  // Dommages minimaux : une attaque qui touche inflige au moins 1 DM au total, sauf immunité complète
-  if (hasDamage && totalFinal < 1) totalFinal = 1
+  // Dommages minimaux post-RD : en COF2 une attaque qui touche inflige au moins 1 DM ; en COC2/CTH la RD peut tout absorber
+  if (minDamageAfterDr && hasDamage && totalFinal < 1) totalFinal = 1
 
   return {
     finalDamage: totalFinal,

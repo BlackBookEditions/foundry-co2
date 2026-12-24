@@ -1002,6 +1002,7 @@ export default class ActionMessageData extends BaseMessageData {
       manualMultiplier: multiplier,
       applyDr: drChecked,
       cof2Critical: Boolean(game.system.CONST.rules.cof2Critical),
+      minDamageAfterDr: Boolean(game.system.CONST.rules.minDamageAfterDr),
     })
 
     const sign = multiplier < 0 ? "+" : "-"
@@ -1027,8 +1028,9 @@ export default class ActionMessageData extends BaseMessageData {
       dmgDisplay.textContent = "0"
     } else {
       let computed = Math.ceil(Math.abs(total * multiplier))
-      if (drChecked && multiplier > 0) computed = Math.max(1, computed - targetDr)
-      dmgDisplay.textContent = multiplier < 0 ? `+${computed}` : `-${computed}`
+      const minDmg = game.system?.CONST?.rules?.minDamageAfterDr ? 1 : 0
+      if (drChecked && multiplier > 0) computed = Math.max(minDmg, computed - targetDr)
+      dmgDisplay.textContent = computed === 0 ? "0" : multiplier < 0 ? `+${computed}` : `-${computed}`
     }
     dmgDisplay.dataset.multiplier = multiplier
   }
