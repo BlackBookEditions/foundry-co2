@@ -93,7 +93,7 @@ export default class Hitpoints {
 
       if (tempDamage) {
         const targetFor = targetActor.system.abilities.for.value
-        const amountTempDamage = Math.max(0, finalAmount - targetFor)
+        const amountTempDamage = Math.max(1, finalAmount - targetFor)
         let newTempDamage = Math.min(currentTempDamage + amountTempDamage, currentMaxHp)
         if (game.user.isGM) await targetActor.update({ "system.attributes.tempDm": newTempDamage })
         else if (game.settings.get("co2", "allowPlayersToModifyTargets"))

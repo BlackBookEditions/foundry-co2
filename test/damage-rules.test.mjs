@@ -440,12 +440,35 @@ test("applyDr = false ignore toute RD sans poser de badge dr/drTyped/drBypassed"
 })
 
 test("attaque à 0 DM et dommages sans type (damageType vide)", () => {
-  // 0 DM pur : ne déclenche pas le plancher à 1 DM
+  // 0 DM pur (sans formule de jet) : ne déclenche pas le plancher à 1 DM
   const zeroOnly = computeEffectiveDamage({
     parts: [{ total: 0, damageType: "slashing" }],
     defenses: mergeDamageDefenses({ globalDr: 5 }),
   })
   assert.equal(zeroOnly.finalDamage, 0)
+
+  // Formule de jet réduite à 0 ou < 0 par un malus (COF2 p. 219 Gobelin 1d4-1, COC2 p. 114) : plancher à 1 DM sauf immunité
+  const goblinZero = computeEffectiveDamage({
+    parts: [{ formula: "1d4 - 1", total: 0, damageType: "slashing" }],
+  })
+  assert.equal(goblinZero.finalDamage, 1)
+  assert.equal(goblinZero.breakdown[0].final, 1)
+
+  const goblinNeg = computeEffectiveDamage({
+    parts: [{ formula: "1d4 - 2", total: -1, damageType: "slashing" }],
+  })
+  assert.equal(goblinNeg.finalDamage, 1)
+
+  const goblinImmune = computeEffectiveDamage({
+    parts: [{ formula: "1d4 - 1", total: 0, damageType: "fire" }],
+    defenses: mergeDamageDefenses({ immunities: ["fire"] }),
+  })
+  assert.equal(goblinImmune.finalDamage, 0)
+
+  const noDamageFormulaZero = computeEffectiveDamage({
+    parts: [{ formula: "0", total: 0, damageType: "slashing" }],
+  })
+  assert.equal(noDamageFormulaZero.finalDamage, 0)
 
   // 0 DM + composante positive absorbée par RD : plancher à 1 DM
   const zeroPlusPos = computeEffectiveDamage({

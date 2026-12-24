@@ -324,8 +324,8 @@ export function computeEffectiveDamage({
 
   // Détail par composante : la part finale d'un groupe est répartie au prorata à sa position d'origine
   const setBreakdown = (group, details) => {
-    for (const { part: member, index } of group.members) {
-      const share = group.effectiveTotal > 0 ? member.effectiveTotal / group.effectiveTotal : 0
+    for (const [mIdx, { part: member, index }] of group.members.entries()) {
+      const share = group.effectiveTotal > 0 ? member.effectiveTotal / group.effectiveTotal : mIdx === 0 ? 1 : 0
       breakdown[index] = {
         label: member.label,
         damageType: member.damageType,
@@ -343,7 +343,34 @@ export function computeEffectiveDamage({
   }
 
   const compareKeys = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+  const hasRealFormula = (part) => Boolean(part.formula && String(part.formula).trim() !== "0")
+  const buildActiveGroup = (group, baseAmount) => {
+    const traits = [group.damageType, ...group.effectiveQualities].filter(Boolean)
+    const isGlobalBypassed = globalDr > 0 && traits.some((t) => drBypasses.has(t))
+    const hasResistance = Boolean(group.damageType && resistances.has(group.damageType))
+    const isResistanceBypassed = hasResistance && hasGroupBypass(traits, group.damageType, resistanceBypasses, resistanceBypassesByGroup)
+    const isResistant = hasResistance && !isResistanceBypassed
+    const matchedVulnerability = traits.find((t) => vulnerabilities.has(t)) ?? null
+    const isVulnerable = Boolean(matchedVulnerability)
+    const multiplier = isVulnerable && !isResistant ? 2 : isResistant && !isVulnerable ? 0.5 : 1
+
+    if (applyDr && isGlobalBypassed) addBadge({ kind: "drBypassed" })
+    if (isResistanceBypassed) addBadge({ kind: "resistanceBypassed", type: group.damageType })
+
+    return {
+      ...group,
+      baseAmount,
+      drApplied: 0,
+      isGlobalBypassed,
+      isResistant,
+      isVulnerable,
+      matchedVulnerability,
+      multiplier,
+    }
+  }
+
   const activeGroups = []
+  let fallbackRolledGroup = null
 
   // Passe 1 : immunités, multiplicateur manuel et pré-calcul des modificateurs par groupe
   for (const group of groups.values()) {
@@ -364,32 +391,20 @@ export function computeEffectiveDamage({
     // 2. Multiplicateur manuel (ex. sauvegarde réussie à ×0.5)
     const baseAmount = Math.ceil(Math.max(0, group.effectiveTotal * manualMultiplier))
     if (baseAmount <= 0) {
+      if (!fallbackRolledGroup && group.members.some(({ part }) => hasRealFormula(part))) {
+        fallbackRolledGroup = group
+      }
       setBreakdown(group, { raw: 0, drApplied: 0, final: 0 })
       continue
     }
     hasDamage = true
+    activeGroups.push(buildActiveGroup(group, baseAmount))
+  }
 
-    const isGlobalBypassed = globalDr > 0 && traits.some((t) => drBypasses.has(t))
-    const hasResistance = Boolean(group.damageType && resistances.has(group.damageType))
-    const isResistanceBypassed = hasResistance && hasGroupBypass(traits, group.damageType, resistanceBypasses, resistanceBypassesByGroup)
-    const isResistant = hasResistance && !isResistanceBypassed
-    const matchedVulnerability = traits.find((t) => vulnerabilities.has(t)) ?? null
-    const isVulnerable = Boolean(matchedVulnerability)
-    const multiplier = isVulnerable && !isResistant ? 2 : isResistant && !isVulnerable ? 0.5 : 1
-
-    if (applyDr && isGlobalBypassed) addBadge({ kind: "drBypassed" })
-    if (isResistanceBypassed) addBadge({ kind: "resistanceBypassed", type: group.damageType })
-
-    activeGroups.push({
-      ...group,
-      baseAmount,
-      drApplied: 0,
-      isGlobalBypassed,
-      isResistant,
-      isVulnerable,
-      matchedVulnerability,
-      multiplier,
-    })
+  // Plancher avant RD (COF2 p. 219, COC2 p. 114) : une attaque avec formule de DM réduite à ≤ 0 par un malus inflige au moins 1 DM
+  if (!hasDamage && fallbackRolledGroup) {
+    hasDamage = true
+    activeGroups.push(buildActiveGroup(fallbackRolledGroup, 1))
   }
 
   // Passe 2 : allocation déterministe et commutative de la RD (COF2 p. 219)

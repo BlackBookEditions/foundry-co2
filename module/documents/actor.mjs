@@ -3025,12 +3025,14 @@ export default class COActor extends Actor {
       }).finalDamage
     }
     if (finalDamage <= 0) return
+    let appliedAmount = finalDamage
     // Gestion des dommages temporaires
     if (isTemporaryDamage) {
       const currentMaxHp = this.system.attributes.hp.max
       const currentTempDamage = this.system.attributes.tempDm
       const targetFor = this.system.abilities.for.value
-      const amountTempDamage = Math.max(0, finalDamage - targetFor)
+      const amountTempDamage = Math.max(1, finalDamage - targetFor)
+      appliedAmount = amountTempDamage
       const newTempDamage = Math.min(currentTempDamage + amountTempDamage, currentMaxHp)
       await this.update({ "system.attributes.tempDm": newTempDamage })
     }
@@ -3046,11 +3048,11 @@ export default class COActor extends Actor {
 
     let message
     if (!source) {
-      if (isTemporaryDamage) message = game.i18n.format("CO.notif.tmpDamaged", { actorName: this.name, amount: finalDamage })
-      else message = game.i18n.format("CO.notif.damaged", { actorName: this.name, amount: finalDamage })
+      if (isTemporaryDamage) message = game.i18n.format("CO.notif.tmpDamaged", { actorName: this.name, amount: appliedAmount })
+      else message = game.i18n.format("CO.notif.damaged", { actorName: this.name, amount: appliedAmount })
     } else {
-      if (isTemporaryDamage) message = game.i18n.format("CO.notif.tmpDamagedBy", { actorName: this.name, amount: finalDamage, source: source })
-      else message = game.i18n.format("CO.notif.damagedBy", { actorName: this.name, amount: finalDamage, source: source })
+      if (isTemporaryDamage) message = game.i18n.format("CO.notif.tmpDamagedBy", { actorName: this.name, amount: appliedAmount, source: source })
+      else message = game.i18n.format("CO.notif.damagedBy", { actorName: this.name, amount: appliedAmount, source: source })
     }
     new CoChat(this)
       .withTemplate(SYSTEM.TEMPLATE.MESSAGE)
@@ -3240,7 +3242,11 @@ export default class COActor extends Actor {
         formulaResult = roll.evaluateSync().total
       }
       if (effect.formulaType === "damage") {
-        await this.applyDamage({ source: effect.name, damage: formulaResult, damageType: effect.elementType ?? "" })
+        await this.applyDamage({
+          source: effect.name,
+          damage: formulaResult,
+          damageParts: [{ formula: effect.formula, total: formulaResult, damageType: effect.elementType ?? "" }],
+        })
       }
       if (effect.formulaType === "heal") {
         await this.applyHeal({ source: effect.name, heal: formulaResult })
