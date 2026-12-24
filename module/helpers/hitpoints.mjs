@@ -123,7 +123,23 @@ export default class Hitpoints {
     }
     // Soins
     else {
-      if (drChecked) finalAmount -= targetActor.system.combat.dr.value
+      const parts = normalizeDamageParts({
+        parts: damageParts,
+        fallbackTotal: amount,
+        fallbackType: damageType,
+      })
+      finalAmount = computeEffectiveDamage({
+        parts,
+        isCritical,
+        actionType,
+        isOpposedOrAuto,
+        spellCritTotal,
+        manualMultiplier: -1,
+        applyDr: false,
+        cof2Critical,
+      }).finalDamage
+      if (finalAmount <= 0) return
+
       if (tempDamage) {
         const targetFor = targetActor.system.abilities.for.value
         const amountTempDamage = Math.max(0, finalAmount - targetFor)
@@ -136,7 +152,7 @@ export default class Hitpoints {
             targetUuid: targetActor.uuid,
             healAmount: finalAmount,
             isTemporaryHeal: true,
-            ignoreDR: drChecked,
+            ignoreDR: true,
           })
       } else {
         const newHp = Math.min(currentHp + finalAmount, currentMaxHp)
@@ -147,8 +163,8 @@ export default class Hitpoints {
             fromSource: source,
             targetUuid: targetActor.uuid,
             healAmount: finalAmount,
-            isTemporaryDamage: false,
-            ignoreDR: drChecked,
+            isTemporaryHeal: false,
+            ignoreDR: true,
           })
       }
     }

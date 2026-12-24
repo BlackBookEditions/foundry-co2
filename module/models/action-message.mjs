@@ -991,14 +991,6 @@ export default class ActionMessageData extends BaseMessageData {
     const dmgDisplay = row.querySelector(".target-damage")
     if (!dmgDisplay) return
 
-    if (multiplier < 0) {
-      const targetDr = targetActor?.system?.combat?.dr?.value ?? (parseInt(row.dataset.targetDr) || 0)
-      ActionMessageData.updateDamageDisplay(dmgDisplay, total, multiplier, drChecked, targetDr)
-      const badgesEl = row.querySelector(".target-affinity-badges")
-      if (badgesEl) badgesEl.innerHTML = ""
-      return
-    }
-
     const parts = ActionMessageData.getEffectiveMessageParts(message, total)
     const result = computeEffectiveDamage({
       parts,
@@ -1012,7 +1004,8 @@ export default class ActionMessageData extends BaseMessageData {
       cof2Critical: Boolean(game.system.CONST.rules.cof2Critical),
     })
 
-    dmgDisplay.textContent = result.finalDamage === 0 ? "0" : `-${result.finalDamage}`
+    const sign = multiplier < 0 ? "+" : "-"
+    dmgDisplay.textContent = result.finalDamage === 0 ? "0" : `${sign}${result.finalDamage}`
     dmgDisplay.dataset.multiplier = multiplier
 
     const badgesEl = row.querySelector(".target-affinity-badges")
@@ -1034,7 +1027,7 @@ export default class ActionMessageData extends BaseMessageData {
       dmgDisplay.textContent = "0"
     } else {
       let computed = Math.ceil(Math.abs(total * multiplier))
-      if (drChecked) computed = Math.max(multiplier > 0 ? 1 : 0, computed - targetDr)
+      if (drChecked && multiplier > 0) computed = Math.max(1, computed - targetDr)
       dmgDisplay.textContent = multiplier < 0 ? `+${computed}` : `-${computed}`
     }
     dmgDisplay.dataset.multiplier = multiplier

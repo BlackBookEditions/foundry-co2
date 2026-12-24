@@ -347,10 +347,6 @@ export default class SaveMessageData extends BaseMessageData {
 
   static computeTargetDamage(message, targetActor, total, multiplier, drChecked) {
     if (multiplier === 0) return { display: "0", badges: [] }
-    if (multiplier < 0) {
-      const targetDr = targetActor?.system?.combat?.dr?.value ?? 0
-      return { display: SaveMessageData.computeDamageDisplay(total, multiplier, drChecked, targetDr), badges: [] }
-    }
     const parts = normalizeDamageParts({ parts: message?.system?.damageParts, fallbackTotal: total })
     const res = computeEffectiveDamage({
       parts,
@@ -360,8 +356,9 @@ export default class SaveMessageData extends BaseMessageData {
       applyDr: drChecked,
       cof2Critical: false,
     })
+    const sign = multiplier < 0 ? "+" : "-"
     return {
-      display: res.finalDamage === 0 ? "0" : `-${res.finalDamage}`,
+      display: res.finalDamage === 0 ? "0" : `${sign}${res.finalDamage}`,
       badges: res.badges,
     }
   }
@@ -369,7 +366,7 @@ export default class SaveMessageData extends BaseMessageData {
   static computeDamageDisplay(total, multiplier, drChecked, targetDr) {
     if (multiplier === 0) return "0"
     let computed = Math.ceil(Math.abs(total * multiplier))
-    if (drChecked) computed = Math.max(multiplier > 0 ? 1 : 0, computed - targetDr)
+    if (drChecked && multiplier > 0) computed = Math.max(1, computed - targetDr)
     return multiplier < 0 ? `+${computed}` : `-${computed}`
   }
 
