@@ -109,17 +109,31 @@
         {{/if}}
       </label>
       {{#each r.damageParts as |part pIdx|}}
-        <div class="damage-part form-fields" data-part-index="{{pIdx}}">
-          <input name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.formula" type="text" value="{{part.formula}}" placeholder="1d6" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
-          <select name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.damageType" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
-            {{selectOptions @root.choiceDamageTypes selected=part.damageType localize=true blank=(localize "CO.damage.inherit")}}
-          </select>
-          <label class="checkbox" data-tooltip="{{localize 'CO.damage.bonusDice'}}">
-            <input type="checkbox" name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.isBonusDice" {{checked part.isBonusDice}} {{#if @root.locked}}class="disabled"{{/if}}/>
-            {{localize "CO.damage.bonusDice"}}
-          </label>
-          {{#if @root.unlocked}}
-            <button type="button" class="delete-damage-part-btn" data-action="deleteDamagePart"><i class="fas fa-trash"></i></button>
+        <div class="damage-part-block" data-part-index="{{pIdx}}">
+          <div class="damage-part form-fields">
+            <input name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.formula" type="text" value="{{part.formula}}" placeholder="1d6" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
+            <select name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.damageType" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
+              {{selectOptions @root.choiceDamageTypes selected=part.damageType localize=true blank=(localize "CO.damage.inherit")}}
+            </select>
+            <label class="checkbox" data-tooltip="{{localize 'CO.damage.bonusDice'}}">
+              <input type="checkbox" name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.isBonusDice" {{checked part.isBonusDice}} {{#if @root.locked}}class="disabled"{{/if}}/>
+              {{localize "CO.damage.bonusDice"}}
+            </label>
+            {{#if @root.unlocked}}
+              <button type="button" class="delete-damage-part-btn" data-action="deleteDamagePart"><i class="fas fa-trash"></i></button>
+            {{/if}}
+          </div>
+          {{#if (or @root.unlocked part.qualities.size part.qualities.length)}}
+            <div class="damage-part-qualities form-fields tags{{#if @root.locked}} locked{{/if}}">
+              {{formInput
+                @root.resolverSystemFields.damageParts.element.fields.qualities
+                name=(concat "system.actions." ../idx ".resolvers." ../id ".damageParts." pIdx ".qualities")
+                value=part.qualities
+                options=@root.damageQualityChoices
+                localize=true
+                disabled=@root.locked
+              }}
+            </div>
           {{/if}}
         </div>
       {{/each}}

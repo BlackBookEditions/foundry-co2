@@ -8,6 +8,7 @@ export default class AttackData extends ItemData {
 
     return foundry.utils.mergeObject(super.defineSchema(), {
       subtype: new fields.StringField({ required: true, nullable: false, initial: "" }),
+      damageQualities: new fields.SetField(new fields.StringField({ required: false, blank: true })),
       learned: new fields.BooleanField({}),
       charges: new fields.SchemaField({
         current: new fields.NumberField({ required: false, nullable: true, integer: true, min: 0 }),

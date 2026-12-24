@@ -20,7 +20,13 @@
                             {{selectOptions @root.choiceAttackType selected=system.subtype localize=true}}
                         </select>
                     </div>
-                </div>                
+                </div>
+                <div class="form-group">
+                    <label>{{localize "CO.damage.qualities"}}</label>
+                    <div class="tags">
+                        {{formInput systemFields.damageQualities value=system.damageQualities options=damageQualityChoices localize=true disabled=locked}}
+                    </div>
+                </div>
             </fieldSet> 
         </section>
 
@@ -36,6 +42,12 @@
                             <input class="field-value" name="system.range.unit" type="text" value="{{system.range.unit}}" placeholder="{{localize 'CO.ui.unit'}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}>                
                         </div>
                     </div>    
+                {{/if}}
+                {{#if (or @root.choiceAttackType.magic systemSource.properties.spell)}}
+                    <label>
+                        <input type="checkbox" name="system.properties.spell" {{checked systemSource.properties.spell}} {{#if @root.locked}}class="disabled"{{/if}}/>
+                        {{systemFields.properties.fields.spell.label}}
+                    </label>
                 {{/if}}
                 <label>
                     <input type="checkbox" name="system.properties.reloadable" {{checked systemSource.properties.reloadable}} {{#if @root.locked}}class="disabled"{{/if}}/>

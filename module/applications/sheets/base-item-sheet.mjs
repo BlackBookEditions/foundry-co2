@@ -215,6 +215,9 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
     context.choiceDamageTypes = SYSTEM.DAMAGE_TYPES
     context.choiceDamageQualities = SYSTEM.DAMAGE_QUALITIES
     context.damageQualityChoices = Object.values(SYSTEM.DAMAGE_QUALITIES).map((q) => ({ value: q.id, label: q.label }))
+    if (this.document.system?.schema?.fields?.actions) {
+      context.resolverSystemFields = this.document.system.schema.fields.actions.element.fields.resolvers.element.fields
+    }
     COBaseItemSheet.populateModifierChoices(context)
 
     context.evaluatedTargetNumbers = {}
@@ -524,7 +527,7 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
   static async #onDeleteDamagePart(event, target) {
     if (!this.isEditable) return
     event.preventDefault()
-    const partEl = target.closest(".damage-part")
+    const partEl = target.closest("[data-part-index]")
     const resolverEl = target.closest(".resolver")
     const actionId = resolverEl.dataset.actionId
     const resolverId = resolverEl.dataset.itemId

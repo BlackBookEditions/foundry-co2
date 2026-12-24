@@ -2079,11 +2079,13 @@ a.roll-check-enricher:hover {
   padding: 0 8px;
   font-size: var(--font-size-11);
 }
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-block {
+  margin-top: 4px;
+}
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 4px;
 }
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part input[type="text"] {
   flex: 1;
@@ -2094,6 +2096,9 @@ a.roll-check-enricher:hover {
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part .delete-damage-part-btn {
   flex: 0 0 auto;
   width: auto;
+}
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-qualities {
+  margin-top: 2px;
 }
 .co.application.sheet.item.capacity {
   --co-item-dark: var(--co-item-capacity-dark);
@@ -3422,6 +3427,7 @@ a.roll-check-enricher:hover {
   padding: 2px 7px;
   border-radius: 3px;
   font-size: var(--font-size-13);
+  color: var(--co-text-light);
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.25);
 }

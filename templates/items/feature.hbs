@@ -120,6 +120,13 @@
                             {{/if}}
                         </select>
                     </div>
+                    {{#if (and (eq m.subtype 'combat') (or (eq m.target 'damMelee') (eq m.target 'damRanged') (eq m.target 'damMagic')))}}
+                    <div class="form-group">
+                        <select name="system.modifiers.{{id}}.damageType" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
+                            {{selectOptions @root.choiceModifierDamageBonusTypes selected=m.damageType localize=true blank=(localize "CO.damage.inherit")}}
+                        </select>
+                    </div>
+                    {{/if}}
                     <div class="form-group">
                         <input name="system.modifiers.{{id}}.value" data-filter-type="{{#if m.allowsDiceFormula}}dice-formula{{else}}no-dice-formula{{/if}}" type="text" value="{{m.value}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
                     </div>
