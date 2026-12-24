@@ -70,6 +70,19 @@
           </label>
         {{/each}}
       </div>
+      {{#if showQualitiesBypasses}}
+        <div class="group-bypasses-row">
+          <span class="group-bypasses-label">{{localize "CO.damageTraits.groupBypasses"}}</span>
+          <div class="group-bypasses-list">
+            {{#each qualitiesBypasses as |b|}}
+              <label class="trait-checkbox-row">
+                <input type="checkbox" class="bypass-cb" data-group="qualities" value="{{b.id}}" {{checked b.checked}} />
+                <span>{{localize b.label}}</span>
+              </label>
+            {{/each}}
+          </div>
+        </div>
+      {{/if}}
     </fieldset>
   {{/if}}
 

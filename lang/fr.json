@@ -1361,6 +1361,7 @@
       "acid": "Acide",
       "lightning": "Électricité",
       "poison": "Poison",
+      "disease": "Maladie",
       "sacred": "Sacré",
       "necrotic": "Nécrotique",
       "mental": "Mental",
@@ -1397,7 +1398,12 @@
         "coldIron": "Fer froid",
         "blessed": "Béni / Sacré",
         "unholy": "Maléfique",
-        "fire": "Feu"
+        "slashing": "Tranchants",
+        "piercing": "Perforants",
+        "bludgeoning": "Contondants",
+        "fire": "Feu",
+        "acid": "Acide",
+        "mental": "Mental"
       }
     },
     "damageTraits": {

@@ -20,7 +20,7 @@ export const DAMAGE_GROUPS = {
   special: {
     id: "special",
     label: "CO.damage.group.special",
-    types: ["poison", "sacred", "necrotic", "mental", "sonic", "falling"],
+    types: ["poison", "disease", "sacred", "necrotic", "mental", "sonic", "falling"],
     noMaster: true,
   },
 }
@@ -73,6 +73,12 @@ export const DAMAGE_TYPES = {
     label: "CO.damage.poison",
     group: "CO.damage.groupLabel.special",
     icon: "fa-solid fa-skull-crossbones",
+  },
+  disease: {
+    id: "disease",
+    label: "CO.damage.disease",
+    group: "CO.damage.groupLabel.special",
+    icon: "fa-solid fa-biohazard",
   },
   sacred: {
     id: "sacred",
@@ -160,18 +166,44 @@ export const DAMAGE_BYPASSES = {
     label: "CO.damage.bypass.unholy",
     kind: "quality",
   },
+  slashing: {
+    id: "slashing",
+    label: "CO.damage.bypass.slashing",
+    kind: "type",
+  },
+  piercing: {
+    id: "piercing",
+    label: "CO.damage.bypass.piercing",
+    kind: "type",
+  },
+  bludgeoning: {
+    id: "bludgeoning",
+    label: "CO.damage.bypass.bludgeoning",
+    kind: "type",
+  },
   fire: {
     id: "fire",
     label: "CO.damage.bypass.fire",
+    kind: "type",
+  },
+  acid: {
+    id: "acid",
+    label: "CO.damage.bypass.acid",
+    kind: "type",
+  },
+  mental: {
+    id: "mental",
+    label: "CO.damage.bypass.mental",
     kind: "type",
   },
 }
 
 /**
  * Alias rétrocompatibles pour les valeurs historiques présentes dans les compendiums
- * (`impact` → `bludgeoning`, `ice` → `cold`).
+ * (`impact` → `bludgeoning`, `ice` → `cold`, `putrid` → `disease`).
  */
 export const DAMAGE_TYPE_ALIASES = {
   impact: "bludgeoning",
   ice: "cold",
+  putrid: "disease",
 }

@@ -153,6 +153,7 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
     const dr = this.combat?.dr
     const traits = this.damageTraits
     const hasPoisonImmunityState = this.stateModifiers.some((m) => m.target === SYSTEM.MODIFIERS_TARGET.poisonImmunity.id)
+    const hasDiseaseImmunityState = this.stateModifiers.some((m) => m.target === SYSTEM.MODIFIERS_TARGET.diseaseImmunity.id)
 
     const reductions = this.damageReductionModifiers.map((m) => ({
       target: m.target,
@@ -178,6 +179,7 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
         immunities: this.damageImmunityModifiers.map((m) => m.target),
         vulnerabilities: this.damageVulnerabilityModifiers.map((m) => m.target),
         hasPoisonImmunityState,
+        hasDiseaseImmunityState,
       },
       groups: {
         physical: SYSTEM.DAMAGE_GROUPS.physical.types,
@@ -237,6 +239,10 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
         const source = resolveSourceName(mod)
         if (!immunities.poison) immunities.poison = []
         if (!immunities.poison.includes(source)) immunities.poison.push(source)
+      } else if (mod.target === SYSTEM.MODIFIERS_TARGET.diseaseImmunity.id) {
+        const source = resolveSourceName(mod)
+        if (!immunities.disease) immunities.disease = []
+        if (!immunities.disease.includes(source)) immunities.disease.push(source)
       }
     }
 

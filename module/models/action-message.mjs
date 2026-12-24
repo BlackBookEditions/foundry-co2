@@ -898,7 +898,8 @@ export default class ActionMessageData extends BaseMessageData {
     }
     return (badges ?? []).map((b) => {
       const typeDef = getTypeDef(b.type)
-      const typeIcon = typeDef?.icon ?? ""
+      const qualityIcon = b.type === "magic" ? "fa-solid fa-wand-magic-sparkles" : getQualityDef(b.type) ? "fa-solid fa-star" : ""
+      const typeIcon = typeDef?.icon ?? qualityIcon
       const typeLabel = localizeType(b.type)
       switch (b.kind) {
         case "immune":
@@ -916,7 +917,7 @@ export default class ActionMessageData extends BaseMessageData {
             tooltip: game.i18n.format("CO.damageTraits.badges.resistant", { type: typeLabel }),
           }
         case "vulnerable": {
-          const vulnIcon = typeIcon || (b.type === "magic" ? "fa-solid fa-wand-magic-sparkles" : getQualityDef(b.type) ? "fa-solid fa-star" : "fa-solid fa-triangle-exclamation")
+          const vulnIcon = typeIcon || "fa-solid fa-triangle-exclamation"
           return {
             kind: b.kind,
             icon: vulnIcon,

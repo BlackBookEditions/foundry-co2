@@ -7,6 +7,7 @@ test("normalizeDamageType gère les alias historiques des compendiums", () => {
   assert.deepEqual(normalizeDamageType("ice"), { type: "cold", extraQualities: [] })
   assert.deepEqual(normalizeDamageType("magic"), { type: "", extraQualities: ["magic"] })
   assert.deepEqual(normalizeDamageType("disease"), { type: "disease", extraQualities: [] })
+  assert.deepEqual(normalizeDamageType("putrid"), { type: "disease", extraQualities: [] })
   assert.deepEqual(normalizeDamageType(""), { type: "", extraQualities: [] })
 })
 
@@ -230,6 +231,33 @@ test("mergeDamageDefenses étend allPhysical, allElemental et le pont poisonImmu
   assert.ok(merged.resistances.includes("fire"))
   assert.ok(merged.resistances.includes("lightning"))
   assert.ok(merged.immunities.includes("poison"))
+  const mergedDisease = mergeDamageDefenses({ modifiers: { hasDiseaseImmunityState: true } })
+  assert.ok(mergedDisease.immunities.includes("disease"))
+})
+
+test("résistance et immunité sur qualité (Armure animée, Golem de glace) et contournement mental (Colossal)", () => {
+  // Armure animée (Bestiaire p. 41) : divise par 2 tous les DM des sorts (qualité magic)
+  const animatedArmor = mergeDamageDefenses({ resistances: ["magic"] })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "fire", qualities: ["magic"] }], defenses: animatedArmor }).finalDamage, 5)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "slashing" }], defenses: animatedArmor }).finalDamage, 9)
+
+  // Golem de glace (Bestiaire p. 112) : immunisé à toutes les magies, sauf sorts de feu qui infligent DM × 2
+  const iceGolem = mergeDamageDefenses({
+    immunities: ["magic"],
+    immunityBypassesByGroup: { qualities: ["fire"] },
+    vulnerabilities: ["fire"],
+  })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "lightning", qualities: ["magic"] }], defenses: iceGolem }).finalDamage, 0)
+  const iceGolemFire = computeEffectiveDamage({ parts: [{ total: 10, damageType: "fire", qualities: ["magic"] }], defenses: iceGolem })
+  assert.equal(iceGolemFire.finalDamage, 20)
+  assert.ok(iceGolemFire.badges.some((b) => b.kind === "immunityBypassed" && b.type === "magic"))
+  assert.ok(iceGolemFire.badges.some((b) => b.kind === "vulnerable" && b.type === "fire"))
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "slashing" }], defenses: iceGolem }).finalDamage, 10)
+
+  // Créature colossale (Bestiaire p. 206) : RD 6 contre tous les types de DM, sauf attaque mentale
+  const colossal = mergeDamageDefenses({ globalDr: 6, drBypasses: ["mental"] })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "slashing" }], defenses: colossal }).finalDamage, 4)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "mental" }], defenses: colossal }).finalDamage, 10)
 })
 
 test("immunité avec contournement (« sauf magique ») : 0 sans magie, plein avec qualité magic", () => {

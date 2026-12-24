@@ -949,6 +949,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
       for (const [groupId, groupDef] of Object.entries(SYSTEM.DAMAGE_GROUPS)) {
         if (groupDef.types?.includes(typeId)) return groupId
       }
+      if (SYSTEM.DAMAGE_QUALITIES[typeId]) return "qualities"
       return null
     }
 

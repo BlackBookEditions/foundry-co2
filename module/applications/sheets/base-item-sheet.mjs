@@ -209,7 +209,6 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
     context.choiceResolverEffectDurationUnit = SYSTEM.COMBAT_UNITE
     context.choiceResolverEffectElementTypes = {
       ...SYSTEM.DAMAGE_TYPES,
-      disease: SYSTEM.CUSTOM_EFFECT_ELEMENT.disease,
       ice: SYSTEM.CUSTOM_EFFECT_ELEMENT.ice,
     }
     context.choiceResolverEffectFormulaTypes = SYSTEM.RESOLVER_FORMULA_TYPE
