@@ -6,7 +6,7 @@ import { Resolver } from "./schemas/resolver.mjs"
 import Utils from "../helpers/utils.mjs"
 import OpposedRollHandler from "../helpers/opposed-roll.mjs"
 import COChatMessage from "../documents/chat-message.mjs"
-import { computeEffectiveDamage, normalizeDamageParts } from "../helpers/damage-rules.mjs"
+import { computeEffectiveDamage, isDrRelevant, normalizeDamageParts } from "../helpers/damage-rules.mjs"
 
 export default class ActionMessageData extends BaseMessageData {
   static defineSchema() {
@@ -176,9 +176,7 @@ export default class ActionMessageData extends BaseMessageData {
         const targetDr = targetActor?.system?.combat?.dr?.value ?? 0
         row.dataset.targetDr = targetDr
 
-        // Restaure l'état de la case RD (visible uniquement si la cible possède une RD > 0) et de la case Critique
-        const drLabelEl = row.querySelector(".target-dr-label")
-        if (drLabelEl) drLabelEl.style.display = ActionMessageData.targetHasAnyDr(targetActor) ? "" : "none"
+        // Restaure l'état de la case RD (sa visibilité est gérée par l'affichage des dommages) et de la case Critique
         const drCheckbox = row.querySelector(".target-dr")
         if (drCheckbox) drCheckbox.checked = tr.appliedDrChecked
         const critCheckbox = row.querySelector(".target-crit")
@@ -863,14 +861,13 @@ export default class ActionMessageData extends BaseMessageData {
   }
 
   /**
-   * Indique si l'acteur cible possède une RD globale ou une RD spécifique par type > 0.
-   * @param {COActor|null} actor
-   * @returns {boolean}
+   * Affiche ou masque la case RD d'une ligne cible : elle n'est utile que si la RD change le résultat.
+   * @param {HTMLElement} row La ligne de la cible (carte de dommages ou de sauvegarde)
+   * @param {boolean} visible
    */
-  static targetHasAnyDr(actor) {
-    const defs = actor?.system?.damageDefenses
-    if (!defs) return (actor?.system?.combat?.dr?.value ?? 0) > 0
-    return (defs.globalDr ?? 0) > 0 || Object.values(defs.drByType ?? {}).some((v) => (Number(v) || 0) > 0)
+  static toggleDrCheckbox(row, visible) {
+    const drLabel = row.querySelector(".target-dr-label")
+    if (drLabel) drLabel.style.display = visible ? "" : "none"
   }
 
   /**
@@ -996,7 +993,7 @@ export default class ActionMessageData extends BaseMessageData {
     if (!dmgDisplay) return
 
     const parts = ActionMessageData.getEffectiveMessageParts(message, total)
-    const result = computeEffectiveDamage({
+    const damageParams = {
       parts,
       defenses: targetActor?.system?.damageDefenses ?? {},
       isCritical,
@@ -1004,10 +1001,11 @@ export default class ActionMessageData extends BaseMessageData {
       isOpposedOrAuto: Boolean(message?.system?.isOpposedOrAuto || message?.rolls?.[0]?.options?.isOpposedOrAuto),
       spellCritTotal: message?.system?.spellCritTotal ?? message?.rolls?.[0]?.options?.spellCritTotal ?? 0,
       manualMultiplier: multiplier,
-      applyDr: drChecked,
       cof2Critical: Boolean(game.system.CONST.rules.cof2Critical),
       minDamageAfterDr: Boolean(game.system.CONST.rules.minDamageAfterDr),
-    })
+    }
+    const result = computeEffectiveDamage({ ...damageParams, applyDr: drChecked })
+    ActionMessageData.toggleDrCheckbox(row, isDrRelevant(damageParams))
 
     const sign = multiplier < 0 ? "+" : "-"
     dmgDisplay.textContent = result.finalDamage === 0 ? "0" : `${sign}${result.finalDamage}`
@@ -1079,6 +1077,8 @@ export default class ActionMessageData extends BaseMessageData {
     const span = row.querySelector(".target-damage")
     const drChecked = row.querySelector(".target-dr")?.checked ?? true
     const targetDr = parseInt(row.dataset.targetDr) || 0
+    // Seule la RD globale s'applique à une valeur forcée
+    ActionMessageData.toggleDrCheckbox(row, targetDr > 0)
     if (span) ActionMessageData.updateDamageDisplay(span, base, 1, drChecked, targetDr)
   }
 
@@ -1213,7 +1213,6 @@ export default class ActionMessageData extends BaseMessageData {
       const img = target.document?.texture?.src ?? actor.img
       const drLabel = game.i18n.localize("CO.ui.dr")
       const drTooltip = game.i18n.localize("CO.ui.drText")
-      const hasAnyDr = ActionMessageData.targetHasAnyDr(actor)
       const cof2Critical = Boolean(game.system.CONST.rules.cof2Critical)
       row.innerHTML = `
         <div class="target-info">
@@ -1230,7 +1229,7 @@ export default class ActionMessageData extends BaseMessageData {
                 ? `<label class="target-crit-label" data-tooltip="${game.i18n.localize("CO.damageTraits.badges.critical")}" data-tooltip-direction="UP">Crit <input type="checkbox" class="target-crit" /></label>`
                 : ""
             }
-            <label class="target-dr-label" data-tooltip="${drTooltip}" data-tooltip-direction="UP" ${hasAnyDr ? "" : 'style="display:none"'}>
+            <label class="target-dr-label" data-tooltip="${drTooltip}" data-tooltip-direction="UP">
               ${drLabel}
               <input type="checkbox" class="target-dr" checked />
             </label>

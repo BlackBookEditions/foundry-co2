@@ -9,7 +9,7 @@
 - Défenses sur les fiches de personnage et de rencontre : RD globale et par type, résistances (÷2), immunités (×0) et vulnérabilités (×2), par type ou par qualité, avec des exceptions (« sauf argent », « sauf magique »…) pour la RD globale et par groupe de types. Une case indique si les RD par type se cumulent avec la RD globale (COF2 p. 219) ou non (Vampire, COF2 p. 299).
   - Quatre nouveaux modificateurs donnent ces défenses depuis un trait, un profil, un équipement ou une capacité : « RD typée », « Résistance aux DM », « Immunité aux DM » et « Vulnérabilité aux DM ».
   - Les états « Immunisé aux poisons » et « Immunisé aux maladies » annulent aussi les DM de ces types.
-- Cartes de dommages et de sauvegarde : les DM de chaque cible tiennent compte de ses défenses, et des badges indiquent celles qui ont joué. La RD est retranchée une seule fois du total de l'attaque, avant les résistances et les vulnérabilités (COF2 p. 219).
+- Cartes de dommages et de sauvegarde : les DM de chaque cible tiennent compte de ses défenses, et des badges indiquent celles qui ont joué. La RD est retranchée une seule fois du total de l'attaque, avant les résistances et les vulnérabilités (COF2 p. 219). La case RD n'est affichée que si la RD change le résultat de l'attaque.
 - Règles activées par un module de contenu, dans `game.system.CONST.rules` :
   - `cof2Critical` : sur un critique, les DM sont doublés sauf les dés bonus, et un sort ajoute +1d4° (COF2 p. 213). Une case « Crit » par cible permet de l'appliquer ou non.
   - `minDamageAfterDr` : une attaque qui touche inflige au moins 1 DM après la RD (COF2 p. 219). Sans cette règle, la RD peut tout absorber.

@@ -5,7 +5,7 @@ import SaveRollHandler from "../helpers/save-roll.mjs"
 import Hitpoints from "../helpers/hitpoints.mjs"
 import { Resolver } from "./schemas/resolver.mjs"
 import ActionMessageData from "./action-message.mjs"
-import { computeEffectiveDamage, normalizeDamageParts } from "../helpers/damage-rules.mjs"
+import { computeEffectiveDamage, isDrRelevant, normalizeDamageParts } from "../helpers/damage-rules.mjs"
 
 export default class SaveMessageData extends BaseMessageData {
   static defineSchema() {
@@ -283,11 +283,11 @@ export default class SaveMessageData extends BaseMessageData {
 
         const drLabel = game.i18n.localize("CO.ui.dr")
         const drTooltip = game.i18n.localize("CO.ui.drText")
-        const hasAnyDr = ActionMessageData.targetHasAnyDr(targetActor)
+        const initialComputed = SaveMessageData.computeTargetDamage(message, targetActor, dmgTotal, effectiveMultiplier, drChecked)
 
         controlsLine.innerHTML = `
           <div class="damage-multipliers">
-            <label class="target-dr-label" data-tooltip="${drTooltip}" data-tooltip-direction="UP" ${hasAnyDr ? "" : 'style="display:none"'}>
+            <label class="target-dr-label" data-tooltip="${drTooltip}" data-tooltip-direction="UP" ${initialComputed.drRelevant ? "" : 'style="display:none"'}>
               ${drLabel}
               <input type="checkbox" class="target-dr" ${drChecked ? "checked" : ""} />
             </label>
@@ -302,7 +302,6 @@ export default class SaveMessageData extends BaseMessageData {
 
         const badgesDiv = document.createElement("div")
         badgesDiv.classList.add("target-affinity-badges")
-        const initialComputed = SaveMessageData.computeTargetDamage(message, targetActor, dmgTotal, effectiveMultiplier, drChecked)
         badgesDiv.innerHTML = ActionMessageData.renderAffinityBadgesHTML(initialComputed.badges)
         li.appendChild(badgesDiv)
 
@@ -346,21 +345,22 @@ export default class SaveMessageData extends BaseMessageData {
   }
 
   static computeTargetDamage(message, targetActor, total, multiplier, drChecked) {
-    if (multiplier === 0) return { display: "0", badges: [] }
+    if (multiplier === 0) return { display: "0", badges: [], drRelevant: false }
     const parts = normalizeDamageParts({ parts: message?.system?.damageParts, fallbackTotal: total })
-    const res = computeEffectiveDamage({
+    const damageParams = {
       parts,
       defenses: targetActor?.system?.damageDefenses ?? {},
       isCritical: false,
       manualMultiplier: multiplier,
-      applyDr: drChecked,
       cof2Critical: false,
       minDamageAfterDr: Boolean(game.system.CONST.rules.minDamageAfterDr),
-    })
+    }
+    const res = computeEffectiveDamage({ ...damageParams, applyDr: drChecked })
     const sign = multiplier < 0 ? "+" : "-"
     return {
       display: res.finalDamage === 0 ? "0" : `${sign}${res.finalDamage}`,
       badges: res.badges,
+      drRelevant: isDrRelevant(damageParams),
     }
   }
 
@@ -390,12 +390,15 @@ export default class SaveMessageData extends BaseMessageData {
       const targetActor = li.dataset.targetUuid ? fromUuidSync(li.dataset.targetUuid) : null
       const computed = SaveMessageData.computeTargetDamage(message, targetActor, base, multiplier, drChecked)
       dmgDisplay.textContent = computed.display
+      ActionMessageData.toggleDrCheckbox(li, computed.drRelevant)
       const badgesEl = li.querySelector(".target-affinity-badges")
       if (badgesEl) {
         badgesEl.innerHTML = ActionMessageData.renderAffinityBadgesHTML(computed.badges)
       }
     } else {
       dmgDisplay.textContent = SaveMessageData.computeDamageDisplay(base, multiplier, drChecked, targetDr)
+      // Seule la RD globale s'applique à une valeur forcée
+      ActionMessageData.toggleDrCheckbox(li, targetDr > 0)
       // La valeur forcée n'a pas de type : les affinités ne s'y appliquent pas
       const badgesEl = li.querySelector(".target-affinity-badges")
       if (badgesEl) badgesEl.innerHTML = ""

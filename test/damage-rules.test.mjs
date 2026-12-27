@@ -8,6 +8,7 @@ import {
   mergeDamageDefenses,
   computeEffectiveDamage,
   roundPartTotals,
+  isDrRelevant,
 } from "../module/helpers/damage-rules.mjs"
 
 test("normalizeDamageType gère les alias historiques des compendiums", () => {
@@ -518,6 +519,22 @@ test("manualMultiplier : 0, 0.5 (avant RD + résistance + regroupement), 2 et -1
   const crit = { isCritical: true, cof2Critical: true, manualMultiplier: -1 }
   assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "slashing" }], ...crit }).finalDamage, 8)
   assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "fire" }], actionType: "spell", spellCritTotal: 3, ...crit }).finalDamage, 8)
+})
+
+test("isDrRelevant : la case RD n'a d'effet que si la RD change le résultat", () => {
+  const relevant = (defenses, damageType, qualities = [], extra = {}) =>
+    isDrRelevant({ parts: [{ total: 20, damageType, qualities }], defenses: mergeDamageDefenses(defenses), ...extra })
+  // Squelette : RD 5 contre le froid seulement, la résistance n'est pas une RD
+  const skeleton = { drByType: { cold: 5 }, resistances: ["slashing", "piercing"] }
+  assert.equal(relevant(skeleton, "slashing"), false)
+  assert.equal(relevant(skeleton, "cold"), true)
+  // Vampire : RD 10 contournée par le feu et l'argent
+  const vampire = { globalDr: 10, drBypasses: ["silver", "fire"] }
+  assert.equal(relevant(vampire, "slashing"), true)
+  assert.equal(relevant(vampire, "slashing", ["silver"]), false)
+  // Soin et multiplicateur 0 : la RD ne joue pas
+  assert.equal(relevant(vampire, "slashing", [], { manualMultiplier: -1 }), false)
+  assert.equal(relevant(vampire, "slashing", [], { manualMultiplier: 0 }), false)
 })
 
 test("attaque assurée : un seul arrondi, sur le total de l'attaque (COF2 p. 216)", () => {

@@ -508,3 +508,13 @@ export function computeEffectiveDamage({
     badges,
   }
 }
+
+/**
+ * Indique si la RD de la cible change le résultat d'une attaque : faux si elle est contournée, si elle porte sur un autre type de dommages ou si la cible n'en a pas.
+ *
+ * @param {object} params Mêmes paramètres que `computeEffectiveDamage` (`applyDr` est ignoré).
+ * @returns {boolean}
+ */
+export function isDrRelevant(params) {
+  return computeEffectiveDamage({ ...params, applyDr: true }).finalDamage !== computeEffectiveDamage({ ...params, applyDr: false }).finalDamage
+}
