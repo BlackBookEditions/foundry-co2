@@ -118,6 +118,11 @@ export const DAMAGE_QUALITIES = {
     label: "CO.damage.quality.magic",
     group: "CO.damage.group.qualities",
   },
+  spell: {
+    id: "spell",
+    label: "CO.damage.quality.spell",
+    group: "CO.damage.group.qualities",
+  },
   silver: {
     id: "silver",
     label: "CO.damage.quality.silver",

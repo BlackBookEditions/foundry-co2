@@ -7,6 +7,7 @@ import {
   applyCriticalToParts,
   mergeDamageDefenses,
   computeEffectiveDamage,
+  roundPartTotals,
 } from "../module/helpers/damage-rules.mjs"
 
 test("normalizeDamageType gère les alias historiques des compendiums", () => {
@@ -252,23 +253,29 @@ test("mergeDamageDefenses étend allPhysical, allElemental et le pont poisonImmu
 })
 
 test("résistance et immunité sur qualité (Armure animée, Golem de glace) et contournement mental (Colossal)", () => {
-  // Armure animée (Bestiaire p. 41) : divise par 2 tous les DM des sorts (qualité magic)
-  const animatedArmor = mergeDamageDefenses({ resistances: ["magic"] })
-  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "fire", qualities: ["magic"] }], defenses: animatedArmor }).finalDamage, 5)
+  // Armure animée (Bestiaire p. 41) : divise par 2 tous les DM des sorts (qualité spell), pas ceux des armes magiques
+  const animatedArmor = mergeDamageDefenses({ resistances: ["spell"] })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "fire", qualities: ["spell"] }], defenses: animatedArmor }).finalDamage, 5)
   assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "slashing" }], defenses: animatedArmor }).finalDamage, 9)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 9, damageType: "slashing", qualities: ["magic"] }], defenses: animatedArmor }).finalDamage, 9)
 
   // Golem de glace (Bestiaire p. 112) : immunisé à toutes les magies, sauf sorts de feu qui infligent DM × 2
   const iceGolem = mergeDamageDefenses({
-    immunities: ["magic"],
+    immunities: ["spell"],
     immunityBypassesByGroup: { qualities: ["fire"] },
     vulnerabilities: ["fire"],
   })
-  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "lightning", qualities: ["magic"] }], defenses: iceGolem }).finalDamage, 0)
-  const iceGolemFire = computeEffectiveDamage({ parts: [{ total: 10, damageType: "fire", qualities: ["magic"] }], defenses: iceGolem })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "lightning", qualities: ["spell"] }], defenses: iceGolem }).finalDamage, 0)
+  const iceGolemFire = computeEffectiveDamage({ parts: [{ total: 10, damageType: "fire", qualities: ["spell"] }], defenses: iceGolem })
   assert.equal(iceGolemFire.finalDamage, 20)
-  assert.ok(iceGolemFire.badges.some((b) => b.kind === "immunityBypassed" && b.type === "magic"))
+  assert.ok(iceGolemFire.badges.some((b) => b.kind === "immunityBypassed" && b.type === "spell"))
   assert.ok(iceGolemFire.badges.some((b) => b.kind === "vulnerable" && b.type === "fire"))
   assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "slashing" }], defenses: iceGolem }).finalDamage, 10)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "slashing", qualities: ["magic"] }], defenses: iceGolem }).finalDamage, 10)
+
+  // Un sort est magique : il contourne « RD sauf magie » (COF2 p. 219), l'inverse n'est pas vrai
+  const wraith = mergeDamageDefenses({ globalDr: 7, drBypasses: ["magic"] })
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 10, damageType: "cold", qualities: ["spell"] }], defenses: wraith }).finalDamage, 10)
 
   // Créature colossale (Bestiaire p. 206) : RD 6 contre tous les types de DM, sauf attaque mentale
   const colossal = mergeDamageDefenses({ globalDr: 6, drBypasses: ["mental"] })
@@ -506,6 +513,27 @@ test("manualMultiplier : 0, 0.5 (avant RD + résistance + regroupement), 2 et -1
     manualMultiplier: -1,
   })
   assert.equal(multiHeal.finalDamage, 9)
+
+  // Un critique ne double pas le soin, et n'y ajoute pas le +1d4° des sorts
+  const crit = { isCritical: true, cof2Critical: true, manualMultiplier: -1 }
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "slashing" }], ...crit }).finalDamage, 8)
+  assert.equal(computeEffectiveDamage({ parts: [{ total: 8, damageType: "fire" }], actionType: "spell", spellCritTotal: 3, ...crit }).finalDamage, 8)
+})
+
+test("attaque assurée : un seul arrondi, sur le total de l'attaque (COF2 p. 216)", () => {
+  // Arme 3 + sournoise 5 : (3 + 5) / 2 = 4, et non 2 + 3
+  const halves = roundPartTotals([1.5, 2.5])
+  assert.equal(halves[0] + halves[1], 4)
+  // Total impair : arrondi au supérieur, une seule fois
+  assert.deepEqual(roundPartTotals([1.5, 2]), [2, 2])
+  assert.deepEqual(roundPartTotals([0.5]), [1])
+  assert.equal(
+    roundPartTotals([1.5, 1.5, 1.5]).reduce((sum, total) => sum + total, 0),
+    5,
+  )
+  // Totaux entiers ou négatifs inchangés
+  assert.deepEqual(roundPartTotals([7, 0, -2]), [7, 0, -2])
+  assert.deepEqual(roundPartTotals([]), [])
 })
 
 test("applyDr = false ignore toute RD sans poser de badge dr/drTyped/drBypassed", () => {

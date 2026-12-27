@@ -707,8 +707,9 @@ export class Resolver extends foundry.abstract.DataModel {
   getConfiguredDamageParts(item = null, actionType = "") {
     const itemType = item?.system?.damagetype ?? ""
     const itemQualities = item?.system?.damageQualities ? [...item.system.damageQualities] : []
-    const isMagical = item?.system?.isSpell || actionType === SYSTEM.ACTION_TYPES.spell.id || actionType === SYSTEM.ACTION_TYPES.magical.id
-    if (isMagical && !itemQualities.includes("magic")) itemQualities.push("magic")
+    const isSpell = item?.system?.isSpell || actionType === SYSTEM.ACTION_TYPES.spell.id || actionType === SYSTEM.ACTION_TYPES.magical.id
+    // La qualité « sort » vaut aussi « magique » pour les défenses (cf. DEFAULT_IMPLIED_QUALITIES)
+    if (isSpell && !itemQualities.includes("spell")) itemQualities.push("spell")
 
     const parts = []
     if (this.dmg?.formula && this.dmg.formula !== "0") {

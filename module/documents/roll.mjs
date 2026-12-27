@@ -1,5 +1,5 @@
 import Utils from "../helpers/utils.mjs"
-import { normalizeDamageParts } from "../helpers/damage-rules.mjs"
+import { normalizeDamageParts, roundPartTotals } from "../helpers/damage-rules.mjs"
 import { SYSTEM } from "../config/system.mjs"
 export class CORoll extends Roll {
   static ROLL_TYPE = "standard"
@@ -696,7 +696,7 @@ export class COAttackRoll extends CORoll {
       damageMalus: rawContext.damageMalus,
     })
     if (primaryFormulaRaw && (halvePrimary || (isUnmodifiedDisplay && tactical === "confident"))) {
-      primaryFormulaRaw = `ceil((${primaryFormulaRaw})/2)`
+      primaryFormulaRaw = `(${primaryFormulaRaw})/2`
     }
     let hasPrimaryPart = false
     if (primaryFormulaRaw) {
@@ -716,9 +716,9 @@ export class COAttackRoll extends CORoll {
 
     if (includeExtraParts) {
       for (const extra of dialogContext.extraDamageParts ?? []) {
-        // Attaque assurée : la moitié (arrondie au supérieur) porte sur tous les dommages, dés bonus compris
+        // Attaque assurée : la moitié porte sur tous les dommages, dés bonus compris. L'arrondi se fait une seule fois, sur le total
         const rawExtraFormula = String(extra.formula ?? "").trim()
-        const extraFormula = tactical === "confident" && rawExtraFormula && rawExtraFormula !== "0" ? `ceil((${rawExtraFormula})/2)` : rawExtraFormula
+        const extraFormula = tactical === "confident" && rawExtraFormula && rawExtraFormula !== "0" ? `(${rawExtraFormula})/2` : rawExtraFormula
         const evalExtra = Utils.evaluateFormulaCustomValues(dialogContext.actor, extraFormula)
         if (evalExtra && evalExtra !== "0" && Roll.validate(evalExtra)) {
           partsToRoll.push({
@@ -798,9 +798,11 @@ export class COAttackRoll extends CORoll {
       partRolls.push(partRoll)
       evaluatedParts.push({
         ...part,
-        total: Math.ceil(partRoll.total),
+        total: partRoll.total,
       })
     }
+    const roundedTotals = roundPartTotals(evaluatedParts.map((part) => part.total))
+    evaluatedParts.forEach((part, idx) => (part.total = roundedTotals[idx]))
 
     const tooltipLines = []
     for (const [source, entries] of tooltipGroups.entries()) {

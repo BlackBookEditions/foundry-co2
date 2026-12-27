@@ -722,7 +722,7 @@ export default class ActionMessageData extends BaseMessageData {
 
         // --- Icône "forcer la valeur" (cibles issues du jet) ---
         html.querySelectorAll('.apply-target-row[data-source="targeted"]').forEach((row) => {
-          ActionMessageData.setupForceDamage(row, total)
+          ActionMessageData.setupForceDamage(row, total, this.parent)
         })
 
         // --- Apply button ---
@@ -903,7 +903,7 @@ export default class ActionMessageData extends BaseMessageData {
     }
     return (badges ?? []).map((b) => {
       const typeDef = getTypeDef(b.type)
-      const qualityIcon = b.type === "magic" ? "fa-solid fa-wand-magic-sparkles" : getQualityDef(b.type) ? "fa-solid fa-star" : ""
+      const qualityIcon = ["magic", "spell"].includes(b.type) ? "fa-solid fa-wand-magic-sparkles" : getQualityDef(b.type) ? "fa-solid fa-star" : ""
       const typeIcon = typeDef?.icon ?? qualityIcon
       const typeLabel = localizeType(b.type)
       switch (b.kind) {
@@ -1033,7 +1033,7 @@ export default class ActionMessageData extends BaseMessageData {
     } else {
       let computed = Math.ceil(Math.abs(total * multiplier))
       const minDmg = game.system?.CONST?.rules?.minDamageAfterDr ? 1 : 0
-      if (drChecked && multiplier > 0) computed = Math.max(minDmg, computed - targetDr)
+      if (drChecked && multiplier > 0 && computed > 0) computed = Math.max(minDmg, computed - targetDr)
       dmgDisplay.textContent = computed === 0 ? "0" : multiplier < 0 ? `+${computed}` : `-${computed}`
     }
     dmgDisplay.dataset.multiplier = multiplier
@@ -1073,6 +1073,9 @@ export default class ActionMessageData extends BaseMessageData {
       b.classList.remove("active")
       b.classList.add("disabled")
     })
+    // La valeur forcée n'a pas de type : les affinités ne s'y appliquent pas
+    const badgesEl = row.querySelector(".target-affinity-badges")
+    if (badgesEl) badgesEl.innerHTML = ""
     const span = row.querySelector(".target-damage")
     const drChecked = row.querySelector(".target-dr")?.checked ?? true
     const targetDr = parseInt(row.dataset.targetDr) || 0
@@ -1083,8 +1086,9 @@ export default class ActionMessageData extends BaseMessageData {
    * Revient au mode automatique : réactive les multiplicateurs et recalcule l'affichage.
    * @param {HTMLElement} row La ligne `.apply-target-row`
    * @param {number} total Total brut des dommages
+   * @param {ChatMessage} message Le message de dommages, qui porte les composantes typées
    */
-  static exitManualMode(row, total) {
+  static exitManualMode(row, total, message) {
     row.classList.remove("manual")
     delete row.dataset.forcedDamage
     const editBtn = row.querySelector(".force-damage-btn")
@@ -1098,10 +1102,10 @@ export default class ActionMessageData extends BaseMessageData {
       b.classList.remove("disabled")
       b.classList.toggle("active", parseFloat(b.dataset.multiplier) === prev)
     })
-    const span = row.querySelector(".target-damage")
     const drChecked = row.querySelector(".target-dr")?.checked ?? true
-    const targetDr = parseInt(row.dataset.targetDr) || 0
-    if (span) ActionMessageData.updateDamageDisplay(span, total, prev, drChecked, targetDr)
+    const critChecked = row.querySelector(".target-crit")?.checked ?? false
+    const targetActor = row.dataset.targetUuid ? fromUuidSync(row.dataset.targetUuid) : null
+    ActionMessageData.refreshRowDamageDisplay(row, message, targetActor, total, prev, drChecked, critChecked)
   }
 
   /**
@@ -1149,14 +1153,15 @@ export default class ActionMessageData extends BaseMessageData {
    * Câble l'icône "forcer la valeur" et la réouverture de l'éditeur au clic sur la valeur, pour une ligne.
    * @param {HTMLElement} row La ligne `.apply-target-row`
    * @param {number} total Total brut des dommages
+   * @param {ChatMessage} message Le message de dommages, qui porte les composantes typées
    */
-  static setupForceDamage(row, total) {
+  static setupForceDamage(row, total, message) {
     const editBtn = row.querySelector(".force-damage-btn")
     if (editBtn) {
       editBtn.addEventListener("click", (event) => {
         event.preventDefault()
         if (row.classList.contains("manual")) {
-          ActionMessageData.exitManualMode(row, total)
+          ActionMessageData.exitManualMode(row, total, message)
         } else {
           const base = ActionMessageData.computeCurrentBase(row, total)
           ActionMessageData.enterManualMode(row, base)
@@ -1286,7 +1291,7 @@ export default class ActionMessageData extends BaseMessageData {
       }
 
       // Icône "forcer la valeur"
-      ActionMessageData.setupForceDamage(row, total)
+      ActionMessageData.setupForceDamage(row, total, this.parent)
     }
   }
 }

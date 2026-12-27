@@ -368,7 +368,7 @@ export default class SaveMessageData extends BaseMessageData {
     if (multiplier === 0) return "0"
     let computed = Math.ceil(Math.abs(total * multiplier))
     const minDmg = game.system?.CONST?.rules?.minDamageAfterDr ? 1 : 0
-    if (drChecked && multiplier > 0) computed = Math.max(minDmg, computed - targetDr)
+    if (drChecked && multiplier > 0 && computed > 0) computed = Math.max(minDmg, computed - targetDr)
     if (computed === 0) return "0"
     return multiplier < 0 ? `+${computed}` : `-${computed}`
   }
@@ -396,6 +396,9 @@ export default class SaveMessageData extends BaseMessageData {
       }
     } else {
       dmgDisplay.textContent = SaveMessageData.computeDamageDisplay(base, multiplier, drChecked, targetDr)
+      // La valeur forcée n'a pas de type : les affinités ne s'y appliquent pas
+      const badgesEl = li.querySelector(".target-affinity-badges")
+      if (badgesEl) badgesEl.innerHTML = ""
     }
     dmgDisplay.dataset.multiplier = multiplier
   }
@@ -440,8 +443,9 @@ export default class SaveMessageData extends BaseMessageData {
    * Revient au mode automatique : réactive les multiplicateurs et recalcule l'affichage.
    * @param {HTMLElement} li La ligne cible `.target-row`
    * @param {number} dmgTotal Total brut des dommages
+   * @param {ChatMessage} message Le message de sauvegarde, qui porte les composantes typées
    */
-  static exitManualMode(li, dmgTotal) {
+  static exitManualMode(li, dmgTotal, message) {
     const controlsRow = li.querySelector(".save-target-dmg-row")
     li.classList.remove("manual")
     delete li.dataset.forcedDamage
@@ -456,7 +460,7 @@ export default class SaveMessageData extends BaseMessageData {
       b.classList.remove("disabled")
       b.classList.toggle("active", parseFloat(b.dataset.multiplier) === prev)
     })
-    SaveMessageData.refreshDamageDisplay(li, dmgTotal, prev)
+    SaveMessageData.refreshDamageDisplay(li, dmgTotal, prev, message)
   }
 
   /**
@@ -503,15 +507,16 @@ export default class SaveMessageData extends BaseMessageData {
    * Câble l'icône "forcer la valeur" et la réouverture de l'éditeur au clic sur la valeur, pour une ligne.
    * @param {HTMLElement} li La ligne cible `.target-row`
    * @param {number} dmgTotal Total brut des dommages
+   * @param {ChatMessage} message Le message de sauvegarde, qui porte les composantes typées
    */
-  static setupForceDamage(li, dmgTotal) {
+  static setupForceDamage(li, dmgTotal, message) {
     const editBtn = li.querySelector(".force-damage-btn")
     if (editBtn) {
       editBtn.addEventListener("click", (event) => {
         event.preventDefault()
         event.stopPropagation()
         if (li.classList.contains("manual")) {
-          SaveMessageData.exitManualMode(li, dmgTotal)
+          SaveMessageData.exitManualMode(li, dmgTotal, message)
         } else {
           const base = SaveMessageData.computeCurrentBase(li, dmgTotal)
           SaveMessageData.enterManualMode(li, base)
@@ -697,7 +702,7 @@ export default class SaveMessageData extends BaseMessageData {
       // Icône "forcer la valeur" par ligne résolue avec DM
       html.querySelectorAll(".save-target-dmg-row").forEach((controlsRow) => {
         const li = controlsRow.closest(".target-row")
-        if (li) SaveMessageData.setupForceDamage(li, dmgTotal)
+        if (li) SaveMessageData.setupForceDamage(li, dmgTotal, this.parent)
       })
 
       // Checkbox DM temporaires

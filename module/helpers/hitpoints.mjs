@@ -132,16 +132,7 @@ export default class Hitpoints {
         fallbackTotal: amount,
         fallbackType: damageType,
       })
-      finalAmount = computeEffectiveDamage({
-        parts,
-        isCritical,
-        actionType,
-        isOpposedOrAuto,
-        spellCritTotal,
-        manualMultiplier: -1,
-        applyDr: false,
-        cof2Critical,
-      }).finalDamage
+      finalAmount = computeEffectiveDamage({ parts, manualMultiplier: -1 }).finalDamage
       if (finalAmount <= 0) return
 
       if (tempDamage) {

@@ -16,8 +16,24 @@ export const DEFAULT_DAMAGE_GROUPS = Object.freeze({
   special: ["poison", "disease", "sacred", "necrotic", "mental", "sonic", "falling"],
 })
 
-/** Qualités portées d'office par un type : des DM sacrés contournent « sauf Béni / Sacré » */
-export const DEFAULT_IMPLIED_QUALITIES = Object.freeze({ sacred: ["blessed"] })
+/** Qualités portées d'office par un type ou une autre qualité : des DM sacrés contournent « sauf Béni / Sacré », un sort est toujours magique (l'inverse est faux : une arme magique n'est pas un sort) */
+export const DEFAULT_IMPLIED_QUALITIES = Object.freeze({ sacred: ["blessed"], spell: ["magic"] })
+
+/**
+ * Arrondit les totaux de plusieurs composantes sans changer le total de l'attaque : seule la somme est arrondie au supérieur, l'écart est réparti sur les plus grandes parties décimales.
+ * Une attaque assurée divise ainsi l'ensemble des DM par 2 une seule fois (COF2 p. 216).
+ *
+ * @param {number[]} totals Totaux des composantes, éventuellement décimaux.
+ * @returns {number[]} Totaux entiers, dont la somme vaut l'arrondi supérieur de la somme d'origine.
+ */
+export function roundPartTotals(totals) {
+  const rounded = totals.map((total) => Math.floor(total))
+  const target = Math.ceil(totals.reduce((sum, total) => sum + total, 0))
+  const missing = target - rounded.reduce((sum, total) => sum + total, 0)
+  const byRemainder = totals.map((total, index) => ({ index, remainder: total - rounded[index] })).sort((a, b) => b.remainder - a.remainder)
+  for (const { index } of byRemainder.slice(0, missing)) rounded[index] += 1
+  return rounded
+}
 
 /**
  * Normalise un type de dégâts brut (y compris les valeurs historiques `impact`, `ice`, `magic`).
@@ -265,6 +281,12 @@ export function computeEffectiveDamage({
     return { finalDamage: 0, breakdown: [], badges: [] }
   }
 
+  // Soin : ni RD, ni affinités, ni critique
+  if (manualMultiplier < 0) {
+    const rawSum = normalized.reduce((sum, part) => sum + part.total, 0)
+    return { finalDamage: Math.ceil(Math.abs(rawSum * manualMultiplier)), breakdown: [], badges: [] }
+  }
+
   const critParts = applyCriticalToParts({
     parts: normalized,
     isCritical,
@@ -273,12 +295,6 @@ export function computeEffectiveDamage({
     spellCritTotal,
     cof2Critical,
   })
-
-  if (manualMultiplier < 0) {
-    const rawSum = critParts.reduce((sum, p) => sum + p.effectiveTotal, 0)
-    const healAmount = Math.ceil(Math.abs(rawSum * manualMultiplier))
-    return { finalDamage: healAmount, breakdown: [], badges: [] }
-  }
 
   const immunities = new Set(defenses.immunities ?? [])
   const resistances = new Set(defenses.resistances ?? [])
@@ -324,7 +340,8 @@ export function computeEffectiveDamage({
   // elles subissent ensemble RD, résistance et arrondi. L'ordre d'origine est conservé dans breakdown.
   const groups = new Map()
   for (const [index, part] of critParts.entries()) {
-    const effectiveQualities = [...new Set([...(part.qualities ?? []), ...(DEFAULT_IMPLIED_QUALITIES[part.damageType] ?? [])])].sort()
+    const impliedQualities = [part.damageType, ...(part.qualities ?? [])].flatMap((trait) => DEFAULT_IMPLIED_QUALITIES[trait] ?? [])
+    const effectiveQualities = [...new Set([...(part.qualities ?? []), ...impliedQualities])].sort()
     const key = [part.damageType, ...effectiveQualities].join("|")
     const group = groups.get(key)
     if (group) {
