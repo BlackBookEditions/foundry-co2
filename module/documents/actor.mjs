@@ -2412,7 +2412,10 @@ export default class COActor extends Actor {
       }
       if (fixedMods.length > 0) {
         const fixedTotal = fixedMods.map((m) => m.evaluate(this, false)).reduce((acc, curr) => acc + curr, 0)
-        const fixedTooltip = fixedMods.map((m) => m.getTooltip(this, false)).filter(Boolean).join("")
+        const fixedTooltip = fixedMods
+          .map((m) => m.getTooltip(this, false))
+          .filter(Boolean)
+          .join("")
         if (fixedTotal !== 0) {
           damageFormula = `${damageFormula} + ${fixedTotal}`
           fixedDamageModifiersTooltip = fixedTooltip
@@ -2508,11 +2511,7 @@ export default class COActor extends Actor {
       }
     }
     const dialogDamageParts = []
-    if (
-      cleanPrimaryDamageFormula &&
-      cleanPrimaryDamageFormula !== "0" &&
-      (primaryDamageType || extraDamageParts.length > 0 || primaryDamageQualities.length > 0)
-    ) {
+    if (cleanPrimaryDamageFormula && cleanPrimaryDamageFormula !== "0" && (primaryDamageType || extraDamageParts.length > 0 || primaryDamageQualities.length > 0)) {
       dialogDamageParts.push(
         formatPreviewPart({
           formula: cleanPrimaryDamageFormula,
@@ -3410,7 +3409,16 @@ export default class COActor extends Actor {
    * @param {boolean} [options.ignoreDR=false] Indicates if damage resistance should be ignored
    * @returns {Promise<void>}
    */
-  static async _handleQueryDamage({ fromActor, targets, damageAmount, damageType = "", damageParts = null, isTemporaryDamage = false, ignoreDR = false, alreadyComputed = false } = {}) {
+  static async _handleQueryDamage({
+    fromActor,
+    targets,
+    damageAmount,
+    damageType = "",
+    damageParts = null,
+    isTemporaryDamage = false,
+    ignoreDR = false,
+    alreadyComputed = false,
+  } = {}) {
     const sourceActor = fromUuidSync(fromActor)
     const source = sourceActor ? sourceActor.name : null
     for (const target of targets) {

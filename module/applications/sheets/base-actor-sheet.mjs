@@ -975,7 +975,11 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
         fromEffect: false,
       })
     }
-    const remainingDrTypes = new Set(Object.entries(defenses.drByType).filter(([, val]) => val > 0).map(([k]) => k))
+    const remainingDrTypes = new Set(
+      Object.entries(defenses.drByType)
+        .filter(([, val]) => val > 0)
+        .map(([k]) => k),
+    )
     const formatGroupDrExc = (groupId) => {
       const exc = groupId && Array.isArray(defenses.drBypassesByGroup?.[groupId]) ? defenses.drBypassesByGroup[groupId] : []
       return exc.length > 0 ? ` (sauf ${exc.map(formatTypeLabel).join(", ")})` : ""

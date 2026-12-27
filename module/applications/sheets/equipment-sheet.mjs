@@ -86,10 +86,7 @@ export default class CoEquipmentSheet extends CoBaseItemSheet {
         context.selectedDamageType = SYSTEM.DAMAGE_TYPE_ALIASES[rawDamageType] ?? rawDamageType
         context.choiceEquipmentSubTypes = SYSTEM.EQUIPMENT_SUBTYPES
         context.choiceEquipmentRarity = SYSTEM.EQUIPMENT_RARITY
-        context.choiceDamageType =
-          rawDamageType === "magic"
-            ? { ...SYSTEM.DAMAGE_TYPES, magic: { id: "magic", label: "CO.damage.magic" } }
-            : SYSTEM.DAMAGE_TYPES
+        context.choiceDamageType = rawDamageType === "magic" ? { ...SYSTEM.DAMAGE_TYPES, magic: { id: "magic", label: "CO.damage.magic" } } : SYSTEM.DAMAGE_TYPES
         context.damageQualityChoices = Object.values(SYSTEM.DAMAGE_QUALITIES).map((q) => ({ value: q.id, label: q.label }))
 
         context.isWeapon = doc.system.isWeapon

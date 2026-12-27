@@ -1,6 +1,13 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { normalizeDamageType, normalizeDamageParts, expandGroupTargets, applyCriticalToParts, mergeDamageDefenses, computeEffectiveDamage } from "../module/helpers/damage-rules.mjs"
+import {
+  normalizeDamageType,
+  normalizeDamageParts,
+  expandGroupTargets,
+  applyCriticalToParts,
+  mergeDamageDefenses,
+  computeEffectiveDamage,
+} from "../module/helpers/damage-rules.mjs"
 
 test("normalizeDamageType gère les alias historiques des compendiums", () => {
   assert.deepEqual(normalizeDamageType("impact"), { type: "bludgeoning", extraQualities: [] })
@@ -125,7 +132,16 @@ test("RD retranchée une seule fois du total de l'attaque", () => {
   assert.equal(total([...burning].reverse(), { globalDr: 10 }), 3)
   // 1 DM minimum par attaque, pas par composante ; un seul arrondi pour un même type
   assert.equal(total(sneak, { globalDr: 50 }), 1)
-  assert.equal(total([{ total: 7, damageType: "slashing" }, { total: 5, damageType: "slashing" }], { resistances: ["slashing"] }), 6)
+  assert.equal(
+    total(
+      [
+        { total: 7, damageType: "slashing" },
+        { total: 5, damageType: "slashing" },
+      ],
+      { resistances: ["slashing"] },
+    ),
+    6,
+  )
 })
 
 test("immunité annule totalement les DM (0 DM, sans plancher à 1)", () => {
@@ -271,14 +287,20 @@ test("immunité avec contournement (« sauf magique ») : 0 sans magie, plein av
     defenses,
   })
   assert.equal(nonMagic.finalDamage, 0)
-  assert.deepEqual(nonMagic.badges.map((b) => b.kind), ["immune"])
+  assert.deepEqual(
+    nonMagic.badges.map((b) => b.kind),
+    ["immune"],
+  )
 
   const withMagic = computeEffectiveDamage({
     parts: [{ total: 10, damageType: "slashing", qualities: ["magic"] }],
     defenses,
   })
   assert.equal(withMagic.finalDamage, 10)
-  assert.deepEqual(withMagic.badges.map((b) => b.kind), ["immunityBypassed"])
+  assert.deepEqual(
+    withMagic.badges.map((b) => b.kind),
+    ["immunityBypassed"],
+  )
 })
 
 test("exceptions séparées par groupe (physique sauf magique mais élémentaire conservé)", () => {
@@ -294,7 +316,10 @@ test("exceptions séparées par groupe (physique sauf magique mais élémentaire
     defenses: resDefenses,
   })
   assert.equal(resHit.finalDamage, 9)
-  assert.deepEqual(resHit.badges.map((b) => `${b.kind}:${b.type}`), ["resistanceBypassed:slashing", "resistant:fire"])
+  assert.deepEqual(
+    resHit.badges.map((b) => `${b.kind}:${b.type}`),
+    ["resistanceBypassed:slashing", "resistant:fire"],
+  )
 
   const immDefenses = mergeDamageDefenses({
     immunities: ["allPhysical", "fire"],
@@ -308,7 +333,10 @@ test("exceptions séparées par groupe (physique sauf magique mais élémentaire
     defenses: immDefenses,
   })
   assert.equal(immHit.finalDamage, 6)
-  assert.deepEqual(immHit.badges.map((b) => `${b.kind}:${b.type}`), ["immunityBypassed:slashing", "immune:fire"])
+  assert.deepEqual(
+    immHit.badges.map((b) => `${b.kind}:${b.type}`),
+    ["immunityBypassed:slashing", "immune:fire"],
+  )
 })
 
 test("allocation commutative de la RD avec résistance, vulnérabilité et contournement", () => {
@@ -378,7 +406,10 @@ test("badge dr absent si drByType absorbe 100 %, immunité partielle + RD, DM n�
     ],
     defenses: mergeDamageDefenses({ globalDr: 5 }),
   })
-  assert.deepEqual(ordered.breakdown.map((b) => b.label), ["A", "B", "C"])
+  assert.deepEqual(
+    ordered.breakdown.map((b) => b.label),
+    ["A", "B", "C"],
+  )
 })
 
 test("sacred fusionne avec blessed et contourne RD, résistance et immunité", () => {
@@ -690,15 +721,13 @@ test("entrées sales, défenses dégénérées et groupes mixtes positif/négati
   assert.deepEqual(normalizeDamageType("frost", { frost: "cold" }), { type: "cold", extraQualities: [] })
 
   // normalizeDamageParts : fallback quand parts: []
-  assert.deepEqual(
-    normalizeDamageParts({ parts: [], fallbackType: "magic", fallbackTotal: 5 }),
-    [{ label: "", formula: "", total: 5, damageType: "", qualities: ["magic"], isBonusDice: false }],
-  )
+  assert.deepEqual(normalizeDamageParts({ parts: [], fallbackType: "magic", fallbackTotal: 5 }), [
+    { label: "", formula: "", total: 5, damageType: "", qualities: ["magic"], isBonusDice: false },
+  ])
   // part.type, total: NaN, qualités dupliquées/vides
-  assert.deepEqual(
-    normalizeDamageParts({ parts: [{ type: "impact", total: Number.NaN, qualities: ["magic", "", "magic", null] }] }),
-    [{ label: "", formula: "", total: 0, damageType: "bludgeoning", qualities: ["magic"], isBonusDice: false }],
-  )
+  assert.deepEqual(normalizeDamageParts({ parts: [{ type: "impact", total: Number.NaN, qualities: ["magic", "", "magic", null] }] }), [
+    { label: "", formula: "", total: 0, damageType: "bludgeoning", qualities: ["magic"], isBonusDice: false },
+  ])
 
   // mergeDamageDefenses : cumul fiche + modificateurs, valeurs <= 0 ignorées
   const merged = mergeDamageDefenses({

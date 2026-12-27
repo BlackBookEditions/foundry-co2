@@ -297,7 +297,12 @@ export default class ActionMessageData extends BaseMessageData {
                     if (game.user.isGM) {
                       await damageMessage.update(dmgUpdateData)
                     } else {
-                      await game.users.activeGM.query("co2.updateTargetResults", { existingMessageId: damageMessage.id, targetResults: updatedDamageTargetResults, customEffect: dmgUpdateData["system.customEffect"], additionalEffect: dmgUpdateData["system.additionalEffect"] })
+                      await game.users.activeGM.query("co2.updateTargetResults", {
+                        existingMessageId: damageMessage.id,
+                        targetResults: updatedDamageTargetResults,
+                        customEffect: dmgUpdateData["system.customEffect"],
+                        additionalEffect: dmgUpdateData["system.additionalEffect"],
+                      })
                     }
                   }
                 }
@@ -944,9 +949,7 @@ export default class ActionMessageData extends BaseMessageData {
             kind: b.kind,
             icon: typeIcon || "fa-solid fa-shield",
             label: "✕",
-            tooltip: typeLabel
-              ? `${game.i18n.localize("CO.damageTraits.badges.drBypassed")} (${typeLabel})`
-              : game.i18n.localize("CO.damageTraits.badges.drBypassed"),
+            tooltip: typeLabel ? `${game.i18n.localize("CO.damageTraits.badges.drBypassed")} (${typeLabel})` : game.i18n.localize("CO.damageTraits.badges.drBypassed"),
           }
         case "resistanceBypassed":
           return {
@@ -962,9 +965,7 @@ export default class ActionMessageData extends BaseMessageData {
             kind: b.kind,
             icon: typeIcon,
             label: "✕",
-            tooltip: typeLabel
-              ? `${game.i18n.localize("CO.damageTraits.badges.immunityBypassed")} (${typeLabel})`
-              : game.i18n.localize("CO.damageTraits.badges.immunityBypassed"),
+            tooltip: typeLabel ? `${game.i18n.localize("CO.damageTraits.badges.immunityBypassed")} (${typeLabel})` : game.i18n.localize("CO.damageTraits.badges.immunityBypassed"),
           }
         default:
           return { kind: b.kind, icon: "", label: b.kind, tooltip: "" }

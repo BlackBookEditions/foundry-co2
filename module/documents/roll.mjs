@@ -988,10 +988,7 @@ export class COAttackRoll extends CORoll {
     if (CONFIG.debug.co2?.chat) console.debug(Utils.log(`COAttackRoll - _getDamageChatCardData options`), this.options)
 
     const rawParts = (this.options.damageParts ?? []).filter((p) => p.damageType || (p.qualities && p.qualities.length > 0) || p.isBonusDice)
-    const commonQualities =
-      rawParts.length > 0
-        ? (rawParts[0].qualities ?? []).filter((q) => rawParts.every((p) => (p.qualities ?? []).includes(q)))
-        : []
+    const commonQualities = rawParts.length > 0 ? (rawParts[0].qualities ?? []).filter((q) => rawParts.every((p) => (p.qualities ?? []).includes(q))) : []
     const commonSet = new Set(commonQualities)
     const formatQualityList = (list) => list.map((q) => (SYSTEM.DAMAGE_QUALITIES[q] ? game.i18n.localize(SYSTEM.DAMAGE_QUALITIES[q].label) : q)).join(" · ")
     const attackQualitiesLabel = formatQualityList(commonQualities)
@@ -1024,7 +1021,7 @@ export class COAttackRoll extends CORoll {
       cof2Critical: Boolean(game.system.CONST.rules.cof2Critical),
       damageParts: isPrivate ? [] : formattedParts,
       attackQualitiesLabel: isPrivate ? "" : attackQualitiesLabel,
-      spellCritTotal: isPrivate ? 0 : this.options.spellCritTotal ?? 0,
+      spellCritTotal: isPrivate ? 0 : (this.options.spellCritTotal ?? 0),
       isOpposedOrAuto: Boolean(this.options.isOpposedOrAuto),
       formulaDamageTooltip: isPrivate ? "" : this.options.formulaDamageTooltip || "",
       targetResults: this.options.targetResults ?? [],

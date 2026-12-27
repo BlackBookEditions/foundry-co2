@@ -232,7 +232,7 @@ export default class SaveMessageData extends BaseMessageData {
           const targetActor = fromUuidSync(tr.uuid)
           const targetDr = targetActor?.system?.combat?.dr?.value ?? 0
           const defaultMultiplier = SaveMessageData.getDefaultMultiplier(tr, halfDmgOnSave)
-          const effectiveMultiplier = (tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined) ? tr.appliedMultiplier : defaultMultiplier
+          const effectiveMultiplier = tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined ? tr.appliedMultiplier : defaultMultiplier
           const drChecked = tr.appliedDrChecked
           const dmgComputed = SaveMessageData.computeTargetDamage(message, targetActor, dmgTotal, effectiveMultiplier, drChecked)
 
@@ -278,7 +278,7 @@ export default class SaveMessageData extends BaseMessageData {
         controlsLine.dataset.targetDr = targetDr
 
         const defaultMultiplier = SaveMessageData.getDefaultMultiplier(tr, halfDmgOnSave)
-        const effectiveMultiplier = (tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined) ? tr.appliedMultiplier : defaultMultiplier
+        const effectiveMultiplier = tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined ? tr.appliedMultiplier : defaultMultiplier
         const drChecked = tr.appliedDrChecked
 
         const drLabel = game.i18n.localize("CO.ui.dr")
@@ -865,5 +865,4 @@ export default class SaveMessageData extends BaseMessageData {
       })
     })
   }
-
 }

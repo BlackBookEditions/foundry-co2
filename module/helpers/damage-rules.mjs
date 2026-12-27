@@ -50,7 +50,10 @@ export function normalizeDamageType(rawType, aliases = DEFAULT_DAMAGE_ALIASES) {
  * @returns {Array<{ label: string, formula: string, total: number, damageType: string, qualities: string[], isBonusDice: boolean }>}
  */
 export function normalizeDamageParts({ parts, fallbackFormula = "", fallbackTotal = 0, fallbackType = "", fallbackQualities = [], aliases = DEFAULT_DAMAGE_ALIASES } = {}) {
-  const sourceList = Array.isArray(parts) && parts.length > 0 ? parts : [{ formula: fallbackFormula, total: fallbackTotal, damageType: fallbackType, qualities: fallbackQualities, isBonusDice: false }]
+  const sourceList =
+    Array.isArray(parts) && parts.length > 0
+      ? parts
+      : [{ formula: fallbackFormula, total: fallbackTotal, damageType: fallbackType, qualities: fallbackQualities, isBonusDice: false }]
 
   return sourceList.map((part) => {
     const { type, extraQualities } = normalizeDamageType(part.damageType ?? part.type ?? "", aliases)
@@ -429,9 +432,7 @@ export function computeEffectiveDamage({
   // Passe 2 : allocation déterministe et commutative de la RD (COF2 p. 219)
   if (applyDr) {
     // 2a. RD par type : les groupes qui contournent la RD globale consomment d'abord, puis multiplicateur décroissant
-    const typedOrder = [...activeGroups].sort(
-      (a, b) => Number(b.isGlobalBypassed) - Number(a.isGlobalBypassed) || b.multiplier - a.multiplier || compareKeys(a, b),
-    )
+    const typedOrder = [...activeGroups].sort((a, b) => Number(b.isGlobalBypassed) - Number(a.isGlobalBypassed) || b.multiplier - a.multiplier || compareKeys(a, b))
     for (const group of typedOrder) {
       if (group.isTypedBypassed) continue
       const typedDr = group.damageType ? Number(drByType[group.damageType]) || 0 : 0
@@ -449,9 +450,7 @@ export function computeEffectiveDamage({
 
     // 2b. RD globale : multiplicateur décroissant (vulnérable ×2 → normal ×1 → résistant ÷2)
     if (globalDrLeft > 0) {
-      const globalOrder = activeGroups
-        .filter((group) => !group.isGlobalBypassed)
-        .sort((a, b) => b.multiplier - a.multiplier || compareKeys(a, b))
+      const globalOrder = activeGroups.filter((group) => !group.isGlobalBypassed).sort((a, b) => b.multiplier - a.multiplier || compareKeys(a, b))
       for (const group of globalOrder) {
         const used = Math.min(globalDrLeft, group.baseAmount - group.drApplied)
         globalDrLeft -= used
