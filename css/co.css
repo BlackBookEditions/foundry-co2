@@ -4986,6 +4986,10 @@ a.roll-check-enricher:hover {
   background: rgba(128, 128, 128, 0.12);
   font-size: var(--font-size-13);
 }
+#interface #sidebar .co.chat-card.roll-card .damage-parts-badges .damage-part-badge .part-type-icon,
+#interface #ui-right-column-1 .co.chat-card.roll-card .damage-parts-badges .damage-part-badge .part-type-icon {
+  cursor: help;
+}
 #interface #sidebar .co.chat-card.roll-card .damage-parts-badges .damage-part-badge .part-bonus-icon,
 #interface #ui-right-column-1 .co.chat-card.roll-card .damage-parts-badges .damage-part-badge .part-bonus-icon {
   opacity: 0.75;

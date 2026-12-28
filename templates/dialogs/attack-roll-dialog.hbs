@@ -122,8 +122,9 @@
             <div class="damage-parts-preview-list">
                 {{#each dialogDamageParts as |part|}}
                 <span class="damage-part-preview-badge" {{#if part.source}}data-tooltip="{{part.source}}" data-tooltip-direction="UP"{{/if}}>
-                    {{#if part.icon}}<i class="{{part.icon}}"></i>{{/if}}
+                    {{#if part.typeIcon}}<i class="{{part.typeIcon}}"></i>{{/if}}
                     {{#if part.typeLabel}}<span>{{part.typeLabel}}</span>{{/if}}
+                    {{#if part.qualitiesLabel}}<span>· {{part.qualitiesLabel}}</span>{{/if}}
                     {{#if part.isBonusDice}}<i class="fa-solid fa-dice part-bonus-icon" data-tooltip="{{localize 'CO.damageTraits.badges.bonusDice'}}" data-tooltip-direction="UP"></i>{{/if}}
                     <strong>{{part.formula}}</strong>
                 </span>

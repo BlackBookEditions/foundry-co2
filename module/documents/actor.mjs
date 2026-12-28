@@ -10,6 +10,7 @@ import { cleanFormulaSigns } from "../helpers/formula-signs.mjs"
 import { playItemCardAnimation } from "../helpers/automated-animations.mjs"
 import { fillStack, hasStackRoom } from "../helpers/stacks.mjs"
 import { computeEffectiveDamage, normalizeDamageParts } from "../helpers/damage-rules.mjs"
+import { formatDamageParts } from "../helpers/damage-parts-display.mjs"
 
 /**
  * @class COActor
@@ -2509,40 +2510,19 @@ export default class COActor extends Actor {
 
     // Aperçu des composantes typées et qualités pour le dialogue de jet
     const cleanPrimaryDamageFormula = cleanFormulaSigns(damageFormula)
-    const formatPreviewPart = ({ formula: partFormula, damageType, isBonusDice, label }) => {
-      const def = damageType && SYSTEM.DAMAGE_TYPES[damageType] ? SYSTEM.DAMAGE_TYPES[damageType] : null
-      return {
-        formula: partFormula,
-        icon: def?.icon ?? "",
-        typeLabel: def ? game.i18n.localize(def.label) : damageType || "",
-        isBonusDice: Boolean(isBonusDice),
-        source: label && label !== item.name ? label : "",
-      }
-    }
-    const dialogDamageParts = []
+    const previewParts = []
     if (cleanPrimaryDamageFormula && cleanPrimaryDamageFormula !== "0" && (primaryDamageType || extraDamageParts.length > 0 || primaryDamageQualities.length > 0)) {
-      dialogDamageParts.push(
-        formatPreviewPart({
-          formula: cleanPrimaryDamageFormula,
-          damageType: primaryDamageType,
-          isBonusDice: false,
-          label: item.name,
-        }),
-      )
+      previewParts.push({
+        formula: cleanPrimaryDamageFormula,
+        damageType: primaryDamageType,
+        qualities: primaryDamageQualities,
+        isBonusDice: false,
+        label: item.name,
+      })
     }
-    for (const extra of extraDamageParts) {
-      dialogDamageParts.push(
-        formatPreviewPart({
-          formula: cleanFormulaSigns(extra.formula),
-          damageType: extra.damageType,
-          isBonusDice: extra.isBonusDice,
-          label: extra.label,
-        }),
-      )
-    }
-    const dialogDamageQualitiesLabel = (primaryDamageQualities ?? [])
-      .map((q) => (SYSTEM.DAMAGE_QUALITIES[q] ? game.i18n.localize(SYSTEM.DAMAGE_QUALITIES[q].label) : q))
-      .join(" · ")
+    for (const extra of extraDamageParts) previewParts.push({ ...extra, formula: cleanFormulaSigns(extra.formula) })
+    const { parts: formattedPreviewParts, commonQualitiesLabel: dialogDamageQualitiesLabel } = formatDamageParts(previewParts)
+    const dialogDamageParts = formattedPreviewParts.map((part) => ({ ...part, source: part.label && part.label !== item.name ? part.label : "" }))
 
     const flavoredParts = dialogDamageParts.map((part) =>
       part.typeLabel && !part.formula.includes("[") ? part.formula.replace(/(\d*[dD]\d+°?)/, `$1[${part.typeLabel}]`) : part.formula,
@@ -2968,7 +2948,7 @@ export default class COActor extends Actor {
       dmgTotal,
       dmgFormula,
       dmgTooltip,
-      damageParts,
+      damageParts: formatDamageParts(damageParts).parts,
       halfDmgOnSave,
     }
 

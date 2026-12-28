@@ -45,9 +45,8 @@
         <div class="damage-parts-badges">
           {{#each damageParts as |part|}}
             <span class="damage-part-badge">
-              {{#if part.typeIcon}}<i class="{{part.typeIcon}}"></i>{{/if}}
-              {{#if part.typeLabel}}<span>{{part.typeLabel}}</span>{{/if}}
-              {{#if part.qualitiesLabel}}<span class="part-qualities">· {{part.qualitiesLabel}}</span>{{/if}}
+              {{#if part.typeIcon}}<i class="{{part.typeIcon}} part-type-icon" data-tooltip="{{part.typeLabel}}" data-tooltip-direction="UP"></i>{{else if part.typeLabel}}<span>{{part.typeLabel}}</span>{{/if}}
+              {{#if part.qualitiesLabel}}<span class="part-qualities">{{part.qualitiesLabel}}</span>{{/if}}
               {{#if part.isBonusDice}}<i class="fa-solid fa-dice part-bonus-icon" data-tooltip="{{localize 'CO.damageTraits.badges.bonusDice'}}" data-tooltip-direction="UP"></i>{{/if}}
               <strong>{{part.total}}</strong>
             </span>

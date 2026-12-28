@@ -1,5 +1,6 @@
 import Utils from "../helpers/utils.mjs"
 import { normalizeDamageParts, roundPartTotals } from "../helpers/damage-rules.mjs"
+import { formatDamageParts } from "../helpers/damage-parts-display.mjs"
 import { computeOpposedOutcome } from "../helpers/opposed-outcome.mjs"
 import { SYSTEM } from "../config/system.mjs"
 export class CORoll extends Roll {
@@ -1004,17 +1005,7 @@ export class COAttackRoll extends CORoll {
     if (CONFIG.debug.co2?.chat) console.debug(Utils.log(`COAttackRoll - _getDamageChatCardData options`), this.options)
 
     const rawParts = (this.options.damageParts ?? []).filter((p) => p.damageType || (p.qualities && p.qualities.length > 0) || p.isBonusDice)
-    const commonQualities = rawParts.length > 0 ? (rawParts[0].qualities ?? []).filter((q) => rawParts.every((p) => (p.qualities ?? []).includes(q))) : []
-    const commonSet = new Set(commonQualities)
-    const formatQualityList = (list) => list.map((q) => (SYSTEM.DAMAGE_QUALITIES[q] ? game.i18n.localize(SYSTEM.DAMAGE_QUALITIES[q].label) : q)).join(" · ")
-    const attackQualitiesLabel = formatQualityList(commonQualities)
-
-    const formattedParts = rawParts.map((p) => ({
-      ...p,
-      typeLabel: p.damageType && SYSTEM.DAMAGE_TYPES[p.damageType] ? game.i18n.localize(SYSTEM.DAMAGE_TYPES[p.damageType].label) : p.damageType,
-      typeIcon: p.damageType && SYSTEM.DAMAGE_TYPES[p.damageType] ? SYSTEM.DAMAGE_TYPES[p.damageType].icon : "",
-      qualitiesLabel: formatQualityList((p.qualities ?? []).filter((q) => !commonSet.has(q))),
-    }))
+    const { parts: formattedParts, commonQualitiesLabel: attackQualitiesLabel } = formatDamageParts(rawParts)
 
     return {
       formula: isPrivate ? "???" : this.formula,
