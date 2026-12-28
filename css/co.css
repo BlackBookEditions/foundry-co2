@@ -1431,6 +1431,15 @@ a.roll-check-enricher:hover {
 .co.application.dialog.feature-modifier-choice-dialog .window-content .feature-modifier-choice .choice-group-fieldset .choice-option .option-target {
   color: var(--color-text-dark-secondary);
 }
+.co.application.dialog.damage-traits-dialog {
+  max-height: 100vh;
+}
+.co.application.dialog.damage-traits-dialog .window-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
 .co.application.dialog.damage-traits-dialog input[type="checkbox"] {
   flex: 0 0 auto;
   width: 18px;
@@ -1443,9 +1452,22 @@ a.roll-check-enricher:hover {
 }
 .co.application.dialog.damage-traits-dialog .damage-traits-form {
   display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 4px 2px;
+}
+.co.application.dialog.damage-traits-dialog .damage-traits-body {
+  display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: 10px;
-  padding: 4px 2px;
+  min-height: 0;
+  overflow: hidden auto;
+  padding-right: 6px;
+}
+.co.application.dialog.damage-traits-dialog .damage-traits-body > * {
+  flex: none;
 }
 .co.application.dialog.damage-traits-dialog .global-dr-banner {
   display: flex;
@@ -1546,6 +1568,7 @@ a.roll-check-enricher:hover {
 }
 .co.application.dialog.damage-traits-dialog .damage-traits-footer {
   display: flex;
+  flex: none;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 6px;
