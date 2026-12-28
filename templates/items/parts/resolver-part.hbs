@@ -39,17 +39,13 @@
         <div><span data-tooltip="{{localize 'CO.ui.critTooltip'}}" data-tooltip-direction="UP">{{localize "CO.ui.crit"}}</span></div>
         <div><span data-tooltip="{{localize 'CO.ui.formulaTooltip'}}" data-tooltip-direction="UP">{{localize "CO.ui.difficulty"}}</span></div>
         <div><span>{{localize "CO.ui.dmg"}}</span></div>
+        <div><span>{{localize "CO.resolver.mainDamageType"}}</span></div>
       </label>
       <div class="form-fields">
         <input name="system.actions.{{idx}}.resolvers.{{id}}.skill.formula" type="text" value="{{r.skill.formula}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
         <input name="system.actions.{{idx}}.resolvers.{{id}}.skill.crit" type="text" value="{{r.skill.crit}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
         <input name="system.actions.{{idx}}.resolvers.{{id}}.skill.difficulty" type="text" value="{{r.skill.difficulty}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
         <input name="system.actions.{{idx}}.resolvers.{{id}}.dmg.formula" type="text" value="{{r.dmg.formula}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
-      </div>
-    </div>
-    <div class="form-group damage-type-row">
-      <label>{{localize "CO.label.long.damagetype"}}</label>
-      <div class="form-fields">
         <select name="system.actions.{{idx}}.resolvers.{{id}}.dmg.type" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
           {{selectOptions @root.choiceDamageTypes selected=r.dmg.type localize=true sort=true groups=@root.damageTypeGroups blank=(localize "CO.damage.inherit")}}
         </select>

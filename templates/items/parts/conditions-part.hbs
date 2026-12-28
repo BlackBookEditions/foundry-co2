@@ -14,7 +14,7 @@
                 {{#if (eq c.predicate "isLinkedActionActivated")}}
                     <input name="system.actions.{{../idx}}.conditions.{{id}}.object" type="text" value="{{c.object}}" data-dtype="String" data-tooltip="{{localize "CO.ui.conditionLiee"}}" {{#if @root.locked}}readonly{{/if}}/>
                 {{/if}}
-                    {{#if @root.unlocked}}<button type="button" data-action="deleteCondition" {{#if @root.locked}}disabled{{/if}}><i class="fas fa-trash"></i></button>{{/if}}
+                    {{#if @root.unlocked}}<button type="button" data-action="deleteCondition" data-tooltip="{{localize 'CO.ui.removeCondition'}}" {{#if @root.locked}}disabled{{/if}}><i class="fas fa-trash"></i></button>{{/if}}
                 </div>
             {{/each}}
         </div>

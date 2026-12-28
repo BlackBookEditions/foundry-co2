@@ -15,7 +15,7 @@
   - `minDamageAfterDr` : une attaque qui touche inflige au moins 1 DM après la RD (COF2 p. 219). Sans cette règle, la RD peut tout absorber.
 - Récupération rapide : dépenser un dé de récupération (DR) est désormais un choix (COF2 p. 221). « Oui » dépense 1 DR et restaure des PV, « Non » recharge seulement les capacités utilisables une fois par combat, et fermer la fenêtre annule la récupération. Sans DR disponible, la récupération a lieu sans restaurer de PV, et un message l'indique.
 - API : le hook `co2.preUseRecovery` fournit une fonction `cancel()`, qu'un module appelle quand le joueur annule sa fenêtre de récupération rapide.
-- Actions d'un objet : chaque résolution a son cadre et son bandeau, numéroté s'il y en a plusieurs, avec sa corbeille. Les boutons d'ajout précisent ce qu'ils ajoutent (action, condition, modificateur ou résolution).
+- Actions d'un objet : chaque résolution a son cadre et son bandeau, numéroté s'il y en a plusieurs, avec sa corbeille. Les boutons d'ajout et les corbeilles précisent ce qu'ils ajoutent ou suppriment (action, condition, modificateur ou résolution).
 
 ## Corrections
 

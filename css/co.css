@@ -2323,12 +2323,19 @@ a.roll-check-enricher:hover {
 .co.application.sheet.item.capacity .window-content .resolvers-container .resolver .center-input {
   text-align: center;
 }
+.co.application.sheet.item.capacity .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label,
+.co.application.sheet.item.capacity .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula .form-fields {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.8fr);
+}
 .co.application.sheet.item.capacity .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label {
+  font-size: var(--font-size-12);
   justify-items: center;
   text-align: center;
 }
 .co.application.sheet.item.capacity .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label div {
-  width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
 }
 .co.application.sheet.item.capacity .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula input[type="text"] {
   text-align: center;
@@ -2497,12 +2504,19 @@ a.roll-check-enricher:hover {
 .co.application.sheet.item.equipment .window-content .resolvers-container .resolver .center-input {
   text-align: center;
 }
+.co.application.sheet.item.equipment .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label,
+.co.application.sheet.item.equipment .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula .form-fields {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.8fr);
+}
 .co.application.sheet.item.equipment .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label {
+  font-size: var(--font-size-12);
   justify-items: center;
   text-align: center;
 }
 .co.application.sheet.item.equipment .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label div {
-  width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
 }
 .co.application.sheet.item.equipment .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula input[type="text"] {
   text-align: center;
@@ -2688,12 +2702,19 @@ a.roll-check-enricher:hover {
 .co.application.sheet.item.container .window-content .resolvers-container .resolver .center-input {
   text-align: center;
 }
+.co.application.sheet.item.container .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label,
+.co.application.sheet.item.container .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula .form-fields {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.8fr);
+}
 .co.application.sheet.item.container .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label {
+  font-size: var(--font-size-12);
   justify-items: center;
   text-align: center;
 }
 .co.application.sheet.item.container .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label div {
-  width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
 }
 .co.application.sheet.item.container .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula input[type="text"] {
   text-align: center;
@@ -3143,12 +3164,19 @@ a.roll-check-enricher:hover {
 .co.application.sheet.item.attack .window-content .resolvers-container .resolver .center-input {
   text-align: center;
 }
+.co.application.sheet.item.attack .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label,
+.co.application.sheet.item.attack .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula .form-fields {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.8fr);
+}
 .co.application.sheet.item.attack .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label {
+  font-size: var(--font-size-12);
   justify-items: center;
   text-align: center;
 }
 .co.application.sheet.item.attack .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label div {
-  width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
 }
 .co.application.sheet.item.attack .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula input[type="text"] {
   text-align: center;

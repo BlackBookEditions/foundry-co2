@@ -147,7 +147,7 @@
                         <input name="system.modifiers.{{id}}.additionalInfos" type="text" value="{{m.additionalInfos}}" data-dtype="String" placeholder={{localize "CO.ui.notes"}} {{#if @root.locked}}readonly{{/if}}/>
                     </div>
                     {{#if @root.unlocked}}
-                        <button type="button" data-action="deleteModifier">
+                        <button type="button" data-action="deleteModifier" data-tooltip="{{localize 'CO.ui.removeModifier'}}">
                             <i class="fas fa-trash"></i>
                         </button>
                     {{else}}

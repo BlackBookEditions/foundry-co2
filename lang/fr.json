@@ -688,6 +688,8 @@
       "newItem": "Nouvel objet {item}",
       "remove": "Supprimer",
       "removeAction": "Supprimer l'action",
+      "removeCondition": "Supprimer cette condition",
+      "removeModifier": "Supprimer ce modificateur",
       "diceType": "Type de jet",
       "rollStandard": "Jet standard",
       "rollBonus": "Avec dé bonus",
@@ -1213,6 +1215,7 @@
       "title": "Résolution",
       "number": "Résolution {number} / {total}",
       "delete": "Supprimer cette résolution",
+      "mainDamageType": "Type des dommages principaux",
       "types": {
         "auto": "Attaque automatique",
         "attack": "Attaque",
