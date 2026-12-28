@@ -674,6 +674,7 @@
       "otherDescription": "Subit un état particulier non listé"
     },
     "ui": {
+      "unknownMartialCategory": "{category} (inconnue)",
       "none": "--",
       "id": "ID",
       "key": "Clé",

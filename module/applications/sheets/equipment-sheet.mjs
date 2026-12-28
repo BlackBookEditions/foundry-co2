@@ -1,5 +1,6 @@
 import CoBaseItemSheet from "./base-item-sheet.mjs"
 import Utils from "../../helpers/utils.mjs"
+import { buildMartialCategoryChoices } from "../../helpers/martial-category.mjs"
 
 export default class CoEquipmentSheet extends CoBaseItemSheet {
   /** @override */
@@ -65,21 +66,14 @@ export default class CoEquipmentSheet extends CoBaseItemSheet {
 
       case "details":
         // Select options
-        // Transformation du tableau d'objets en objet
-        context.martialTrainingsWeaponsList = game.system.CONST.martialTrainingsWeapons.reduce((acc, item) => {
-          acc[item.key] = item.label
-          return acc
-        }, {})
-
-        context.martialTrainingsArmorsList = game.system.CONST.martialTrainingsArmors.reduce((acc, item) => {
-          acc[item.key] = item.label
-          return acc
-        }, {})
-
-        context.martialTrainingsShieldsList = game.system.CONST.martialTrainingsShields.reduce((acc, item) => {
-          acc[item.key] = item.label
-          return acc
-        }, {})
+        const { martialTrainingsWeapons, martialTrainingsArmors, martialTrainingsShields } = game.system.CONST
+        const trainings = [martialTrainingsWeapons, martialTrainingsArmors, martialTrainingsShields]
+        const category = doc.system._source.martialCategory
+        const unknownLabel = game.i18n.format("CO.ui.unknownMartialCategory", { category })
+        const [weaponsList, armorsList, shieldsList] = trainings.map((list) => buildMartialCategoryChoices(list, category, trainings.flat(), unknownLabel))
+        context.martialTrainingsWeaponsList = weaponsList
+        context.martialTrainingsArmorsList = armorsList
+        context.martialTrainingsShieldsList = shieldsList
 
         // Select options
         const rawDamageType = doc.system._source?.damagetype ?? doc.system.damagetype ?? ""

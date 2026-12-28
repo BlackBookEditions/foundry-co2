@@ -33,6 +33,7 @@
   - Si les deux jets sont critiques, ou si les deux font 1, le plus haut total l'emporte.
   - À égalité, personne ne l'emporte : la carte affiche « Égalité », sans dommages. L'attaquant gagnait auparavant.
   - Un point de chance ne permet plus de battre une réussite critique adverse.
+- Équipement dont la catégorie martiale vient d'un module désactivé : modifier sa fiche effaçait ou remplaçait cette catégorie. Elle est désormais conservée et signalée « inconnue » dans la liste.
 
 # 2.5.3
 
