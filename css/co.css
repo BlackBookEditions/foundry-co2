@@ -666,6 +666,17 @@ a.roll-check-enricher:hover {
 .co.application .resolvers-container .resolver .form-fields .checkbox {
   flex: 0 0 auto;
 }
+.co.application .resolvers-container .resolver .form-group-stacked.type {
+  container-type: inline-size;
+}
+.co.application .resolvers-container .resolver .form-group-stacked.type > .form-fields {
+  flex: 0 0 auto;
+  width: fit-content;
+}
+.co.application .resolvers-container .resolver .form-group-stacked.type select {
+  flex: none;
+  width: calc(100cqw / 3);
+}
 .co.application .resolvers-container .resolver .form-group-stacked.damages {
   display: flex;
   flex-direction: row;
@@ -2121,15 +2132,18 @@ a.roll-check-enricher:hover {
   flex: 1;
   max-height: calc(100% - 42px);
 }
-.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-parts-header {
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section label.damage-parts-header {
   display: flex;
   align-items: center;
+  height: auto;
   justify-content: space-between;
+  min-height: 25px;
   width: 100%;
 }
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .add-damage-part-btn {
   width: auto;
   height: 22px;
+  margin: 5px 0 2px;
   padding: 0 8px;
   font-size: var(--font-size-11);
 }
@@ -2325,7 +2339,7 @@ a.roll-check-enricher:hover {
 }
 .co.application.sheet.item.capacity .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label,
 .co.application.sheet.item.capacity .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula .form-fields {
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.8fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 1.8fr);
 }
 .co.application.sheet.item.capacity .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label {
   font-size: var(--font-size-12);
@@ -2506,7 +2520,7 @@ a.roll-check-enricher:hover {
 }
 .co.application.sheet.item.equipment .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label,
 .co.application.sheet.item.equipment .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula .form-fields {
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.8fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 1.8fr);
 }
 .co.application.sheet.item.equipment .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label {
   font-size: var(--font-size-12);
@@ -2704,7 +2718,7 @@ a.roll-check-enricher:hover {
 }
 .co.application.sheet.item.container .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label,
 .co.application.sheet.item.container .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula .form-fields {
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.8fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 1.8fr);
 }
 .co.application.sheet.item.container .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label {
   font-size: var(--font-size-12);
@@ -3166,7 +3180,7 @@ a.roll-check-enricher:hover {
 }
 .co.application.sheet.item.attack .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label,
 .co.application.sheet.item.attack .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula .form-fields {
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.8fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.6fr) minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 1.8fr);
 }
 .co.application.sheet.item.attack .window-content .resolvers-container .resolver .form-group-stacked.like-grid.formula label {
   font-size: var(--font-size-12);

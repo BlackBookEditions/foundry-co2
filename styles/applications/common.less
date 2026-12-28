@@ -171,6 +171,21 @@ h4.form-header {
       }
     }
 
+    // Type de résolution : la liste occupe un tiers de la ligne, suivie des cases éventuelles
+    .form-group-stacked.type {
+      container-type: inline-size;
+
+      > .form-fields {
+        flex: 0 0 auto;
+        width: fit-content;
+      }
+
+      select {
+        flex: none;
+        width: calc(100cqw / 3);
+      }
+    }
+
     //.form-group-stacked.difficulty,
     .form-group-stacked.damages {
       display: flex;

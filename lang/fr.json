@@ -1215,6 +1215,8 @@
       "title": "Résolution",
       "number": "Résolution {number} / {total}",
       "delete": "Supprimer cette résolution",
+      "attackFormula": "Formule de l'attaque",
+      "damageFormula": "Formule des dommages",
       "mainDamageType": "Type des dommages principaux",
       "types": {
         "auto": "Attaque automatique",
@@ -1399,7 +1401,7 @@
         "special": "Spéciaux"
       },
       "inherit": "Hériter de l'objet / Aucun",
-      "parts": "Composantes de dommages",
+      "parts": "Composantes des dommages additionnels",
       "addPart": "Ajouter une composante",
       "deletePart": "Supprimer cette composante",
       "partFormulaPlaceholder": "Saisir une formule (ex. 1d6)",

@@ -161,16 +161,19 @@
       }
 
       .damage-parts-section {
-        .damage-parts-header {
+        label.damage-parts-header {
           display: flex;
           align-items: center;
+          height: auto; // Le bouton est plus haut qu'un libellé ordinaire
           justify-content: space-between;
+          min-height: 25px;
           width: 100%;
         }
 
         .add-damage-part-btn {
           width: auto;
           height: 22px;
+          margin: 5px 0 2px;
           padding: 0 8px;
           font-size: var(--font-size-11);
         }
