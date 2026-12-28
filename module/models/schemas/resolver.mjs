@@ -568,21 +568,26 @@ export class Resolver extends foundry.abstract.DataModel {
         return false
       }
 
-      const uuidList = targets.map((t) => t.uuid)
+      // Le lanceur qui figure parmi ses cibles reçoit un seul effet, avec tous les modificateurs : lui poser aussi l'effet des
+      // cibles compterait deux fois les modificateurs "both" et la formule
+      const casterIsTarget = targets.some((t) => t.uuid === actor.uuid)
+      const otherTargets = targets.filter((t) => t.uuid !== actor.uuid)
 
-      // Créer l'effet pour les autres
-      const ceOthers = await this._createCustomEffect(actor, item, action, false, selectedStatuses)
+      if (otherTargets.length > 0) {
+        // Créer l'effet pour les autres
+        const ceOthers = await this._createCustomEffect(actor, item, action, false, selectedStatuses)
 
-      // Appliquer l'effet aux cibles
-      if (game.user.isGM) await Promise.all(targets.map((target) => target.actor.applyCustomEffect(ceOthers)))
-      else {
-        await game.users.activeGM.query("co2.applyCustomEffect", { ce: ceOthers, targets: uuidList })
+        // Appliquer l'effet aux cibles
+        if (game.user.isGM) await Promise.all(otherTargets.map((target) => target.actor.applyCustomEffect(ceOthers)))
+        else {
+          await game.users.activeGM.query("co2.applyCustomEffect", { ce: ceOthers, targets: otherTargets.map((t) => t.uuid) })
+        }
       }
 
       // Vérifier si on a des modifiers avec apply="self" ou "both" qui doivent aussi s'appliquer au lanceur
       const hasSelfModifiers = action.modifiers?.some((m) => m.apply === SYSTEM.MODIFIERS_APPLY.self.id || m.apply === SYSTEM.MODIFIERS_APPLY.both.id)
-      if (hasSelfModifiers) {
-        const ceSelf = await this._createCustomEffect(actor, item, action, true, selectedStatuses)
+      if (casterIsTarget || hasSelfModifiers) {
+        const ceSelf = await this._createCustomEffect(actor, item, action, true, selectedStatuses, casterIsTarget)
         await actor.applyCustomEffect(ceSelf)
       }
 
@@ -595,7 +600,17 @@ export class Resolver extends foundry.abstract.DataModel {
     return true
   }
 
-  async _createCustomEffect(actor, item, action, isSelfTarget = false, selectedStatuses = null) {
+  /**
+   * Crée l'effet d'une action, avec les modificateurs destinés à son bénéficiaire
+   * @param {COActor} actor L'acteur à l'origine de l'effet
+   * @param {COItem} item L'objet à l'origine de l'effet
+   * @param {Action} action L'action à l'origine de l'effet
+   * @param {boolean} isSelfTarget true pour l'effet posé sur le lanceur, false pour l'effet posé sur les cibles
+   * @param {string[]|null} selectedStatuses Statuts choisis par l'utilisateur, sinon ceux de l'effet
+   * @param {boolean} casterIsTarget true si le lanceur figure parmi les cibles : il reçoit aussi les modificateurs "others"
+   * @returns {Promise<CustomEffectData|undefined>}
+   */
+  async _createCustomEffect(actor, item, action, isSelfTarget = false, selectedStatuses = null, casterIsTarget = false) {
     if (
       (!game.combat || game.combat.round === null) &&
       this.additionalEffect.unit !== SYSTEM.COMBAT_UNITE.unlimited.id &&
@@ -636,7 +651,10 @@ export class Resolver extends foundry.abstract.DataModel {
     // Les modifiers qui s'appliquent selon la cible
     let modifiers = []
     if (action.modifiers?.length > 0) {
-      if (isSelfTarget) {
+      if (isSelfTarget && casterIsTarget) {
+        // Lanceur parmi ses propres cibles : tous les modifiers
+        modifiers = [...action.modifiers]
+      } else if (isSelfTarget) {
         // Pour "Soi-même" : inclure les modifiers avec apply="self" ou apply="both"
         modifiers = action.modifiers.filter((m) => m.apply === SYSTEM.MODIFIERS_APPLY.self.id || m.apply === SYSTEM.MODIFIERS_APPLY.both.id)
       } else {
@@ -659,9 +677,7 @@ export class Resolver extends foundry.abstract.DataModel {
     // Le nom de l'effet est actorId.actionName[.self]
     // avec actorId : l'id de l'acteur qui applique l'effet
     // et actionName : le nom de l'action qui génère l'effet (libellé de l'action, ou nom de l'item)
-    // Le suffixe .self distingue l'effet "retour sur le lanceur" de l'effet posé sur les cibles,
-    // pour éviter que les deux ne partagent le même slug si le lanceur figure aussi parmi ses cibles
-    // (auquel cas applyCustomEffect() les traiterait comme un doublon et perdrait l'un des deux)
+    // Le suffixe .self distingue l'effet posé sur le lanceur de l'effet posé sur les cibles
 
     const effectName = isSelfTarget ? `${actor.id}.${action.actionName}.self` : `${actor.id}.${action.actionName}`
 

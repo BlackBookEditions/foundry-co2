@@ -25,6 +25,7 @@
 - Valeur de dommages forcée sur une carte : en revenant au calcul automatique, l'affichage reprend le critique, la RD par type et les affinités de la cible.
 - Un joueur qui ciblait son propre jeton et lançait un soin à cible unique n'était pas soigné quand « Autoriser les joueurs à modifier les cibles » était décoché, sans aucun message. Il est désormais soigné directement, comme avec un soin « Soi-même ».
 - Effet posé par un joueur sur une cible : ses modificateurs étaient perdus (Bénédiction, Chant des héros…), et un soin sur la durée infligeait des dommages (Défier la mort). L'effet est désormais transmis en entier au MJ.
+- Lanceur qui figure parmi ses propres cibles : il recevait deux effets, et un modificateur « Les deux » comptait double (Bénédiction, Chant des héros…). Il reçoit désormais un seul effet.
 
 # 2.5.3
 
