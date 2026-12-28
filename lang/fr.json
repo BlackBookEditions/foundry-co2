@@ -789,7 +789,7 @@
       "totalBonus": "Bonus total",
       "total": "Total",
       "dr": "RD",
-      "drText": "Prendre en compte la résistance aux dommages",
+      "drText": "Prendre en compte la réduction des dommages (RD)",
       "temp": "Temp.",
       "tempText": "Les dommages sont temporaires",
       "applyDamage": "Appliquer les dommages",
@@ -1163,7 +1163,11 @@
         "skill": "Jet de compétence",
         "state": "État",
         "bonusDice": "Dé bonus",
-        "malusDice": "Dé malus"
+        "malusDice": "Dé malus",
+        "damageReduction": "RD typée",
+        "damageResistance": "Résistance aux DM",
+        "damageImmunity": "Immunité aux DM",
+        "damageVulnerability": "Vulnérabilité aux DM"
       },
       "target": {
         "agi": "Agilité",
@@ -1352,7 +1356,99 @@
       "slashing": "Tranchants",
       "piercing": "Perforants",
       "bludgeoning": "Contondants",
-      "magic": "Magiques"
+      "magic": "Magiques",
+      "fire": "Feu",
+      "cold": "Froid",
+      "acid": "Acide",
+      "lightning": "Électricité",
+      "poison": "Poison",
+      "disease": "Maladie",
+      "sacred": "Sacré",
+      "necrotic": "Nécrotique",
+      "mental": "Mental",
+      "sonic": "Son",
+      "falling": "Chute",
+      "group": {
+        "physical": "Tous les dommages physiques",
+        "elemental": "Tous les dommages élémentaires",
+        "special": "Autres types de dommages",
+        "qualities": "Qualités d'attaque",
+        "allPhysical": "Tous physiques",
+        "allElemental": "Tous élémentaires",
+        "allDamage": "Tous les DM"
+      },
+      "groupLabel": {
+        "physical": "Physiques",
+        "elemental": "Élémentaires",
+        "special": "Spéciaux"
+      },
+      "inherit": "Hériter de l'objet / Aucun",
+      "parts": "Composantes de dommages",
+      "addPart": "Ajouter une composante",
+      "bonusDice": "Dés bonus (non doublés en critique)",
+      "qualities": "Qualités",
+      "quality": {
+        "magic": "Magique",
+        "spell": "Sort",
+        "silver": "Argent",
+        "coldIron": "Fer froid",
+        "blessed": "Béni / Sacré",
+        "unholy": "Maléfique"
+      },
+      "bypass": {
+        "magic": "Magique",
+        "spell": "Sort",
+        "silver": "Argent",
+        "coldIron": "Fer froid",
+        "blessed": "Béni / Sacré",
+        "unholy": "Maléfique",
+        "slashing": "Tranchants",
+        "piercing": "Perforants",
+        "bludgeoning": "Contondants",
+        "fire": "Feu",
+        "acid": "Acide",
+        "mental": "Mental"
+      }
+    },
+    "damageTraits": {
+      "title": "Défenses & Traits de dommages",
+      "reductions": {
+        "label": "Réduction des dommages",
+        "dialogTitle": "Configurer la Réduction des dommages (RD)",
+        "globalHint": "RD globale (saisie sur la fiche)",
+        "stackTyped": "Cumuler les RD par type avec la RD globale",
+        "stackTypedHint": "Coché par défaut (COF2 p. 219). Décocher lorsque la RD globale englobe une RD par type sans s'y ajouter (ex. Vampire, Fantôme).",
+        "nonCumulativePill": "max avec RD globale"
+      },
+      "resistances": {
+        "label": "Résistances (÷2)",
+        "dialogTitle": "Configurer les Résistances aux dommages (÷2)"
+      },
+      "immunities": {
+        "label": "Immunités (×0)",
+        "dialogTitle": "Configurer les Immunités aux dommages (×0)"
+      },
+      "vulnerabilities": {
+        "label": "Vulnérabilités (×2)",
+        "dialogTitle": "Configurer les Vulnérabilités aux dommages (×2)"
+      },
+      "bypasses": "Exceptions (« sauf »)",
+      "groupBypasses": "Sauf :",
+      "custom": "Spécial / Personnalisé",
+      "customPlaceholder": "Ex. Régénération bloquée par le feu",
+      "fromEffect": "Actif via : {source}",
+      "none": "Aucun",
+      "badges": {
+        "immune": "Immunisé {type} (×0)",
+        "resistant": "Résistant {type} (÷2)",
+        "vulnerable": "Vulnérable (×2)",
+        "dr": "RD {value}",
+        "drBypassed": "RD contournée",
+        "resistanceBypassed": "Résistance contournée",
+        "immunityBypassed": "Immunité contournée",
+        "critical": "Calcule les dommages critiques",
+        "bonusDice": "Dés non doublés en critique"
+      }
     },
     "size": {
       "tiny": "Minuscule",

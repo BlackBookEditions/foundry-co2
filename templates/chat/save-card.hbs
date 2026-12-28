@@ -36,10 +36,22 @@
               </div>
             </div>
           </summary>
+          {{#if damageParts.length}}
+            <div class="damage-parts-badges">
+              {{#each damageParts as |part|}}
+                {{#if (or part.damageType part.qualities.length)}}
+                  <span class="damage-part-badge">
+                    {{#if part.damageType}}<span>{{localize (concat "CO.damage." part.damageType)}}</span>{{/if}}
+                    <strong>{{part.total}}</strong>
+                  </span>
+                {{/if}}
+              {{/each}}
+            </div>
+          {{/if}}
           <div class="save-dmg-details-content">
             <div class="dice-roll">
               <div class="dice-result">
-                <div class="dice-formula">{{localize "CO.ui.formula"}} : {{dmgFormula}}</div>
+                <div class="dice-formula">{{dmgFormula}}</div>
                 {{{dmgTooltip}}}
               </div>
             </div>

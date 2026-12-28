@@ -1,5 +1,5 @@
 import { SYSTEM } from "../config/system.mjs"
-import { BaseValue } from "./schemas/base-value.mjs"
+import { BaseValue, DamageReductionValue } from "./schemas/base-value.mjs"
 import { AbilityValue } from "./schemas/ability-value.mjs"
 import ActorData from "./actor.mjs"
 import Utils from "../helpers/utils.mjs"
@@ -83,6 +83,10 @@ export default class CharacterData extends ActorData {
             sheet: 0,
             effects: 0,
           },
+        }
+        if (combat.id === SYSTEM.COMBAT.dr.id) {
+          obj[combat.id] = new fields.EmbeddedDataField(DamageReductionValue, { label: combat.label, nullable: false })
+          return obj
         }
         obj[combat.id] = new fields.EmbeddedDataField(BaseValue, { label: combat.label, nullable: false, initial: initial })
         return obj

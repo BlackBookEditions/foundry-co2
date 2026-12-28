@@ -33,6 +33,7 @@ export default class EquipmentData extends ItemData {
       tags: new fields.SetField(new fields.StringField({ required: false, blank: true })),
       martialCategory: new fields.StringField({ required: true }),
       damagetype: new fields.StringField({ required: true }),
+      damageQualities: new fields.SetField(new fields.StringField({ required: false, blank: true })),
       defense: new fields.NumberField({ integer: true, positive: true }),
       magicalDefense: new fields.NumberField({ integer: true }),
       quantity: new fields.SchemaField({

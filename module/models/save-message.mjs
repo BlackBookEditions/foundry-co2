@@ -4,6 +4,8 @@ import Utils from "../helpers/utils.mjs"
 import SaveRollHandler from "../helpers/save-roll.mjs"
 import Hitpoints from "../helpers/hitpoints.mjs"
 import { Resolver } from "./schemas/resolver.mjs"
+import ActionMessageData from "./action-message.mjs"
+import { computeEffectiveDamage, isDrRelevant, normalizeDamageParts } from "../helpers/damage-rules.mjs"
 
 export default class SaveMessageData extends BaseMessageData {
   static defineSchema() {
@@ -27,6 +29,7 @@ export default class SaveMessageData extends BaseMessageData {
       dmgTotal: new fields.NumberField({ required: false, nullable: true, initial: null }),
       dmgFormula: new fields.StringField({ required: false, nullable: true, blank: true }),
       dmgTooltip: new fields.HTMLField({ required: false, nullable: true, blank: true }),
+      damageParts: new fields.ArrayField(new fields.ObjectField(), { required: false, initial: [] }),
       halfDmgOnSave: new fields.BooleanField({ initial: true }),
       appliedTempDamage: new fields.BooleanField({ required: false, nullable: true, initial: null }),
       dmgApplied: new fields.BooleanField({ initial: false }),
@@ -229,14 +232,14 @@ export default class SaveMessageData extends BaseMessageData {
           const targetActor = fromUuidSync(tr.uuid)
           const targetDr = targetActor?.system?.combat?.dr?.value ?? 0
           const defaultMultiplier = SaveMessageData.getDefaultMultiplier(tr, halfDmgOnSave)
-          const effectiveMultiplier = (tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined) ? tr.appliedMultiplier : defaultMultiplier
+          const effectiveMultiplier = tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined ? tr.appliedMultiplier : defaultMultiplier
           const drChecked = tr.appliedDrChecked
-          const initialDmgDisplay = SaveMessageData.computeDamageDisplay(dmgTotal, effectiveMultiplier, drChecked, targetDr)
+          const dmgComputed = SaveMessageData.computeTargetDamage(message, targetActor, dmgTotal, effectiveMultiplier, drChecked)
 
           const dmgSpan = document.createElement("span")
           dmgSpan.classList.add("target-damage")
           dmgSpan.dataset.multiplier = effectiveMultiplier
-          dmgSpan.textContent = initialDmgDisplay
+          dmgSpan.textContent = dmgComputed.display
           infoLine.appendChild(dmgSpan)
 
           // Icône "forcer la valeur" (MJ / auteur autorisé)
@@ -275,15 +278,16 @@ export default class SaveMessageData extends BaseMessageData {
         controlsLine.dataset.targetDr = targetDr
 
         const defaultMultiplier = SaveMessageData.getDefaultMultiplier(tr, halfDmgOnSave)
-        const effectiveMultiplier = (tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined) ? tr.appliedMultiplier : defaultMultiplier
+        const effectiveMultiplier = tr.appliedMultiplier !== null && tr.appliedMultiplier !== undefined ? tr.appliedMultiplier : defaultMultiplier
         const drChecked = tr.appliedDrChecked
 
         const drLabel = game.i18n.localize("CO.ui.dr")
         const drTooltip = game.i18n.localize("CO.ui.drText")
+        const initialComputed = SaveMessageData.computeTargetDamage(message, targetActor, dmgTotal, effectiveMultiplier, drChecked)
 
         controlsLine.innerHTML = `
           <div class="damage-multipliers">
-            <label class="target-dr-label" data-tooltip="${drTooltip}" data-tooltip-direction="UP">
+            <label class="target-dr-label" data-tooltip="${drTooltip}" data-tooltip-direction="UP" ${initialComputed.drRelevant ? "" : 'style="display:none"'}>
               ${drLabel}
               <input type="checkbox" class="target-dr" ${drChecked ? "checked" : ""} />
             </label>
@@ -295,6 +299,11 @@ export default class SaveMessageData extends BaseMessageData {
           </div>
         `
         li.appendChild(controlsLine)
+
+        const badgesDiv = document.createElement("div")
+        badgesDiv.classList.add("target-affinity-badges")
+        badgesDiv.innerHTML = ActionMessageData.renderAffinityBadgesHTML(initialComputed.badges)
+        li.appendChild(badgesDiv)
 
         // Restaure le mode manuel si une valeur a été forcée
         if (canModify && tr.forcedDamage !== null && tr.forcedDamage !== undefined) {
@@ -335,10 +344,32 @@ export default class SaveMessageData extends BaseMessageData {
     return 1
   }
 
+  static computeTargetDamage(message, targetActor, total, multiplier, drChecked) {
+    if (multiplier === 0) return { display: "0", badges: [], drRelevant: false }
+    const parts = normalizeDamageParts({ parts: message?.system?.damageParts, fallbackTotal: total })
+    const damageParams = {
+      parts,
+      defenses: targetActor?.system?.damageDefenses ?? {},
+      isCritical: false,
+      manualMultiplier: multiplier,
+      cof2Critical: false,
+      minDamageAfterDr: Boolean(game.system.CONST.rules.minDamageAfterDr),
+    }
+    const res = computeEffectiveDamage({ ...damageParams, applyDr: drChecked })
+    const sign = multiplier < 0 ? "+" : "-"
+    return {
+      display: res.finalDamage === 0 ? "0" : `${sign}${res.finalDamage}`,
+      badges: res.badges,
+      drRelevant: isDrRelevant(damageParams),
+    }
+  }
+
   static computeDamageDisplay(total, multiplier, drChecked, targetDr) {
     if (multiplier === 0) return "0"
     let computed = Math.ceil(Math.abs(total * multiplier))
-    if (drChecked) computed = Math.max(multiplier > 0 ? 1 : 0, computed - targetDr)
+    const minDmg = game.system?.CONST?.rules?.minDamageAfterDr ? 1 : 0
+    if (drChecked && multiplier > 0 && computed > 0) computed = Math.max(minDmg, computed - targetDr)
+    if (computed === 0) return "0"
     return multiplier < 0 ? `+${computed}` : `-${computed}`
   }
 
@@ -347,14 +378,31 @@ export default class SaveMessageData extends BaseMessageData {
    * @param {HTMLElement} li La ligne cible `.target-row`
    * @param {number} base Total de base des dommages
    * @param {number} multiplier Multiplicateur
+   * @param {ChatMessage|null} [message=null] Message parent pour les composantes typées
    */
-  static refreshDamageDisplay(li, base, multiplier) {
+  static refreshDamageDisplay(li, base, multiplier, message = null) {
     const dmgDisplay = li.querySelector(".target-damage")
     if (!dmgDisplay) return
     const controlsRow = li.querySelector(".save-target-dmg-row")
     const drChecked = controlsRow?.querySelector(".target-dr")?.checked ?? true
     const targetDr = parseInt(controlsRow?.dataset.targetDr) || 0
-    dmgDisplay.textContent = SaveMessageData.computeDamageDisplay(base, multiplier, drChecked, targetDr)
+    if (message && !li.classList.contains("manual")) {
+      const targetActor = li.dataset.targetUuid ? fromUuidSync(li.dataset.targetUuid) : null
+      const computed = SaveMessageData.computeTargetDamage(message, targetActor, base, multiplier, drChecked)
+      dmgDisplay.textContent = computed.display
+      ActionMessageData.toggleDrCheckbox(li, computed.drRelevant)
+      const badgesEl = li.querySelector(".target-affinity-badges")
+      if (badgesEl) {
+        badgesEl.innerHTML = ActionMessageData.renderAffinityBadgesHTML(computed.badges)
+      }
+    } else {
+      dmgDisplay.textContent = SaveMessageData.computeDamageDisplay(base, multiplier, drChecked, targetDr)
+      // Seule la RD globale s'applique à une valeur forcée
+      ActionMessageData.toggleDrCheckbox(li, targetDr > 0)
+      // La valeur forcée n'a pas de type : les affinités ne s'y appliquent pas
+      const badgesEl = li.querySelector(".target-affinity-badges")
+      if (badgesEl) badgesEl.innerHTML = ""
+    }
     dmgDisplay.dataset.multiplier = multiplier
   }
 
@@ -398,8 +446,9 @@ export default class SaveMessageData extends BaseMessageData {
    * Revient au mode automatique : réactive les multiplicateurs et recalcule l'affichage.
    * @param {HTMLElement} li La ligne cible `.target-row`
    * @param {number} dmgTotal Total brut des dommages
+   * @param {ChatMessage} message Le message de sauvegarde, qui porte les composantes typées
    */
-  static exitManualMode(li, dmgTotal) {
+  static exitManualMode(li, dmgTotal, message) {
     const controlsRow = li.querySelector(".save-target-dmg-row")
     li.classList.remove("manual")
     delete li.dataset.forcedDamage
@@ -414,7 +463,7 @@ export default class SaveMessageData extends BaseMessageData {
       b.classList.remove("disabled")
       b.classList.toggle("active", parseFloat(b.dataset.multiplier) === prev)
     })
-    SaveMessageData.refreshDamageDisplay(li, dmgTotal, prev)
+    SaveMessageData.refreshDamageDisplay(li, dmgTotal, prev, message)
   }
 
   /**
@@ -461,15 +510,16 @@ export default class SaveMessageData extends BaseMessageData {
    * Câble l'icône "forcer la valeur" et la réouverture de l'éditeur au clic sur la valeur, pour une ligne.
    * @param {HTMLElement} li La ligne cible `.target-row`
    * @param {number} dmgTotal Total brut des dommages
+   * @param {ChatMessage} message Le message de sauvegarde, qui porte les composantes typées
    */
-  static setupForceDamage(li, dmgTotal) {
+  static setupForceDamage(li, dmgTotal, message) {
     const editBtn = li.querySelector(".force-damage-btn")
     if (editBtn) {
       editBtn.addEventListener("click", (event) => {
         event.preventDefault()
         event.stopPropagation()
         if (li.classList.contains("manual")) {
-          SaveMessageData.exitManualMode(li, dmgTotal)
+          SaveMessageData.exitManualMode(li, dmgTotal, message)
         } else {
           const base = SaveMessageData.computeCurrentBase(li, dmgTotal)
           SaveMessageData.enterManualMode(li, base)
@@ -631,7 +681,7 @@ export default class SaveMessageData extends BaseMessageData {
           controlsRow.querySelectorAll(".multiplier-btn").forEach((b) => b.classList.remove("active"))
           btn.classList.add("active")
           const multiplier = parseFloat(btn.dataset.multiplier)
-          SaveMessageData.refreshDamageDisplay(targetRow, dmgTotal, multiplier)
+          SaveMessageData.refreshDamageDisplay(targetRow, dmgTotal, multiplier, this.parent)
         })
       })
 
@@ -648,14 +698,14 @@ export default class SaveMessageData extends BaseMessageData {
           }
           const activeBtn = controlsRow.querySelector(".multiplier-btn.active")
           const multiplier = activeBtn ? parseFloat(activeBtn.dataset.multiplier) : 1
-          SaveMessageData.refreshDamageDisplay(targetRow, dmgTotal, multiplier)
+          SaveMessageData.refreshDamageDisplay(targetRow, dmgTotal, multiplier, this.parent)
         })
       })
 
       // Icône "forcer la valeur" par ligne résolue avec DM
       html.querySelectorAll(".save-target-dmg-row").forEach((controlsRow) => {
         const li = controlsRow.closest(".target-row")
-        if (li) SaveMessageData.setupForceDamage(li, dmgTotal)
+        if (li) SaveMessageData.setupForceDamage(li, dmgTotal, this.parent)
       })
 
       // Checkbox DM temporaires
@@ -708,7 +758,18 @@ export default class SaveMessageData extends BaseMessageData {
 
             const targetActor = fromUuidSync(targetUuid)
             if (targetActor) {
-              await Hitpoints.applyToSingleTarget({ targetActor, fromActor: actorId, source: flavor, type, amount, drChecked, tempDamage })
+              const isManual = targetRow?.classList.contains("manual")
+              await Hitpoints.applyToSingleTarget({
+                targetActor,
+                fromActor: actorId,
+                source: flavor,
+                type,
+                amount,
+                drChecked,
+                tempDamage,
+                damageParts: isManual ? null : message.system.damageParts,
+                cof2Critical: false,
+              })
             }
           }
 
@@ -812,5 +873,4 @@ export default class SaveMessageData extends BaseMessageData {
       })
     })
   }
-
 }

@@ -1,12 +1,28 @@
-# 2.5.4
+# 2.6.0
 
 ## Améliorations
 
+- Types de dommages : une arme, une capacité, une attaque de rencontre ou un bonus aux DM porte un type (tranchant, perforant, contondant, feu, froid, acide, électricité, poison, maladie, sacré, nécrotique, mental, son, chute) et des qualités (magique, sort, argent, fer froid, béni / sacré, maléfique).
+  - Une action peut avoir plusieurs composantes de dommages, chacune avec sa formule, son type et ses qualités. Une composante peut être marquée « Dés bonus » pour ne pas être doublée en critique.
+  - Un sort est toujours magique : il contourne « RD sauf magie ». L'inverse n'est pas vrai : une créature immunisée ou résistante aux sorts (qualité « Sort ») subit normalement les DM d'une arme magique.
+  - Les anciens types des compendiums (`impact`, `ice`, `magic`, `putrid`) restent reconnus.
+- Défenses sur les fiches de personnage et de rencontre : RD globale et par type, résistances (÷2), immunités (×0) et vulnérabilités (×2), par type ou par qualité, avec des exceptions (« sauf argent », « sauf magique »…) pour la RD globale et par groupe de types. L'exception « Sort » limite une défense aux armes : un sort qui inflige des DM physiques la contourne. Une case indique si les RD par type se cumulent avec la RD globale (COF2 p. 219) ou non (Vampire, COF2 p. 299).
+  - Quatre nouveaux modificateurs donnent ces défenses depuis un trait, un profil, un équipement ou une capacité : « RD typée », « Résistance aux DM », « Immunité aux DM » et « Vulnérabilité aux DM ». Les trois derniers acceptent la cible « Tous les DM », qui vaut aussi pour des DM sans type.
+  - Les états « Immunisé aux poisons » et « Immunisé aux maladies » annulent aussi les DM de ces types.
+- Cartes de dommages et de sauvegarde : les DM de chaque cible tiennent compte de ses défenses, et des badges indiquent celles qui ont joué. La RD est retranchée une seule fois du total de l'attaque, avant les résistances et les vulnérabilités (COF2 p. 219). La case RD n'est affichée que si la RD change le résultat de l'attaque.
+- Règles activées par un module de contenu, dans `game.system.CONST.rules` :
+  - `cof2Critical` : sur un critique, les DM sont doublés sauf les dés bonus, et un sort ajoute +1d4° (COF2 p. 213). Une case « Crit » par cible permet de l'appliquer ou non.
+  - `minDamageAfterDr` : une attaque qui touche inflige au moins 1 DM après la RD (COF2 p. 219). Sans cette règle, la RD peut tout absorber.
 - Récupération rapide : dépenser un dé de récupération (DR) est désormais un choix (COF2 p. 221). « Oui » dépense 1 DR et restaure des PV, « Non » recharge seulement les capacités utilisables une fois par combat, et fermer la fenêtre annule la récupération. Sans DR disponible, la récupération a lieu sans restaurer de PV, et un message l'indique.
 - API : le hook `co2.preUseRecovery` fournit une fonction `cancel()`, qu'un module appelle quand le joueur annule sa fenêtre de récupération rapide.
 
 ## Corrections
 
+- Bouton de soin d'une carte de dommages : la RD de la cible n'est plus retranchée des PV rendus, et un critique ne double pas le soin.
+- Une attaque dont les DM tombent à 0 ou moins à cause d'un malus inflige 1 DM (COF2 p. 219, COC2 p. 114). La règle vaut aussi pour les DM temporaires.
+- Attaque assurée : tous les DM sont divisés par 2, dés bonus, bonus et malus de la fenêtre compris, avec un seul arrondi au supérieur sur le total (COF2 p. 216).
+- Vider le champ de dommages de la fenêtre d'attaque ne lance plus les dommages par défaut.
+- Valeur de dommages forcée sur une carte : en revenant au calcul automatique, l'affichage reprend le critique, la RD par type et les affinités de la cible.
 - Un joueur qui ciblait son propre jeton et lançait un soin à cible unique n'était pas soigné quand « Autoriser les joueurs à modifier les cibles » était décoché, sans aucun message. Il est désormais soigné directement, comme avec un soin « Soi-même ».
 
 # 2.5.3

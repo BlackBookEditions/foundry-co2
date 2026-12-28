@@ -116,8 +116,15 @@
                         <label>{{localize "CO.label.long.damagetype"}}</label>
                         <div class="form-fields">
                             <select name="system.damagetype" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
-                                {{selectOptions choiceDamageType selected=systemSource.damagetype localize=true disabled=locked}}
+                                {{selectOptions choiceDamageType selected=selectedDamageType localize=true blank="" disabled=locked}}
                             </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{localize "CO.damage.qualities"}}</label>
+                        <div class="tags">
+                            {{formInput systemFields.damageQualities value=system.damageQualities options=damageQualityChoices localize=true disabled=locked}}
                         </div>
                     </div>
 

@@ -16,7 +16,9 @@
   .card-content {
     .result {
       width: 100%;
-      gap: 10px;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
     }
 
     .damage-total-group {
@@ -115,7 +117,8 @@
   .apply-target-row {
     display: flex;
     flex-direction: column;
-    padding: 1px 4px;
+    gap: 4px;
+    padding: 4px 4px 6px;
     border-bottom: 1px solid #8888889c;
     margin-top: 2px;
 
@@ -130,14 +133,12 @@
     }
 
     .target-portrait {
-      width: 40px;
-      height: 40px;
-      flex: 0 0 40px;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
       border-radius: 50%;
       object-fit: cover;
       border: none;
-      position: relative;
-      top: 10px;
     }
 
     .target-name {
@@ -165,7 +166,7 @@
       font-weight: bold;
       white-space: nowrap;
       cursor: pointer;
-      margin-right: 15px;
+      margin-right: 6px;
 
       input[type="checkbox"] {
         margin: 0;
@@ -242,18 +243,19 @@
     .target-controls {
       display: flex;
       align-items: center;
-      margin-top: -8px;
-      padding-bottom: 3px;
+      margin-top: 0;
+      padding-bottom: 0;
     }
   }
 
   // --- Boutons multiplicateurs ---
   .damage-multipliers {
     display: flex;
+    align-items: center;
     flex: 1;
-    gap: 2px;
-    margin-left: 44px;
-    margin-right: 0px;
+    gap: 3px;
+    margin-left: 0;
+    margin-right: 0;
 
     .multiplier-btn {
       flex: 1;
