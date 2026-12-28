@@ -9,6 +9,10 @@
 
 # 2.5.4
 
+## Améliorations
+
+- **Récupération rapide** : vous choisissez maintenant de dépenser ou non un dé de récupération (DR). « Oui » restaure des PV, « Non » recharge seulement vos capacités utilisables une fois par combat, et fermer la fenêtre annule la récupération. Sans DR, vous pouvez toujours vous reposer pour recharger ces capacités.
+
 ## Corrections
 
 - Un soin lancé sur votre propre jeton ciblé vous soigne désormais directement, comme un soin « Soi-même ». Auparavant, il ne se passait rien si le MJ n'autorisait pas les joueurs à modifier les cibles.

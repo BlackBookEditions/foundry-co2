@@ -1,5 +1,10 @@
 # 2.5.4
 
+## Améliorations
+
+- Récupération rapide : dépenser un dé de récupération (DR) est désormais un choix (COF2 p. 221). « Oui » dépense 1 DR et restaure des PV, « Non » recharge seulement les capacités utilisables une fois par combat, et fermer la fenêtre annule la récupération. Sans DR disponible, la récupération a lieu sans restaurer de PV, et un message l'indique.
+- API : le hook `co2.preUseRecovery` fournit une fonction `cancel()`, qu'un module appelle quand le joueur annule sa fenêtre de récupération rapide.
+
 ## Corrections
 
 - Un joueur qui ciblait son propre jeton et lançait un soin à cible unique n'était pas soigné quand « Autoriser les joueurs à modifier les cibles » était décoché, sans aucun message. Il est désormais soigné directement, comme avec un soin « Soi-même ».

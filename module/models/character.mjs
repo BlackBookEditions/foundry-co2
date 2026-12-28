@@ -817,22 +817,49 @@ export default class CharacterData extends ActorData {
    * dont la promesse résout sur `true` : le système saute alors son flux par défaut (dialogue + dépense
    * de DR + soin). Toute autre valeur (ou aucune garde) laisse la récupération standard s'exécuter.
    *
+   * Si le joueur annule la fenêtre du module, celui-ci appelle `cancel()` avant de résoudre sur `true` :
+   * une récupération rapide est alors abandonnée, sans recharger les capacités ni remettre les DM temporaires à 0.
+   * Sans effet sur une récupération complète, dont la recharge a déjà eu lieu.
+   * Le hook n'est pas émis pour une récupération rapide sans DR disponible : il n'y a rien à dépenser.
+   *
    * Pour seulement **ajouter** au soin, préférer les modificateurs `recoveryFast`/`recoveryFull` ;
    * pour **réagir après** la récupération, écouter le hook `co2.postUseRecovery`.
    * (Ex. de consommateur : le module cof2-compagnon, fenêtre de récupération PV/PE.)
    *
    * @param {boolean} isFullRest true pour une récupération complète, false pour une rapide.
-   * @returns {Promise<boolean>} true si un module a pris en charge la récupération à la place du système.
+   * @returns {Promise<{handled: boolean, cancelled: boolean}>} handled : un module a pris en charge la récupération
+   * à la place du système ; cancelled : le joueur l'a annulée depuis la fenêtre du module.
    */
-  async _isRecoveryHandledByModule(isFullRest) {
+  async _askModulesForRecovery(isFullRest) {
     const guards = []
-    Hooks.callAll("co2.preUseRecovery", this.parent, { isFullRest, guard: (p) => guards.push(Promise.resolve(p)) })
-    if (guards.length === 0) return false
-    return (await Promise.all(guards)).some((v) => v === true)
+    let cancelled = false
+    Hooks.callAll("co2.preUseRecovery", this.parent, {
+      isFullRest,
+      guard: (p) => guards.push(Promise.resolve(p)),
+      cancel: () => {
+        cancelled = true
+      },
+    })
+    const handled = (await Promise.all(guards)).some((v) => v === true)
+    return { handled, cancelled }
+  }
+
+  /**
+   * Effets d'une récupération qui ne dépendent pas de la dépense d'un DR : recharge des capacités et
+   * remise à 0 des DM temporaires.
+   *
+   * @param {boolean} isFullRest true pour une récupération complète, false pour une rapide.
+   * @returns {Promise<void>}
+   */
+  async _applyRestReset(isFullRest) {
+    await this.recoverCapacityCharges(isFullRest)
+    await this.parent.update({ "system.attributes.tempDm": 0 })
   }
 
   /**
    * Gère le processus de récupération pour un personnage, soit par un repos rapide, soit par un repos complet.
+   * Dépenser un DR pendant une récupération rapide est facultatif (COF2 p. 221) : sans DR, les capacités
+   * « une fois par combat » sont rechargées mais les PV ne sont pas restaurés.
    *
    * @param {boolean} isFullRest Indique si la récupération est un repos complet (true) ou un repos rapide (false).
    * @returns {Promise<void>} Une promesse qui se résout lorsque le processus de récupération est terminé.
@@ -843,46 +870,48 @@ export default class CharacterData extends ActorData {
     let mp = this.resources.mana
     const newRp = foundry.utils.duplicate(rp)
 
-    // Récupération des charges des capacités
-    await this.recoverCapacityCharges(isFullRest)
-
-    // Dans les deux cas je remet les points de vies temporaires à 0
-    await this.parent.update({ "system.attributes.tempDm": 0 })
-
     // Récupération rapide
     if (!isFullRest) {
-      if (rp.value <= 0) return ui.notifications.warn(game.i18n.localize("CO.notif.warningNoMoreRecoveryPoints"))
+      let spendRecoveryPoint = false
+      if (rp.value > 0) {
+        // Un module peut prendre en charge lui-même la récupération à la place du système (voir co2.preUseRecovery)
+        const { handled, cancelled } = await this._askModulesForRecovery(isFullRest)
+        if (handled) {
+          if (!cancelled) await this._applyRestReset(isFullRest)
+          return
+        }
 
-      // Un module peut prendre en charge lui-même la récupération à la place du système (voir co2.preUseRecovery)
-      if (await this._isRecoveryHandledByModule(isFullRest)) return
+        // On propose d'utiliser un DR ; fermer la fenêtre (null) annule la récupération
+        spendRecoveryPoint = await foundry.applications.api.DialogV2.confirm({
+          window: { title: game.i18n.localize("CO.dialogs.fastRest.title") },
+          content: game.i18n.localize("CO.dialogs.fastRest.content"),
+          rejectClose: false,
+          modal: true,
+        })
+        if (spendRecoveryPoint === null) return
+      } else {
+        ui.notifications.info(game.i18n.localize("CO.notif.fastRestWithoutRecoveryPoint"))
+      }
 
-      // On propose d'utiliser un point de DR
-      const proceedFastRest = await foundry.applications.api.DialogV2.confirm({
-        window: { title: game.i18n.localize("CO.dialogs.fastRest.title") },
-        content: game.i18n.localize("CO.dialogs.fastRest.content"),
-        rejectClose: false,
-        modal: true,
-      })
-      // Si on refuse, on sort
-      if (!proceedFastRest) return
+      await this._applyRestReset(isFullRest)
 
-      // Si on accepte on dépense d'un DR et récupération de PV
-      const formula = this.getRecoveryHealFormula(isFullRest)
-
-      const labelTooltip = game.i18n.format("CO.ui.fastRestLabelTooltip", { formula: formula })
-
-      // Await this._applyRecovery(hp, formula, game.i18n.localize("CO.dialogs.fastRest.title"), labelTooltip)
-      await this.parent.rollHeal(null, { actionName: game.i18n.format("CO.ui.fastRest"), healFormula: formula, targetType: SYSTEM.RESOLVER_TARGET.self.id, targets: [this.parent] })
-
-      // Récupération des charges des capacités
-      await this.recoverCapacityCharges(isFullRest)
-
-      // Dépense du DR
-      newRp.value = rp.value - 1
-      await this.parent.update({ "system.resources.recovery.value": newRp.value })
+      // Dépense d'un DR et récupération de PV
+      if (spendRecoveryPoint) {
+        const formula = this.getRecoveryHealFormula(isFullRest)
+        await this.parent.rollHeal(null, {
+          actionName: game.i18n.format("CO.ui.fastRest"),
+          healFormula: formula,
+          targetType: SYSTEM.RESOLVER_TARGET.self.id,
+          targets: [this.parent],
+        })
+        newRp.value = rp.value - 1
+        await this.parent.update({ "system.resources.recovery.value": newRp.value })
+      }
     }
     // Récupération complète
     else {
+      await this._applyRestReset(isFullRest)
+
       // Récupération du mana
       if (mp.value < mp.max) {
         const proceed = await foundry.applications.api.DialogV2.confirm({
@@ -897,7 +926,8 @@ export default class CharacterData extends ActorData {
       }
 
       // Un module peut prendre en charge lui-même la récupération à la place du système (voir co2.preUseRecovery)
-      if (await this._isRecoveryHandledByModule(isFullRest)) return
+      const { handled } = await this._askModulesForRecovery(isFullRest)
+      if (handled) return
 
       const proceedFullRestRollDice = await foundry.applications.api.DialogV2.confirm({
         window: { title: game.i18n.localize("CO.dialogs.spendRecoveryPoint.title") },

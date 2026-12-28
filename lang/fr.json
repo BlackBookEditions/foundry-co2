@@ -427,6 +427,7 @@
       "warningLevelTooLow": "Vous n'avez pas le niveau minimum pour apprendre cette capacité.",
       "warningTargetCapacityRankLowerThanPathRank": "Vous connaissez une capacité d'un rang supérieur à celui de \"{capacityName}\" dans cette voie.",
       "warningApplyDamageNoTarget": "Aucun token sélectionné",
+      "fastRestWithoutRecoveryPoint": "Récupération rapide effectuée. Sans dé de récupération disponible, les PV ne sont pas restaurés.",
       "warningNoMoreRecoveryPoints": "Vous n'avez plus de dés de récupération.",
       "warningNoAmmo": "Vous n'avez plus de munitions.",
       "warningNoCharge": "Votre nombre d'utilisations restantes est insuffisant",
@@ -1049,7 +1050,7 @@
       "acceptResult": "Accepter le résultat",
       "fastRest": {
         "title": "Récupération rapide",
-        "content": "Souhaitez-vous effectuer une récupération rapide ?"
+        "content": "<p>Souhaitez-vous dépenser 1 dé de récupération (DR) pour restaurer des PV ?</p><p>Si vous répondez Non, vos capacités utilisables une fois par combat sont tout de même rechargées. Fermez la fenêtre pour annuler la récupération.</p>"
       },
       "fullRest": {
         "title": "Récupération complète",
