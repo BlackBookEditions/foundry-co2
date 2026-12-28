@@ -906,7 +906,10 @@ export default class COActor extends Actor {
 
     const action = foundry.utils.deepClone(item.system.actions[indice])
     // Action avec une durée : changement de l'état de l'action
-    if (action.properties.temporary) {
+    // Une action temporaire qui porte un effet supplémentaire s'active comme une action instantanée : c'est l'effet qui porte
+    // les modificateurs et la durée, passer aussi enabled à true les compterait deux fois (#430).
+    // La désactivation reste possible pour une action restée active.
+    if (action.properties.temporary && !(state && action.hasAdditionalEffect)) {
       if (CONFIG.debug.co2?.actions) console.debug(Utils.log(`COActor - activateAction - Action avec une durée`), state, source, indice, type, shiftKey, item)
 
       // L'activation de l'action déclenche tous les resolvers

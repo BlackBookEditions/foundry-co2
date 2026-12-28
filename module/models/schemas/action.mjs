@@ -54,6 +54,15 @@ export class Action extends foundry.abstract.DataModel {
   static LOCALIZATION_PREFIXES = ["CO.Action"]
 
   /**
+   * Un des resolvers de l'action porte-t-il un effet supplémentaire actif ?
+   * Un resolver « Consommer » n'applique jamais d'effet supplémentaire : il est ignoré.
+   * @returns {boolean}
+   */
+  get hasAdditionalEffect() {
+    return this.resolvers.some((r) => r.additionalEffect.active && r.type !== SYSTEM.RESOLVER_TYPE.consumable.id)
+  }
+
+  /**
    * Gets the enabled modifiers.
    * If the property enabled is true, it returns the modifiers.
    * Otherwise, it returns an empty array.

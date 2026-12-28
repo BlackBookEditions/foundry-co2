@@ -191,8 +191,8 @@
 {{! Additional effects }}
 {{#unless (eq r.type @root.choiceResolverTypes.consumable.id)}}
     <div class="form-group effects">
-      <label class="checkbox">
-        <input type="checkbox" name="system.actions.{{idx}}.resolvers.{{id}}.additionalEffect.active" {{checked r.additionalEffect.active}} {{#if @root.locked}}class="disabled"{{/if}}/>
+      <label class="checkbox" {{#if (and action.properties.temporary (not r.additionalEffect.active))}}data-tooltip="{{localize 'CO.Action.additionalEffectBlocked'}}"{{/if}}>
+        <input type="checkbox" name="system.actions.{{idx}}.resolvers.{{id}}.additionalEffect.active" {{checked r.additionalEffect.active}} {{#if @root.locked}}class="disabled"{{/if}} {{#if (and action.properties.temporary (not r.additionalEffect.active))}}disabled{{/if}}/>
         {{localize "CO.resolver.additionalEffect.active"}}
       </label>
       <div class="form-fields">

@@ -6,7 +6,7 @@
 <div class="resolvers-container foldable">
     {{#if action.resolvers}}
         {{#each action.resolvers as |r id|}}
-            {{> "systems/co2/templates/items/parts/resolver-part.hbs" r=r id=id idx=../idx }}
+            {{> "systems/co2/templates/items/parts/resolver-part.hbs" r=r id=id idx=../idx action=../action }}
         {{/each}}
     {{else}}
         <div class="empty">

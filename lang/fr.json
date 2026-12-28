@@ -382,7 +382,10 @@
             "label": "Ne consomme pas de charges"
           }
         }
-      }
+      },
+      "temporaryBlocked": "Incompatible avec un effet supplémentaire : une action est soit temporaire (activable et désactivable), soit porteuse d'un effet avec durée. Décochez « Effets supplémentaires » pour libérer cette case.",
+      "additionalEffectBlocked": "Incompatible avec une action temporaire : une action est soit temporaire (activable et désactivable), soit porteuse d'un effet avec durée. Décochez « Temporaire » pour libérer cette case.",
+      "temporaryConflict": "Cette action est à la fois temporaire et porteuse d'un effet supplémentaire : seul l'effet est pris en compte. Décochez l'une des deux options."
     },
     "sheet": {
       "character": "Fiche de personnage",
