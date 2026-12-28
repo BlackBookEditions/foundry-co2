@@ -807,3 +807,22 @@ test("entrées sales, défenses dégénérées et groupes mixtes positif/négati
     0,
   )
 })
+
+test("cible « Tous les DM » : tous les types, les DM sans type et les sorts, sans se cumuler avec une autre résistance", () => {
+  const compute = (defenses, damageType, qualities = []) =>
+    computeEffectiveDamage({ parts: [{ total: 20, damageType, qualities }], defenses: mergeDamageDefenses(defenses), minDamageAfterDr: true })
+
+  const halved = { modifiers: { resistances: ["allDamage"] } }
+  for (const [type, qualities] of [["slashing"], ["fire", ["spell"]], ["falling"], [""]]) assert.equal(compute(halved, type, qualities).finalDamage, 10)
+  assert.deepEqual(compute(halved, "slashing").badges, [{ kind: "resistant", type: "allDamage" }])
+
+  // Une seule division par 2, et l'exception d'un groupe ne lève que la résistance de ce groupe
+  const both = { resistances: ["slashing"], resistanceBypassesByGroup: { physical: ["silver"], qualities: ["silver"] }, modifiers: { resistances: ["allDamage"] } }
+  assert.equal(compute(both, "slashing").finalDamage, 10)
+  assert.equal(compute(both, "slashing", ["silver"]).finalDamage, 10)
+
+  // La RD est retranchée avant la division
+  assert.equal(compute({ globalDr: 5, ...halved }, "slashing").finalDamage, 8)
+  assert.equal(compute({ modifiers: { immunities: ["allDamage"] } }, "").finalDamage, 0)
+  assert.equal(compute({ modifiers: { vulnerabilities: ["allDamage"] } }, "").finalDamage, 40)
+})

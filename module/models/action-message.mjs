@@ -892,7 +892,7 @@ export default class ActionMessageData extends BaseMessageData {
    * @returns {Array<{ kind: string, icon: string, label: string, tooltip: string }>}
    */
   static formatAffinityBadges(badges) {
-    const getTypeDef = (id) => (id && SYSTEM.DAMAGE_TYPES[id] ? SYSTEM.DAMAGE_TYPES[id] : null)
+    const getTypeDef = (id) => (id === SYSTEM.DAMAGE_ALL_TARGET.id ? SYSTEM.DAMAGE_ALL_TARGET : (SYSTEM.DAMAGE_TYPES[id] ?? null))
     const getQualityDef = (id) => (id && SYSTEM.DAMAGE_QUALITIES[id] ? SYSTEM.DAMAGE_QUALITIES[id] : null)
     const localizeType = (id) => {
       const def = getTypeDef(id) ?? getQualityDef(id)

@@ -575,6 +575,7 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
       ...SYSTEM.DAMAGE_TYPES,
     }
     context.choiceModifierVulnerabilityTargets = {
+      [SYSTEM.DAMAGE_ALL_TARGET.id]: SYSTEM.DAMAGE_ALL_TARGET,
       ...damageGroupChoices,
       ...SYSTEM.DAMAGE_TYPES,
       ...SYSTEM.DAMAGE_QUALITIES,

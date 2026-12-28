@@ -939,6 +939,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     const localize = (key) => game.i18n.localize(key)
 
     const formatTypeLabel = (id) => {
+      if (id === SYSTEM.DAMAGE_ALL_TARGET.id) return localize(SYSTEM.DAMAGE_ALL_TARGET.label)
       if (SYSTEM.DAMAGE_TYPES[id]) return localize(SYSTEM.DAMAGE_TYPES[id].label)
       if (SYSTEM.DAMAGE_QUALITIES[id]) return localize(SYSTEM.DAMAGE_QUALITIES[id].label)
       if (SYSTEM.DAMAGE_BYPASSES[id]) return localize(SYSTEM.DAMAGE_BYPASSES[id].label)

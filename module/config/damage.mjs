@@ -25,6 +25,13 @@ export const DAMAGE_GROUPS = {
   },
 }
 
+/** Cible « Tous les DM » des modificateurs de résistance, d'immunité et de vulnérabilité (DM sans type compris) */
+export const DAMAGE_ALL_TARGET = {
+  id: "allDamage",
+  label: "CO.damage.group.allDamage",
+  icon: "fa-solid fa-burst",
+}
+
 export const DAMAGE_TYPES = {
   slashing: {
     id: "slashing",

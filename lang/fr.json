@@ -1373,7 +1373,8 @@
         "special": "Autres types de dommages",
         "qualities": "Qualités d'attaque",
         "allPhysical": "Tous physiques",
-        "allElemental": "Tous élémentaires"
+        "allElemental": "Tous élémentaires",
+        "allDamage": "Tous les DM"
       },
       "groupLabel": {
         "physical": "Physiques",

@@ -16,6 +16,9 @@ export const DEFAULT_DAMAGE_GROUPS = Object.freeze({
   special: ["poison", "disease", "sacred", "necrotic", "mental", "sonic", "falling"],
 })
 
+/** Cible « Tous les DM » d'une résistance, d'une immunité ou d'une vulnérabilité : elle vaut aussi pour des DM sans type */
+export const ALL_DAMAGE_TARGET = "allDamage"
+
 /** Qualités portées d'office par un type ou une autre qualité : des DM sacrés contournent « sauf Béni / Sacré », un sort est toujours magique (l'inverse est faux : une arme magique n'est pas un sort) */
 export const DEFAULT_IMPLIED_QUALITIES = Object.freeze({ sacred: ["blessed"], spell: ["magic"] })
 
@@ -86,7 +89,7 @@ export function normalizeDamageParts({ parts, fallbackFormula = "", fallbackTota
 }
 
 /**
- * Étend les cibles de groupes (`allPhysical`, `allElemental`) en leurs types individuels.
+ * Étend les cibles de groupes (`allPhysical`, `allElemental`) en leurs types individuels. `allDamage` est conservée telle quelle.
  *
  * @param {Iterable<string>} targets Liste de cibles (types ou groupes).
  * @param {Record<string, string[]>} [groups=DEFAULT_DAMAGE_GROUPS] Définition des groupes.
@@ -314,7 +317,7 @@ export function computeEffectiveDamage({
     for (const t of types ?? []) typeToGroup[t] = groupId
   }
   const hasGroupBypass = (traits, targetTrait, globalSet, byGroupObj) => {
-    const groupId = targetTrait ? (typeToGroup[targetTrait] ?? "qualities") : null
+    const groupId = targetTrait && targetTrait !== ALL_DAMAGE_TARGET ? (typeToGroup[targetTrait] ?? "qualities") : null
     const groupList = groupId && Array.isArray(byGroupObj?.[groupId]) ? byGroupObj[groupId] : []
     return traits.some((t) => t !== targetTrait && (globalSet.has(t) || groupList.includes(t)))
   }
@@ -379,10 +382,10 @@ export function computeEffectiveDamage({
     const isGlobalBypassed = globalDr > 0 && traits.some((t) => drBypasses.has(t))
     const rawTypedDr = group.damageType ? Number(drByType[group.damageType]) || 0 : 0
     const isTypedBypassed = rawTypedDr > 0 && hasGroupBypass(traits, group.damageType, new Set(), drBypassesByGroup)
-    const matchingResistances = traits.filter((t) => resistances.has(t))
+    const matchingResistances = [...traits, ALL_DAMAGE_TARGET].filter((t) => resistances.has(t))
     const activeResistance = matchingResistances.find((res) => !hasGroupBypass(traits, res, resistanceBypasses, resistanceBypassesByGroup)) ?? null
     const isResistant = Boolean(activeResistance)
-    const matchedVulnerability = traits.find((t) => vulnerabilities.has(t)) ?? null
+    const matchedVulnerability = [...traits, ALL_DAMAGE_TARGET].find((t) => vulnerabilities.has(t)) ?? null
     const isVulnerable = Boolean(matchedVulnerability)
     const multiplier = isVulnerable && !isResistant ? 2 : isResistant && !isVulnerable ? 0.5 : 1
 
@@ -416,7 +419,7 @@ export function computeEffectiveDamage({
     const traits = [group.damageType, ...group.effectiveQualities].filter(Boolean)
 
     // 1. Immunité → 0 DM (aucun plancher à 1), sauf contournement explicite (sur type ou qualité)
-    const matchingImmunities = traits.filter((t) => immunities.has(t))
+    const matchingImmunities = [...traits, ALL_DAMAGE_TARGET].filter((t) => immunities.has(t))
     const activeImmunity = matchingImmunities.find((imm) => !hasGroupBypass(traits, imm, immunityBypasses, immunityBypassesByGroup)) ?? null
     if (activeImmunity) {
       addBadge({ kind: "immune", type: activeImmunity })
