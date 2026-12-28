@@ -119,13 +119,37 @@ h4.form-header {
     display: flex;
     flex-flow: row wrap;
 
+    // Un cadre et un bandeau par résolution
+    border: 1px solid var(--co-sheet-accent-alt);
+    border-radius: 4px;
+    margin-top: 8px;
+    padding: 0 8px 8px;
+
     &:not(:first-child) {
-      padding-top: 8px;
+      margin-top: 14px;
     }
 
-    &:not(:last-child) {
-      border-bottom: 1px solid #999;
-      padding-bottom: 8px;
+    .resolver-title {
+      background: var(--co-sheet-accent-alt);
+      align-items: center;
+      color: var(--color-light-1);
+      display: flex;
+      flex: 0 0 calc(100% + 16px);
+      font-weight: bold;
+      justify-content: space-between;
+      margin: 0 -8px 6px;
+      min-height: 30px;
+      padding: 2px 8px;
+
+      .delete-resolver-btn {
+        --button-text-color: var(--color-light-1);
+        --button-border-color: var(--color-light-1);
+        flex: none;
+        height: 24px;
+        min-height: 24px;
+        padding: 0 8px;
+        width: auto;
+      }
     }
 
     > .form-group,

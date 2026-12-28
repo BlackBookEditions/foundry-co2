@@ -681,6 +681,10 @@
       "submit": "OK",
       "cancel": "Annuler",
       "add": "Ajouter",
+      "addAction": "Ajouter une action",
+      "addCondition": "Ajouter une condition",
+      "addModifier": "Ajouter un modificateur",
+      "addResolver": "Ajouter une résolution",
       "newItem": "Nouvel objet {item}",
       "remove": "Supprimer",
       "removeAction": "Supprimer l'action",
@@ -1206,6 +1210,9 @@
       }
     },
     "resolver": {
+      "title": "Résolution",
+      "number": "Résolution {number} / {total}",
+      "delete": "Supprimer cette résolution",
       "types": {
         "auto": "Attaque automatique",
         "attack": "Attaque",

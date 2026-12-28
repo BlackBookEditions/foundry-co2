@@ -1,4 +1,17 @@
 <div class="resolver" data-item-id="{{id}}" data-action-id="{{idx}}" data-item-type="resolver">
+  {{! Bandeau : numéro s'il y a plusieurs résolutions, et suppression }}
+  <div class="resolver-title">
+    <span>
+      {{#if (gt action.resolvers.length 1)}}
+        {{localize "CO.resolver.number" number=(add id 1) total=action.resolvers.length}}
+      {{else}}
+        {{localize "CO.resolver.title"}}
+      {{/if}}
+    </span>
+    {{#if @root.unlocked}}
+      <button type="button" class="delete-resolver-btn" data-action="deleteResolver" data-tooltip="{{localize 'CO.resolver.delete'}}"><i class="fas fa-trash"></i></button>
+    {{/if}}
+  </div>
   {{! Type & Bonus/Malus & Delete button }}
   <div class="form-group-stacked type">
     <label>{{localize "CO.ui.type"}}</label>
@@ -15,9 +28,6 @@
           <input type="checkbox" name="system.actions.{{idx}}.resolvers.{{id}}.malusDiceAdd" {{checked r.malusDiceAdd}} {{#if @root.locked}}class="disabled"{{/if}}/>
           {{localize "CO.modifier.subtype.malusDice"}}
         </label>
-      {{/if}}
-      {{#if @root.unlocked}}
-        <button type="button" class="action" data-action="deleteResolver"><i class="fas fa-trash"></i></button>
       {{/if}}
     </div>
   </div>

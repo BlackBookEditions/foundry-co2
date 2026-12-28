@@ -615,6 +615,10 @@ a.roll-check-enricher:hover {
 .co.application .resolvers-container .resolver {
   display: flex;
   flex-flow: row wrap;
+  border: 1px solid var(--co-sheet-accent-alt);
+  border-radius: 4px;
+  margin-top: 8px;
+  padding: 0 8px 8px;
   /*.form-group-stacked.difficulty {
       margin-right: -1px;
 
@@ -624,11 +628,28 @@ a.roll-check-enricher:hover {
     }*/
 }
 .co.application .resolvers-container .resolver:not(:first-child) {
-  padding-top: 8px;
+  margin-top: 14px;
 }
-.co.application .resolvers-container .resolver:not(:last-child) {
-  border-bottom: 1px solid #999;
-  padding-bottom: 8px;
+.co.application .resolvers-container .resolver .resolver-title {
+  background: var(--co-sheet-accent-alt);
+  align-items: center;
+  color: var(--color-light-1);
+  display: flex;
+  flex: 0 0 calc(100% + 16px);
+  font-weight: bold;
+  justify-content: space-between;
+  margin: 0 -8px 6px;
+  min-height: 30px;
+  padding: 2px 8px;
+}
+.co.application .resolvers-container .resolver .resolver-title .delete-resolver-btn {
+  --button-text-color: var(--color-light-1);
+  --button-border-color: var(--color-light-1);
+  flex: none;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  width: auto;
 }
 .co.application .resolvers-container .resolver > .form-group,
 .co.application .resolvers-container .resolver > .form-group-stacked {
