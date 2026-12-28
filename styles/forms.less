@@ -30,9 +30,15 @@ fieldset {
 
     .theme-dark & {
       --input-background-color: var(--color-cool-4);
-      --input-border-color: transparent;
+      --input-border-color: var(--color-light-6);
       --input-box-shadow: none;
       --input-focus-outline-color: var(--color-cool-3);
+
+      // Foundry redéfinit la bordure, transparente, sur les champs eux-mêmes
+      input,
+      select {
+        --input-border-color: var(--color-light-6);
+      }
     }
 
     :has(> :only-child) {
@@ -162,6 +168,14 @@ select[disabled] {
 }
 input[type="checkbox"] {
   vertical-align: middle;
+}
+
+// Thème sombre : la case non cochée de Foundry est un carré plein de la couleur des champs, donc invisible sur eux. On n'en garde que le contour
+&.application input[type="checkbox"]:not(:checked) {
+  .theme-dark & {
+    --checkbox-background-color: var(--color-light-5);
+    --checkbox-font-weight: normal;
+  }
 }
 
 .theme-light {

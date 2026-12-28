@@ -357,9 +357,15 @@ a.roll-check-enricher:hover {
 .theme-dark .co .form-group .form-fields,
 .theme-dark .co .form-group-stacked .form-fields {
   --input-background-color: var(--color-cool-4);
-  --input-border-color: transparent;
+  --input-border-color: var(--color-light-6);
   --input-box-shadow: none;
   --input-focus-outline-color: var(--color-cool-3);
+}
+.theme-dark .co .form-group .form-fields input,
+.theme-dark .co .form-group-stacked .form-fields input,
+.theme-dark .co .form-group .form-fields select,
+.theme-dark .co .form-group-stacked .form-fields select {
+  --input-border-color: var(--color-light-6);
 }
 .co .form-group .form-fields :has(> :only-child) input[disabled],
 .co .form-group-stacked .form-fields :has(> :only-child) input[disabled],
@@ -494,6 +500,10 @@ a.roll-check-enricher:hover {
 }
 .co input[type="checkbox"] {
   vertical-align: middle;
+}
+.theme-dark .co.application input[type="checkbox"]:not(:checked) {
+  --checkbox-background-color: var(--color-light-5);
+  --checkbox-font-weight: normal;
 }
 .co .theme-light input[type="checkbox"],
 .co .theme-light input[type="radio"] {

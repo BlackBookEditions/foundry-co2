@@ -34,6 +34,7 @@
   - À égalité, personne ne l'emporte : la carte affiche « Égalité », sans dommages. L'attaquant gagnait auparavant.
   - Un point de chance ne permet plus de battre une réussite critique adverse.
 - Équipement dont la catégorie martiale vient d'un module désactivé : modifier sa fiche effaçait ou remplaçait cette catégorie. Elle est désormais conservée et signalée « inconnue » dans la liste.
+- Thème sombre : les cases non cochées et les bordures des champs de saisie étaient invisibles sur les fiches et les fenêtres. Elles sont désormais visibles.
 
 # 2.5.3
 
