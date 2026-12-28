@@ -151,6 +151,11 @@ export const DAMAGE_BYPASSES = {
     label: "CO.damage.bypass.magic",
     kind: "quality",
   },
+  spell: {
+    id: "spell",
+    label: "CO.damage.bypass.spell",
+    kind: "quality",
+  },
   silver: {
     id: "silver",
     label: "CO.damage.bypass.silver",
