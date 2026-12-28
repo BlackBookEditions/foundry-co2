@@ -581,6 +581,9 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
       ...SYSTEM.DAMAGE_QUALITIES,
     }
     context.choiceModifierDamageBonusTypes = SYSTEM.DAMAGE_TYPES
+    // Ordre des familles dans les listes de types de dommages : d'abord les choix hors famille (« Tous les DM »…), puis l'ordre
+    // de déclaration des types (physiques, élémentaires, spéciaux). Seules les options d'une famille sont triées par libellé.
+    context.damageTypeGroups = ["", ...new Set(Object.values(SYSTEM.DAMAGE_TYPES).map((type) => type.group ?? ""))]
   }
 
   /**

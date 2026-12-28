@@ -1391,7 +1391,9 @@
       "inherit": "Hériter de l'objet / Aucun",
       "parts": "Composantes de dommages",
       "addPart": "Ajouter une composante",
-      "bonusDice": "Dés bonus (non doublés en critique)",
+      "deletePart": "Supprimer cette composante",
+      "bonusDice": "Dés bonus",
+      "bonusDiceHint": "Dés bonus (non doublés en critique)",
       "qualities": "Qualités",
       "quality": {
         "magic": "Magique",

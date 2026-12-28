@@ -35,17 +35,17 @@
         {{selectOptions @root.choiceModifierMalusDiceTargets selected=m.target localize=true}}
       {{/if}}
       {{#if (eq m.subtype "damageReduction")}}
-        {{selectOptions @root.choiceModifierDamageTargets selected=m.target localize=true}}
+        {{selectOptions @root.choiceModifierDamageTargets selected=m.target localize=true sort=true groups=@root.damageTypeGroups}}
       {{/if}}
       {{#if (or (eq m.subtype "damageResistance") (eq m.subtype "damageImmunity") (eq m.subtype "damageVulnerability"))}}
-        {{selectOptions @root.choiceModifierVulnerabilityTargets selected=m.target localize=true}}
+        {{selectOptions @root.choiceModifierVulnerabilityTargets selected=m.target localize=true sort=true groups=@root.damageTypeGroups}}
       {{/if}}
     </select>
   </div>
   {{#if (and (eq m.subtype "combat") (or (eq m.target "damMelee") (eq m.target "damRanged") (eq m.target "damMagic")))}}
     <div class="form-group">
       <select name="system.actions.{{idx}}.modifiers.{{id}}.damageType" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
-        {{selectOptions @root.choiceModifierDamageBonusTypes selected=m.damageType localize=true blank=(localize "CO.damage.inherit")}}
+        {{selectOptions @root.choiceModifierDamageBonusTypes selected=m.damageType localize=true sort=true groups=@root.damageTypeGroups blank=(localize "CO.damage.inherit")}}
       </select>
     </div>
   {{/if}}
