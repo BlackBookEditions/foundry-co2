@@ -101,9 +101,12 @@
                   <div class="show-result failure"><i class="fas fa-times"></i><br /><strong>{{localize "CO.roll.failure"}}</strong></div>
                 {{/if}}
               {{/if}}
+              {{#if isTie}}
+                <div class="show-result"><i class="fas fa-equals"></i><br /><strong>{{localize "CO.roll.tie"}}</strong></div>
+              {{/if}}
             {{/if}}
             {{#if opposeHasLuckyPoints}}
-              {{#if isSuccess}}
+              {{#if (or isSuccess isTie)}}
                 {{#unless isCritical}}
                   <a class="lp-button-oppose-target" data-actor-id="{{opposeActorId}}">
                     <i class="fa-regular fa-clover" data-tooltip="{{localize 'CO.dialogs.spendLuckyPoint'}}" data-tooltip-direction="UP"></i>
@@ -134,6 +137,8 @@
                         <span class="target-outcome success" data-tooltip="{{localize 'CO.roll.success'}}" data-tooltip-direction="LEFT"><i class="fas fa-check"></i></span>
                       {{else if target.isFailure}}
                         <span class="target-outcome failure" data-tooltip="{{localize 'CO.roll.failure'}}" data-tooltip-direction="LEFT"><i class="fas fa-times"></i></span>
+                      {{else if target.isTie}}
+                        <span class="target-outcome pending" data-tooltip="{{localize 'CO.roll.tieTooltip'}}" data-tooltip-direction="LEFT"><i class="fas fa-equals"></i></span>
                       {{/if}}
                   {{/if}}
                 {{/if}}
@@ -152,8 +157,8 @@
                     {{/if}}
                   {{/if}}
                   {{#if target.opposeHasLuckyPoints}}
-                    {{#if target.isSuccess}}
-                      {{#unless target.isCritical}}
+                    {{#if (or target.isSuccess target.isTie)}}
+                      {{#unless (and target.isCritical (not target.opposeIsCritical))}}
                         <a class="lp-button-oppose-target" data-target-uuid="{{target.uuid}}" data-actor-id="{{target.opposeActorId}}">
                           <i class="fa-regular fa-clover" data-tooltip="{{localize 'CO.dialogs.spendLuckyPoint'}}" data-tooltip-direction="UP"></i>
                         </a>

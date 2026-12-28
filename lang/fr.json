@@ -1090,6 +1090,8 @@
       "success": "Succès",
       "fumble": "Échec critique",
       "failure": "Échec",
+      "tie": "Égalité",
+      "tieTooltip": "Égalité : statu quo, ou relancez les deux jets",
       "fortune": "Test de Chance"
     },
     "action": {

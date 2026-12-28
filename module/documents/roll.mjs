@@ -1,5 +1,6 @@
 import Utils from "../helpers/utils.mjs"
 import { normalizeDamageParts, roundPartTotals } from "../helpers/damage-rules.mjs"
+import { computeOpposedOutcome } from "../helpers/opposed-outcome.mjs"
 import { SYSTEM } from "../config/system.mjs"
 export class CORoll extends Roll {
   static ROLL_TYPE = "standard"
@@ -59,6 +60,14 @@ export class CORoll extends Roll {
       }
 
       result = { diceResult, total, isCritical, isFumble, difficulty, isSuccess, isFailure, isSuccessThreshold }
+
+      // Test opposé résolu : le jet du défenseur (opposeOutcome) compte autant que celui de l'attaquant
+      const defender = roll.options.opposeOutcome
+      if (defender && !roll.options.oppositeRoll) {
+        Object.assign(result, computeOpposedOutcome({ attacker: { total, isCritical, isFumble }, defender: { ...defender, total: Number(difficulty) } }))
+        // Un point de chance de l'attaquant ne peut rien contre une réussite critique du seul défenseur
+        result.isLuckyPointUseless = defender.isCritical && !isCritical
+      }
     }
     return result
   }
@@ -273,7 +282,8 @@ export class COSkillRoll extends CORoll {
     // On peut utiliser un point de chance si on en a et que ce n'est pas déjà un critique
     // Si la difficulté est visible par tous, on n'affiche le bouton que sur un échec
     const displayDifficulty = game.settings.get("co2", "displayDifficulty")
-    const canUseLuckyPoints = this.options.hasLuckyPoints && !rollResults.isCritical && (displayDifficulty === "gm" || rollResults.isFailure)
+    const canUseLuckyPoints =
+      this.options.hasLuckyPoints && !rollResults.isCritical && (displayDifficulty === "gm" || ((rollResults.isFailure || rollResults.isTie) && !rollResults.isLuckyPointUseless))
     // Libellé de la caractéristique opposée (ex : "Constitution", "Attaque de contact")
     const oppositeAbilityId = this.options.oppositeValue?.startsWith("@oppose.") ? this.options.oppositeValue.replace("@oppose.", "") : null
     const COMBAT_STAT_MAP = { atc: "melee", atd: "ranged", atm: "magic" }
@@ -301,6 +311,7 @@ export class COSkillRoll extends CORoll {
       isFumble: rollResults.isFumble,
       isSuccess: rollResults.isSuccess,
       isFailure: rollResults.isFailure,
+      isTie: rollResults.isTie ?? false,
       hasLuckyPoints: this.options.hasLuckyPoints,
       canUseLuckyPoints,
       hasPendingConsequences: this.options.hasPendingConsequences || false,
@@ -313,7 +324,7 @@ export class COSkillRoll extends CORoll {
       opposeActorName: this.options.opposeActorName,
       opposeActorId: this.options.opposeActorId,
       opposeHasLuckyPoints: this.options.opposeHasLuckyPoints,
-      opposeCanUseLuckyPoints: this.options.opposeHasLuckyPoints && !rollResults.isCritical,
+      opposeCanUseLuckyPoints: this.options.opposeHasLuckyPoints && (!rollResults.isCritical || Boolean(this.options.opposeOutcome?.isCritical)),
     }
   }
 }
@@ -932,8 +943,10 @@ export class COAttackRoll extends CORoll {
 
     // On peut utiliser un point de chance si on en a et que ce n'est pas déjà un critique
     // Si la difficulté est visible par tous, on n'affiche le bouton que sur un échec (global ou par cible)
-    const anyTargetFailure = this.options.targetResults?.some((tr) => tr.isFailure) ?? false
-    const canUseLuckyPoints = this.options.hasLuckyPoints && !rollResults.isCritical && (displayDifficulty === "gm" || rollResults.isFailure || anyTargetFailure)
+    // Un point de chance ne peut rien contre une réussite critique du seul défenseur, mais peut départager deux critiques
+    const anyTargetFailure = this.options.targetResults?.some((tr) => (tr.isFailure || tr.isTie) && (!tr.opposeIsCritical || rollResults.isCritical)) ?? false
+    const globalFailure = (rollResults.isFailure || rollResults.isTie) && !rollResults.isLuckyPointUseless
+    const canUseLuckyPoints = this.options.hasLuckyPoints && (anyTargetFailure || (!rollResults.isCritical && (displayDifficulty === "gm" || globalFailure)))
 
     return {
       formula: isPrivate ? "???" : this.formula,
@@ -964,6 +977,7 @@ export class COAttackRoll extends CORoll {
       isFumble: rollResults.isFumble,
       isSuccess: rollResults.isSuccess,
       isFailure: rollResults.isFailure,
+      isTie: rollResults.isTie ?? false,
       tempDamage: this.options.tempDamage,
       hasTactical,
       tactical,

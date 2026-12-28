@@ -139,17 +139,11 @@ export default class SkillMessageData extends BaseMessageData {
         if (opposed.skillUsed) rolls[0].options.opposeSkillUsed = opposed.skillUsed
         if (opposed.flavor) rolls[0].options.opposeFlavor = opposed.flavor
 
-        let newResult = CORoll.analyseRollResult(rolls[0])
-        const outcome = OpposedRollHandler.computeOutcome({
-          attackerResult: newResult,
-          defenderResult: opposed.resultAnalysis,
-          attackerTotal: rolls[0].total,
-          defenderTotal: opposed.total,
-        })
-        newResult.isSuccess = outcome.isSuccess
-        newResult.isFailure = outcome.isFailure
+        // Le jet du défenseur est mémorisé : l'analyse du jet en tient compte, y compris à l'affichage et après un point de chance
+        rolls[0].options.opposeOutcome = { isCritical: opposed.resultAnalysis.isCritical, isFumble: opposed.resultAnalysis.isFumble }
+        const newResult = CORoll.analyseRollResult(rolls[0])
 
-        if (outcome.isSuccess) {
+        if (newResult.isSuccess) {
           await OpposedRollHandler.triggerLinkedDamage({
             linkedRoll: message.system.linkedRoll,
             speaker: message.speaker,

@@ -1,6 +1,7 @@
 import { CORoll } from "../documents/roll.mjs"
 import { Resolver } from "../models/schemas/resolver.mjs"
 import Utils from "./utils.mjs"
+import { recomputeOpposedTarget } from "./opposed-outcome.mjs"
 
 export default class OpposedRollHandler {
   /**
@@ -35,9 +36,11 @@ export default class OpposedRollHandler {
       const value = Utils.evaluateOppositeFormula(oppositeValue, targetActor)
 
       let dice = "1d20"
+      let critical = SYSTEM.BASE_CRITICAL
       if (abilityId) {
         const attackType = Utils.getAttackTypeFromFormula("@" + abilityId)
         if (attackType) {
+          critical = targetActor.system.combat.crit?.value ?? critical
           let bonusDices = 0
           let malusDices = 0
           if (targetActor.system.hasBonusDiceForAttack(attackType)) bonusDices += 1
@@ -50,7 +53,7 @@ export default class OpposedRollHandler {
         }
       }
       const formula = value ? `${dice} + ${value}` : dice
-      roll = await new Roll(formula).roll()
+      roll = await new Roll(formula, {}, { critical }).roll()
       resultAnalysis = CORoll.analyseRollResult(roll)
       resultStr = roll.result
       tooltipStr = await roll.getTooltip()
@@ -68,41 +71,6 @@ export default class OpposedRollHandler {
       actorId: targetActor.id,
       hasLuckyPoints: targetActor.hasLuckyPoints,
     }
-  }
-
-  /**
-   * Calcule le résultat d'un jet opposé (succès/échec) en tenant compte des critiques et fumbles croisés.
-   * @param {object} params
-   * @param {object} params.attackerResult Résultat analysé du jet de l'attaquant (isCritical, isFumble)
-   * @param {object} params.defenderResult Résultat analysé du jet du défenseur (isCritical, isFumble)
-   * @param {number} params.attackerTotal Total du jet de l'attaquant
-   * @param {number} params.defenderTotal Total du jet du défenseur
-   * @returns {{ isSuccess: boolean, isFailure: boolean }}
-   */
-  static computeOutcome({ attackerResult, defenderResult, attackerTotal, defenderTotal }) {
-    let isSuccess = attackerTotal >= defenderTotal
-    let isFailure = !isSuccess
-
-    if (defenderResult.isCritical && !attackerResult.isCritical) {
-      isSuccess = false
-      isFailure = true
-    } else if (defenderResult.isFumble && !attackerResult.isFumble) {
-      isSuccess = true
-      isFailure = false
-    } else if (attackerResult.isCritical && !defenderResult.isCritical) {
-      isSuccess = true
-      isFailure = false
-    }
-    if (attackerResult.isCritical) {
-      isSuccess = true
-      isFailure = false
-    }
-    if (attackerResult.isFumble) {
-      isSuccess = false
-      isFailure = true
-    }
-
-    return { isSuccess, isFailure }
   }
 
   /**
@@ -254,10 +222,8 @@ export default class OpposedRollHandler {
       const attackerResult = CORoll.analyseRollResult(rolls[0])
       const newTargetResults = currentTargetResults.map((tr) => {
         if (tr.uuid !== targetUuid || tr.needsOppositeRoll) return tr
-        const newDifficulty = parseInt(tr.difficulty) + 10
-        const isSuccess = attackerResult.isCritical ? true : attackerResult.isFumble ? false : rolls[0].total >= newDifficulty
-        const isFailure = !isSuccess
-        return { ...tr, difficulty: newDifficulty, isSuccess, isFailure, isCritical: attackerResult.isCritical, isFumble: attackerResult.isFumble, opposeHasLuckyPoints: false }
+        // Le point de chance contre l'échec critique du défenseur, comme pour l'attaquant
+        return recomputeOpposedTarget({ ...tr, difficulty: parseInt(tr.difficulty) + 10, opposeIsFumble: false, opposeHasLuckyPoints: false }, attackerResult)
       })
       rolls[0].options.targetResults = newTargetResults
       await this.updateDamageMessageTargets({ linkedDamageMessageId: message.system.linkedDamageMessageId, targetResults: newTargetResults })
@@ -265,6 +231,7 @@ export default class OpposedRollHandler {
     } else {
       rolls[0].options.difficulty = parseInt(rolls[0].options.difficulty) + 10
       rolls[0].options.opposeHasLuckyPoints = false
+      if (rolls[0].options.opposeOutcome) rolls[0].options.opposeOutcome.isFumble = false
       const newResult = CORoll.analyseRollResult(rolls[0])
       await OpposedRollHandler.updateMessage({ message, updateData: { rolls, "system.result": newResult } })
     }

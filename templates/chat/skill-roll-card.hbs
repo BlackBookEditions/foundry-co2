@@ -68,6 +68,9 @@
               {{#if isFailure}}
                 <div class="show-result failure"><i class="fas fa-times"></i><br /><strong>{{localize "CO.roll.failure"}}</strong></div>
               {{/if}}
+              {{#if isTie}}
+                <div class="show-result" data-tooltip="{{localize 'CO.roll.tieTooltip'}}"><i class="fas fa-equals"></i><br /><strong>{{localize "CO.roll.tie"}}</strong></div>
+              {{/if}}
             {{/if}}
           {{else}}
             {{#if isCritical}}

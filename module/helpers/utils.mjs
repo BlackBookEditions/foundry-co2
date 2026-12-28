@@ -1,6 +1,7 @@
 import { SYSTEM } from "../config/system.mjs"
 import { findAutomaticCriticalStatus } from "./status-rules.mjs"
 import { prepareEncounterAttack } from "./encounter-attack.mjs"
+import { recomputeOpposedTarget } from "./opposed-outcome.mjs"
 
 export default class Utils {
   /** Score effectif commun à l'aperçu de la rencontre et au dialogue de jet. */
@@ -705,6 +706,8 @@ export default class Utils {
         return { ...tr, isSuccess: true, isFailure: false, isCritical: true, isFumble: false, needsOppositeRoll: false }
       }
       if (tr.needsOppositeRoll) return tr
+      // Test opposé déjà résolu : les critiques des deux jets comptent, pas seulement les totaux
+      if (tr.opposeActorId) return recomputeOpposedTarget(tr, { ...attackResult, total: rollTotal })
       return {
         ...tr,
         ...Utils._computeOutcome(tr.difficulty, rollTotal, attackResult),

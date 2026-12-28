@@ -28,6 +28,11 @@
 - Effet posé par un joueur sur une cible : ses modificateurs étaient perdus (Bénédiction, Chant des héros…), et un soin sur la durée infligeait des dommages (Défier la mort). L'effet est désormais transmis en entier au MJ.
 - Lanceur qui figure parmi ses propres cibles : il recevait deux effets, et un modificateur « Les deux » comptait double (Bénédiction, Chant des héros…). Il reçoit désormais un seul effet.
 - Action temporaire : elle s'activait même quand son lancement échouait, par exemple en fermant la fenêtre d'attaque (Bâton de druide, Attaque kamikaze…). Elle reste désormais inactive.
+- Tests opposés, conformes au livre (COF2 p. 201 et 213, COC2 p. 60) (#53) :
+  - La réussite critique du défenseur est prise en compte sur un test d'attaque opposé, avec son seuil de critique. Elle était ignorée.
+  - Si les deux jets sont critiques, ou si les deux font 1, le plus haut total l'emporte.
+  - À égalité, personne ne l'emporte : la carte affiche « Égalité », sans dommages. L'attaquant gagnait auparavant.
+  - Un point de chance ne permet plus de battre une réussite critique adverse.
 
 # 2.5.3
 

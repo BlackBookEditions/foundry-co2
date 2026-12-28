@@ -5,6 +5,7 @@ import Hitpoints from "../helpers/hitpoints.mjs"
 import { Resolver } from "./schemas/resolver.mjs"
 import Utils from "../helpers/utils.mjs"
 import OpposedRollHandler from "../helpers/opposed-roll.mjs"
+import { computeOpposedOutcome } from "../helpers/opposed-outcome.mjs"
 import COChatMessage from "../documents/chat-message.mjs"
 import { computeEffectiveDamage, isDrRelevant, normalizeDamageParts } from "../helpers/damage-rules.mjs"
 
@@ -28,9 +29,12 @@ export default class ActionMessageData extends BaseMessageData {
           isFailure: new fields.BooleanField({ initial: false }),
           isCritical: new fields.BooleanField({ initial: false }),
           isFumble: new fields.BooleanField({ initial: false }),
+          isTie: new fields.BooleanField({ initial: false }),
           needsOppositeRoll: new fields.BooleanField({ initial: false }),
           opposeActorId: new fields.StringField({ required: false, nullable: true, blank: true }),
           opposeHasLuckyPoints: new fields.BooleanField({ initial: false }),
+          opposeIsCritical: new fields.BooleanField({ initial: false }),
+          opposeIsFumble: new fields.BooleanField({ initial: false }),
           opposeRollFormula: new fields.StringField({ required: false, nullable: true, blank: true }),
           appliedMultiplier: new fields.NumberField({ required: false, nullable: true, initial: null }),
           appliedDrChecked: new fields.BooleanField({ initial: true }),
@@ -185,7 +189,7 @@ export default class ActionMessageData extends BaseMessageData {
         }
 
         // Multiplicateur par défaut basé sur le résultat (en COF2, le critique est géré par la case Crit)
-        const defaultMultiplier = tr.isFailure ? 0 : !cof2Critical && tr.isCritical ? 2 : 1
+        const defaultMultiplier = tr.isFailure || tr.isTie ? 0 : !cof2Critical && tr.isCritical ? 2 : 1
 
         // Si une valeur a été forcée manuellement, restaure le mode manuel
         if (tr.forcedDamage !== null && tr.forcedDamage !== undefined) {
@@ -220,8 +224,8 @@ export default class ActionMessageData extends BaseMessageData {
       // Click sur le bouton de chance si c'est un jet d'attaque raté
       // Si la difficulté n'est visible que par le MJ, le joueur ne connaît pas le résultat : on active le bouton dans tous les cas
       const displayDifficulty = game.settings.get("co2", "displayDifficulty")
-      const anyTargetFailure = this.targetResults.some((tr) => tr.isFailure)
-      if (this.isFailure || anyTargetFailure || displayDifficulty === "gm") {
+      const anyTargetFailure = this.targetResults.some((tr) => tr.isFailure || tr.isTie)
+      if (this.isFailure || this.result.isTie || anyTargetFailure || displayDifficulty === "gm") {
         const luckyButton = html.querySelector(".lp-button-attack")
         const displayButton = game.user.isGM || this.parent.isAuthor
 
@@ -400,11 +404,10 @@ export default class ActionMessageData extends BaseMessageData {
             if (!opposed) return
 
             const attackerResult = CORoll.analyseRollResult(rolls[0])
-            const outcome = OpposedRollHandler.computeOutcome({
-              attackerResult,
-              defenderResult: opposed.resultAnalysis,
-              attackerTotal: rolls[0].total,
-              defenderTotal: opposed.total,
+            const { isCritical: opposeIsCritical, isFumble: opposeIsFumble } = opposed.resultAnalysis
+            const outcome = computeOpposedOutcome({
+              attacker: attackerResult,
+              defender: { total: opposed.total, isCritical: opposeIsCritical, isFumble: opposeIsFumble },
             })
 
             // Mise à jour de targetResults (par cible) ou fallback legacy (system.result)
@@ -419,11 +422,10 @@ export default class ActionMessageData extends BaseMessageData {
                 return {
                   ...tr,
                   difficulty: opposed.total,
-                  isSuccess: outcome.isSuccess,
-                  isFailure: outcome.isFailure,
-                  isCritical: attackerResult.isCritical,
-                  isFumble: attackerResult.isFumble,
+                  ...outcome,
                   needsOppositeRoll: false,
+                  opposeIsCritical,
+                  opposeIsFumble,
                   opposeActorId: opposed.actorId,
                   opposeHasLuckyPoints: opposed.hasLuckyPoints,
                   opposeRollFormula: opposed.roll.formula,
@@ -437,7 +439,8 @@ export default class ActionMessageData extends BaseMessageData {
               rolls[0].options.opposeTooltip = opposed.tooltipStr
               rolls[0].options.opposeHasLuckyPoints = opposed.hasLuckyPoints
               rolls[0].options.opposeActorId = opposed.actorId
-              newGlobalResult = { ...attackerResult, isSuccess: outcome.isSuccess, isFailure: outcome.isFailure, difficulty: opposed.total }
+              rolls[0].options.opposeOutcome = { isCritical: opposeIsCritical, isFumble: opposeIsFumble }
+              newGlobalResult = CORoll.analyseRollResult(rolls[0])
             }
 
             // Gestion du message de dommages (création ou mise à jour)
