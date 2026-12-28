@@ -171,41 +171,15 @@ export default class CustomEffectData extends foundry.abstract.DataModel {
   }
 
   /**
-   * Creates a new instance of CustomEffectData from a given custom effect object.
+   * Reconstruit un CustomEffectData à partir des données reçues par une requête : un joueur passe par le MJ pour poser un
+   * effet sur une cible.
+   * Toutes les données sont passées au constructeur : un champ absent reprendrait sa valeur par défaut (un soin deviendrait
+   * des dommages), et un modificateur ajouté après coup ne serait pas enregistré sur l'acteur.
    *
-   * @param {Object} ce The custom effect object to create the instance from.
-   * @param {string} ce.name The name of the custom effect.
-   * @param {string} ce.source The source of the custom effect.
-   * @param {Array<string>} ce.statuses The statuses associated with the custom effect.
-   * @param {string} ce.unit The unit of measurement for the custom effect's duration.
-   * @param {number} ce.duration The duration of the custom effect.
-   * @param {Date} ce.startedAt The start time of the custom effect.
-   * @param {number} ce.previousRound The previous round number when the effect was active.
-   * @param {number} ce.remainingTurn Le nombre de tour restant à maintenir l'effet.
-   * @param {string} ce.formula The formula associated with the custom effect.
-   * @param {string} ce.elementType The element type of the custom effect.
-   * @param {string} ce.slug A unique identifier (slug) for the custom effect.
-   * @param {Array<Object>} ce.modifiers An array of modifier objects to apply to the custom effect.
-   * @returns {CustomEffectData} A new instance of CustomEffectData populated with the provided custom effect data.
+   * @param {object} ce Les données de l'effet, sérialisées.
+   * @returns {CustomEffectData}
    */
   static createFromCE(ce) {
-    let customEffect = new CustomEffectData({
-      name: ce.name,
-      source: ce.source,
-      statuses: ce.statuses,
-      unit: ce.unit,
-      duration: ce.duration,
-      startedAt: ce.startedAt,
-      previousRound: ce.previousRound,
-      remainingTurn: ce.remainingTurn,
-      formula: ce.formula,
-      elementType: ce.elementType,
-      slug: ce.slug,
-    })
-    for (let i = 0; i < ce.modifiers.length; i++) {
-      const modifier = ce.modifiers[i]
-      customEffect.modifiers.push(new Modifier(modifier))
-    }
-    return customEffect
+    return new CustomEffectData(foundry.utils.deepClone(ce))
   }
 }
