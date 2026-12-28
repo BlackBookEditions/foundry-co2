@@ -248,7 +248,7 @@
           </select>
           <input class="center-input" name="system.actions.{{idx}}.resolvers.{{id}}.additionalEffect.formula" type="text" value="{{r.additionalEffect.formula}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}} />
           <select name="system.actions.{{idx}}.resolvers.{{id}}.additionalEffect.elementType" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
-            {{selectOptions @root.choiceResolverEffectElementTypes selected=r.additionalEffect.elementType localize=true sort=true groups=@root.damageTypeGroups blank=""}}
+            {{selectOptions @root.choiceDamageTypes selected=(currentDamageType r.additionalEffect.elementType) localize=true sort=true groups=@root.damageTypeGroups blank=""}}
           </select>
         </div>
       </div>

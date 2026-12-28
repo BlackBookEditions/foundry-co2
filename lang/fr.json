@@ -1253,7 +1253,7 @@
         "onSaveSuccess": "si succès de sauvegarde",
         "applyFormula": "Formule",
         "applyFormulaTooltip": "Appliquer des dommages ou des soins sur la durée",
-        "elementType": "Type d'énergie pour les dommages",
+        "elementType": "Type des dommages",
         "formulaType": "Type",
         "statusAvailable": "Inflige le(s) statut(s)",
         "statuses": "Liste des statuts"

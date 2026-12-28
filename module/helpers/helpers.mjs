@@ -164,6 +164,10 @@ export function registerHandlebarsHelpers() {
   Handlebars.registerHelper("add", function (a, b) {
     return parseInt(a) + parseInt(b)
   })
+  // Ancien type de dommages (« ice », « putrid »…) converti en type actuel, pour qu'une liste le sélectionne au lieu de l'effacer
+  Handlebars.registerHelper("currentDamageType", function (type) {
+    return SYSTEM.DAMAGE_TYPE_ALIASES[type] ?? type
+  })
   Handlebars.registerHelper("isPathprestigious", function (value) {
     return value === SYSTEM.PATH_TYPES.prestige.id
   })

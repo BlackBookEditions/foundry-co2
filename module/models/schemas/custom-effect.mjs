@@ -48,7 +48,8 @@ export default class CustomEffectData extends foundry.abstract.DataModel {
         else if (this.formulaType === "heal") tip += `${game.i18n.localize("CO.customEffect.heal")} : ${this.formula}`
       }
       if (this.elementType && this.elementType !== "") {
-        const label = SYSTEM.DAMAGE_TYPES[this.elementType]?.label ?? SYSTEM.CUSTOM_EFFECT_ELEMENT?.[this.elementType]?.label ?? `CO.customEffect.${this.elementType}`
+        const elementType = SYSTEM.DAMAGE_TYPE_ALIASES[this.elementType] ?? this.elementType
+        const label = SYSTEM.DAMAGE_TYPES[elementType]?.label ?? SYSTEM.CUSTOM_EFFECT_ELEMENT?.[elementType]?.label ?? `CO.customEffect.${elementType}`
         tip += ` ${game.i18n.localize(label)} `
       }
       if (this.formula && this.formula !== "") tip += `<br />`
