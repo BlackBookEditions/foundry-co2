@@ -2094,8 +2094,8 @@ a.roll-check-enricher:hover {
   width: fit-content;
 }
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part input[type="text"] {
-  flex: 0 1 140px;
-  width: 140px;
+  flex: 0 1 200px;
+  width: 200px;
 }
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part select {
   flex: 0 1 190px;

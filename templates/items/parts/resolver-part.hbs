@@ -111,7 +111,7 @@
       {{#each r.damageParts as |part pIdx|}}
         <div class="damage-part-block" data-part-index="{{pIdx}}">
           <div class="damage-part form-fields">
-            <input name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.formula" type="text" value="{{part.formula}}" placeholder="1d6" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
+            <input name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.formula" type="text" value="{{part.formula}}" placeholder="{{localize 'CO.damage.partFormulaPlaceholder'}}" data-dtype="String" {{#if @root.locked}}readonly{{/if}}/>
             <select name="system.actions.{{../idx}}.resolvers.{{../id}}.damageParts.{{pIdx}}.damageType" data-type="String" {{#if @root.locked}}class="disabled"{{/if}}>
               {{selectOptions @root.choiceDamageTypes selected=part.damageType localize=true sort=true groups=@root.damageTypeGroups blank=(localize "CO.damage.inherit")}}
             </select>
