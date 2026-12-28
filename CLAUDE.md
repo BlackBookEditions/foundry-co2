@@ -149,7 +149,7 @@ When an instant action targets another actor, modifiers are packaged into a `Cus
 
 ### Activation Flow (`documents/actor.mjs` `activateAction()`)
 
-- **Duration action** (`temporary = true`): On activate → resolvers execute, `enabled` set to `true`, modifiers apply via `prepareDerivedData`. On deactivate → `enabled` set to `false`.
+- **Duration action** (`temporary = true`): On activate → resolvers execute, `enabled` set to `true` unless a resolver fails, modifiers apply via `prepareDerivedData`. On deactivate → `enabled` set to `false`.
 - **Instant action** (`temporary = false`): Resolvers execute, effects delivered via `CustomEffectData` to targets, `enabled` unchanged on item.
 - **Non-activable actions**: `enabled` tracks parent item state (equipped/learned) via `_toggleItemFieldAndActions()`.
 

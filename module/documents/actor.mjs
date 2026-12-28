@@ -911,16 +911,22 @@ export default class COActor extends Actor {
 
       // L'activation de l'action déclenche tous les resolvers
       if (state) {
-        // Recherche des resolvers de l'action
-        let resolvers = Object.values(action.resolvers).map((r) => foundry.utils.deepClone(r))
+        // Recherche des resolvers de l'action. Un buff/debuff sans effet supplémentaire n'a rien à résoudre et renvoie toujours
+        // false : il ne doit pas empêcher l'activation
+        let resolvers = Object.values(action.resolvers)
+          .filter((r) => r.type !== SYSTEM.RESOLVER_TYPE.buffDebuff.id || r.additionalEffect.active)
+          .map((r) => foundry.utils.deepClone(r))
         // Résolution de tous les resolvers avant de continuer
         results = await Promise.all(resolvers.map((resolver) => resolver.resolve(this, item, action, type)))
         // Si tous les resolvers ont réussi
         allResolversTrue = results.length > 0 && results.every((result) => result === true)
       }
-      const newActions = item.system.toObject().actions
-      newActions[indice].properties.enabled = state
-      await item.update({ "system.actions": newActions })
+      // Un resolver en échec (fenêtre fermée, cible manquante…) n'active pas l'action
+      if (!state || results.length === 0 || allResolversTrue) {
+        const newActions = item.system.toObject().actions
+        newActions[indice].properties.enabled = state
+        await item.update({ "system.actions": newActions })
+      }
     }
     // Action instantanée
     else {
