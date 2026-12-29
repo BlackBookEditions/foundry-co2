@@ -138,8 +138,13 @@
         }
       }
 
-      &.armor-section,
-      &.dr-section {
+      // Initiative et Défense se partagent la ligne
+      &.init-section,
+      &.armor-section {
+        grid-column: auto / span 3;
+      }
+
+      &.armor-section {
         background-color: var(--co-stat-defense);
 
         .field,
@@ -191,11 +196,6 @@
       }
       .state-modifier {
         color: var(--co-text-light);
-      }
-
-      &.dr-section .dr-label {
-        justify-content: space-between;
-        width: 100%;
       }
 
       .edit-damage-traits-btn {
@@ -266,6 +266,33 @@
               h4 {
                 font-size: var(--font-size-14);
               }
+            }
+          }
+
+          // Valeur de RD globale, à droite du titre
+          .dr-global {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+
+            .field,
+            .labelled-field {
+              color: var(--co-stat-defense);
+              font-size: 16px;
+              height: 26px;
+            }
+
+            .labelled-field {
+              gap: 6px;
+              min-width: 52px;
+              padding: 2px 6px;
+            }
+
+            .field input {
+              flex: 0 0 32px;
+              font-size: 14px;
+              height: 22px;
+              width: 32px;
             }
           }
         }

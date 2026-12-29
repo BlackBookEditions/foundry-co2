@@ -1,29 +1,82 @@
-{{#if (or unlocked damageTraitsSummary.hasAnyTrait)}}
-  <div class="sidebar-section damage-traits-section">
-    {{#each damageTraitsSummary.rows as |row|}}
-      {{#if (or @root.unlocked row.hasPills)}}
-        <div class="damage-trait-row" data-trait-mode="{{row.mode}}">
-          <div class="sidebar-section-header">
-            <div class="sidebar-label">
-              <h4>{{localize row.label}}</h4>
-            </div>
-            {{#if @root.unlocked}}
-              <button type="button" class="edit-damage-traits-btn" data-action="editDamageTraits" data-mode="{{row.mode}}" data-tooltip="{{localize row.dialogTitle}}">
-                <i class="fa-solid fa-gear"></i>
-              </button>
+<div class="sidebar-section damage-traits-section">
+  <div class="damage-trait-row" data-trait-mode="reductions">
+    <div class="sidebar-section-header">
+      <div class="sidebar-label">
+        <h4>{{localize "CO.damageTraits.reductions.label"}}</h4>
+      </div>
+      <div class="dr-global">
+        {{#if unlocked}}
+          <div class="field">
+            {{#if drBaseEditable}}
+              <input
+                class="dr-base"
+                type="number"
+                name="system.combat.dr.base"
+                value="{{combat.dr.base}}"
+                data-dtype="Number"
+                placeholder="0"
+                data-tooltip="{{combat.dr.tooltipBase}}"
+              />
+              <span class="slash">/</span>
             {{/if}}
+            <input
+              class="dr-bonus"
+              type="text"
+              name="system.combat.dr.bonuses.sheet"
+              value="{{numberFormat combat.dr.bonuses.sheet decimals=0 sign=true}}"
+              data-dtype="Number"
+              placeholder="0"
+              data-tooltip="{{localize 'CO.damageTraits.reductions.global'}} ({{localize 'CO.label.long.bonus'}})"
+            />
           </div>
-          {{#if row.hasPills}}
-            <div class="damage-trait-pills">
-              {{#each row.pills as |pill|}}
-                <span class="damage-trait-pill {{#if pill.fromEffect}}from-effect{{/if}}" {{#if pill.tooltip}}data-tooltip="{{pill.tooltip}}"{{/if}}>
-                  {{pill.text}}
-                </span>
-              {{/each}}
-            </div>
+        {{else if viewLimited}}
+          <div class="labelled-field"><i class="fas fa-fw fa-universal-access"></i>??</div>
+        {{else}}
+          <div class="labelled-field" data-tooltip="{{localize 'CO.damageTraits.reductions.global'}} : {{combat.dr.value}}<br />{{combat.dr.tooltipValue}}">
+            <i class="fas fa-fw fa-universal-access"></i>
+            {{combat.dr.value}}
+          </div>
+        {{/if}}
+        {{#if unlocked}}
+          <button type="button" class="edit-damage-traits-btn" data-action="editDamageTraits" data-mode="reductions" data-tooltip="{{localize 'CO.damageTraits.reductions.dialogTitle'}}">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+        {{/if}}
+      </div>
+    </div>
+    {{#if damageReductionPills.length}}
+      <div class="damage-trait-pills">
+        {{#each damageReductionPills as |pill|}}
+          <span class="damage-trait-pill {{#if pill.fromEffect}}from-effect{{/if}}" {{#if pill.tooltip}}data-tooltip="{{pill.tooltip}}"{{/if}}>
+            {{pill.text}}
+          </span>
+        {{/each}}
+      </div>
+    {{/if}}
+  </div>
+  {{#each damageTraitsSummary.rows as |row|}}
+    {{#if (or @root.unlocked row.hasPills)}}
+      <div class="damage-trait-row" data-trait-mode="{{row.mode}}">
+        <div class="sidebar-section-header">
+          <div class="sidebar-label">
+            <h4>{{localize row.label}}</h4>
+          </div>
+          {{#if @root.unlocked}}
+            <button type="button" class="edit-damage-traits-btn" data-action="editDamageTraits" data-mode="{{row.mode}}" data-tooltip="{{localize row.dialogTitle}}">
+              <i class="fa-solid fa-gear"></i>
+            </button>
           {{/if}}
         </div>
-      {{/if}}
-    {{/each}}
-  </div>
-{{/if}}
+        {{#if row.hasPills}}
+          <div class="damage-trait-pills">
+            {{#each row.pills as |pill|}}
+              <span class="damage-trait-pill {{#if pill.fromEffect}}from-effect{{/if}}" {{#if pill.tooltip}}data-tooltip="{{pill.tooltip}}"{{/if}}>
+                {{pill.text}}
+              </span>
+            {{/each}}
+          </div>
+        {{/if}}
+      </div>
+    {{/if}}
+  {{/each}}
+</div>

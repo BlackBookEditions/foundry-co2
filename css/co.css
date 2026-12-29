@@ -3467,14 +3467,15 @@ a.roll-check-enricher:hover {
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.init-section .labelled-field {
   color: var(--co-stat-initiative);
 }
-.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.armor-section,
-.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.dr-section {
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.init-section,
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.armor-section {
+  grid-column: auto / span 3;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.armor-section {
   background-color: var(--co-stat-defense);
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.armor-section .field,
-.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.dr-section .field,
-.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.armor-section .labelled-field,
-.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.dr-section .labelled-field {
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.armor-section .labelled-field {
   color: var(--co-stat-defense);
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.health-section {
@@ -3514,10 +3515,6 @@ a.roll-check-enricher:hover {
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section .state-modifier {
   color: var(--co-text-light);
-}
-.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.dr-section .dr-label {
-  justify-content: space-between;
-  width: 100%;
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section .edit-damage-traits-btn {
   background: transparent;
@@ -3580,6 +3577,28 @@ a.roll-check-enricher:hover {
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .sidebar-section-header .sidebar-label h4 {
   font-size: var(--font-size-14);
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .dr-global {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .dr-global .field,
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .dr-global .labelled-field {
+  color: var(--co-stat-defense);
+  font-size: 16px;
+  height: 26px;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .dr-global .labelled-field {
+  gap: 6px;
+  min-width: 52px;
+  padding: 2px 6px;
+}
+.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .dr-global .field input {
+  flex: 0 0 32px;
+  font-size: 14px;
+  height: 22px;
+  width: 32px;
 }
 @-moz-document url-prefix('') {
   .co.application.sheet.actor .window-content .sheet-sidebar .scrollable {
@@ -3680,7 +3699,7 @@ a.roll-check-enricher:hover {
 .co.application.sheet.actor.character .window-content .sheet-sidebar .scrollable .sidebar-section.magic-section .labelled-field {
   color: var(--co-stat-attack);
 }
-.co.application.sheet.actor.character .window-content .sheet-sidebar .scrollable .sidebar-section:nth-child(8) .labelled-field i {
+.co.application.sheet.actor.character .window-content .sheet-sidebar .scrollable .sidebar-section.health-section .labelled-field i {
   color: var(--co-stat-damages);
 }
 .co.application.sheet.actor.character .window-content .sheet-sidebar .scrollable .sidebar-section.resource-section {
@@ -3847,7 +3866,7 @@ a.roll-check-enricher:hover {
 .co.application.sheet.actor.encounter .window-content .sheet-sidebar {
   background-color: var(--co-encounter-accent);
 }
-.co.application.sheet.actor.encounter .window-content .sheet-sidebar .scrollable .sidebar-section:nth-child(5) .labelled-field i {
+.co.application.sheet.actor.encounter .window-content .sheet-sidebar .scrollable .sidebar-section.health-section .labelled-field i {
   color: var(--co-stat-damages);
 }
 .co.application.sheet.actor.encounter .window-content .sheet-sidebar span.max,

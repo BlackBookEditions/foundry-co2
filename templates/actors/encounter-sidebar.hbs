@@ -85,65 +85,7 @@
       {{/if}}
     </div>
 
-    <!-- DR -->
-    <div class="sidebar-section dr-section">
-      <div class="sidebar-section-header">
-        <div class="sidebar-label dr-label">
-          <h4 data-tooltip="{{localize 'CO.damageTraits.reductions.label'}}">{{localize "CO.ui.dr"}}</h4>
-          {{#if unlocked}}
-            <button type="button" class="edit-damage-traits-btn" data-action="editDamageTraits" data-mode="reductions" data-tooltip="{{localize 'CO.damageTraits.reductions.dialogTitle'}}">
-              <i class="fa-solid fa-gear"></i>
-            </button>
-          {{/if}}
-        </div>
-        {{#if viewLimited}}
-          <div class="dr-base labelled-field">
-            <i class="fas fa-fw fa-universal-access"></i>??
-          </div>
-        {{else}}
-          <div class="dr-base labelled-field" data-tooltip="{{combat.dr.tooltipValue}}">
-            <i class="fas fa-fw fa-universal-access"></i>
-            {{combat.dr.value}}
-          </div>
-        {{/if}}
-      </div>
-      {{#if damageReductionPills.length}}
-        <div class="damage-trait-pills">
-          {{#each damageReductionPills as |pill|}}
-            <span class="damage-trait-pill {{#if pill.fromEffect}}from-effect{{/if}}" {{#if pill.tooltip}}data-tooltip="{{pill.tooltip}}"{{/if}}>
-              {{pill.text}}
-            </span>
-          {{/each}}
-        </div>
-      {{/if}}
-      {{#if unlocked}}
-        <div class="sidebar-section-content">
-          <div class="field">
-            <input
-              class="dr-base"
-              type="number"
-              name="system.combat.dr.base"
-              value="{{combat.dr.base}}"
-              data-dtype="Number"
-              placeholder="0"
-              data-tooltip="{{combat.dr.tooltipBase}}"
-            />
-            <span class="slash">/</span>
-            <input
-              class="dr-bonus"
-              type="text"
-              name="system.combat.dr.bonuses.sheet"
-              value="{{numberFormat combat.dr.bonuses.sheet decimals=0 sign=true}}"
-              data-dtype="Number"
-              placeholder="0"
-              data-tooltip="{{localize 'CO.label.long.bonus'}}"
-            />
-          </div>
-        </div>
-      {{/if}}
-    </div>
-
-    {{> "systems/co2/templates/actors/shared/damage-traits.hbs"}}
+    {{> "systems/co2/templates/actors/shared/damage-traits.hbs" drBaseEditable=true}}
 
     <!-- HP -->
     <div class="sidebar-section health-section">
