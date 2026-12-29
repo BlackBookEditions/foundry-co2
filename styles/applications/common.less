@@ -186,6 +186,47 @@ h4.form-header {
       }
     }
 
+    // Sauvegarde : caractéristique et seuil de difficulté, chacun précédé de son libellé
+    .save-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 5px 0;
+
+      // Même bordure que les autres champs d'une résolution
+      select,
+      input {
+        .theme-light & {
+          --input-background-color: rgba(0, 0, 0, 0.1);
+          --input-border-color: var(--color-dark-6);
+        }
+
+        .theme-dark & {
+          --input-border-color: var(--color-light-6);
+        }
+      }
+
+      label {
+        flex: none;
+      }
+
+      select {
+        flex: 0 1 200px;
+        width: 200px;
+      }
+
+      input {
+        flex: 0 1 120px;
+        text-align: center;
+        width: 120px;
+      }
+    }
+
+    // La case « Demi dommages » garde sa largeur, la formule et le type se partagent le reste
+    .form-group-stacked.like-grid.save-dmg .form-fields {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content;
+    }
+
     //.form-group-stacked.difficulty,
     .form-group-stacked.damages {
       display: flex;
@@ -206,8 +247,16 @@ h4.form-header {
     }*/
 
     .form-group-stacked.damages {
+      label {
+        white-space: nowrap;
+      }
       input[type] {
         border-radius: 0 3px 3px 0;
+      }
+      // Assez large pour « Hériter de l'objet / Aucun », la formule prend le reste
+      select {
+        flex: 0 0 230px;
+        width: 230px;
       }
     }
     .form-group-stacked.heal {

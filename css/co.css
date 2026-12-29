@@ -677,6 +677,36 @@ a.roll-check-enricher:hover {
   flex: none;
   width: calc(100cqw / 3);
 }
+.co.application .resolvers-container .resolver .save-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 5px 0;
+}
+.theme-light .co.application .resolvers-container .resolver .save-row select,
+.theme-light .co.application .resolvers-container .resolver .save-row input {
+  --input-background-color: rgba(0, 0, 0, 0.1);
+  --input-border-color: var(--color-dark-6);
+}
+.theme-dark .co.application .resolvers-container .resolver .save-row select,
+.theme-dark .co.application .resolvers-container .resolver .save-row input {
+  --input-border-color: var(--color-light-6);
+}
+.co.application .resolvers-container .resolver .save-row label {
+  flex: none;
+}
+.co.application .resolvers-container .resolver .save-row select {
+  flex: 0 1 200px;
+  width: 200px;
+}
+.co.application .resolvers-container .resolver .save-row input {
+  flex: 0 1 120px;
+  text-align: center;
+  width: 120px;
+}
+.co.application .resolvers-container .resolver .form-group-stacked.like-grid.save-dmg .form-fields {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content;
+}
 .co.application .resolvers-container .resolver .form-group-stacked.damages {
   display: flex;
   flex-direction: row;
@@ -686,8 +716,15 @@ a.roll-check-enricher:hover {
 .co.application .resolvers-container .resolver .form-group-stacked.damages label {
   margin-right: 10px;
 }
+.co.application .resolvers-container .resolver .form-group-stacked.damages label {
+  white-space: nowrap;
+}
 .co.application .resolvers-container .resolver .form-group-stacked.damages input[type] {
   border-radius: 0 3px 3px 0;
+}
+.co.application .resolvers-container .resolver .form-group-stacked.damages select {
+  flex: 0 0 230px;
+  width: 230px;
 }
 .co.application .resolvers-container .resolver .form-group-stacked.heal {
   display: flex;
@@ -2175,9 +2212,13 @@ a.roll-check-enricher:hover {
   gap: 8px;
   flex: 1 1 380px;
 }
-.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-qualities .damage-part-qualities-label {
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-qualities > label {
   flex: 0 0 auto;
+  font-size: var(--font-size-12);
   line-height: var(--input-height);
+}
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-qualities > .form-fields {
+  flex: 1;
 }
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-qualities multi-select {
   flex: 1;
@@ -2190,9 +2231,9 @@ a.roll-check-enricher:hover {
   padding-right: 0;
 }
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-qualities multi-select select {
-  flex: 0 0 150px;
+  flex: 0 0 120px;
   order: -1;
-  width: 150px;
+  width: 120px;
 }
 .co.application.sheet.item.capacity {
   --co-item-dark: var(--co-item-capacity-dark);

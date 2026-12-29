@@ -217,9 +217,15 @@
           gap: 8px;
           flex: 1 1 380px;
 
-          .damage-part-qualities-label {
+          // Même style que les titres de la ligne de formule
+          > label {
             flex: 0 0 auto;
+            font-size: var(--font-size-12);
             line-height: var(--input-height);
+          }
+
+          > .form-fields {
+            flex: 1;
           }
 
           multi-select {
@@ -234,9 +240,9 @@
             }
 
             select {
-              flex: 0 0 150px;
+              flex: 0 0 120px;
               order: -1;
-              width: 150px;
+              width: 120px;
             }
           }
         }
