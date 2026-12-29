@@ -1222,7 +1222,7 @@
         "auto": "Attaque automatique",
         "attack": "Attaque",
         "heal": "Soin",
-        "buffDebuff": "Buff/Debuff",
+        "buffDebuff": "Effet (bonus / malus)",
         "consumable": "Consommable",
         "save": "Sauvegarde"
       },
@@ -1405,9 +1405,10 @@
       "addPart": "Ajouter une composante",
       "deletePart": "Supprimer cette composante",
       "partFormulaPlaceholder": "Saisir une formule (ex. 1d6)",
-      "bonusDice": "Dés bonus",
-      "bonusDiceHint": "Dés bonus (non doublés en critique)",
+      "bonusDice": "DM bonus",
+      "bonusDiceHint": "Dés bonus non doublés par un critique",
       "qualities": "Qualités",
+      "partQualities": "Propriétés",
       "quality": {
         "magic": "Magique",
         "spell": "Sort",

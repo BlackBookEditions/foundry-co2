@@ -121,6 +121,27 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
   }
 
   /** @override */
+  _processFormData(event, form, formData) {
+    const submitData = super._processFormData(event, form, formData)
+    const { auto, buffDebuff, heal } = SYSTEM.RESOLVER_TYPE
+    const alwaysOnlyTypes = [auto.id, buffDebuff.id, heal.id]
+    for (const [actionId, action] of Object.entries(submitData.system?.actions ?? {})) {
+      for (const [resolverId, resolver] of Object.entries(action?.resolvers ?? {})) {
+        if (!alwaysOnlyTypes.includes(resolver?.type)) continue
+
+        // Un buff/debuff ne fait que poser l'effet supplémentaire : le choisir l'active, sauf sur une action temporaire (options exclusives)
+        const isTypeChange = event?.target?.name === `system.actions.${actionId}.resolvers.${resolverId}.type`
+        const isTemporary = this.item.system.actions?.[actionId]?.properties?.temporary
+        if (resolver.type === buffDebuff.id && isTypeChange && !isTemporary) foundry.utils.setProperty(resolver, "additionalEffect.active", true)
+
+        // « Toujours » est le seul déclenchement possible de ces types, mais le champ n'est pas envoyé tant que la case n'a pas été cochée
+        if (resolver.additionalEffect?.active) resolver.additionalEffect.applyOn = SYSTEM.RESOLVER_RESULT.always.id
+      }
+    }
+    return submitData
+  }
+
+  /** @override */
   _configureRenderParts(options) {
     const parts = super._configureRenderParts(options)
     if (!this.isLimitedView) return parts

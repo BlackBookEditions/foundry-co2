@@ -3,7 +3,7 @@
 ## Améliorations
 
 - Types de dommages : une arme, une capacité, une attaque de rencontre ou un bonus aux DM porte un type (tranchant, perforant, contondant, feu, froid, acide, électricité, poison, maladie, sacré, nécrotique, mental, son, chute) et des qualités (magique, sort, argent, fer froid, béni / sacré, maléfique).
-  - Une action peut avoir plusieurs composantes de dommages, chacune avec sa formule, son type et ses qualités. Une composante peut être marquée « Dés bonus » pour ne pas être doublée en critique.
+  - Une action peut avoir plusieurs composantes de dommages, chacune avec sa formule, son type et ses qualités. Une composante peut être marquée « DM bonus » pour ne pas être doublée en critique.
   - Un sort est toujours magique : il contourne « RD sauf magie ». L'inverse n'est pas vrai : une créature immunisée ou résistante aux sorts (qualité « Sort ») subit normalement les DM d'une arme magique.
   - Les anciens types des compendiums (`impact`, `ice`, `magic`, `putrid`) restent reconnus.
 - Défenses sur les fiches de personnage et de rencontre : RD globale et par type, résistances (÷2), immunités (×0) et vulnérabilités (×2), par type ou par qualité, avec des exceptions (« sauf argent », « sauf magique »…) pour la RD globale et par groupe de types. L'exception « Sort » limite une défense aux armes : un sort qui inflige des DM physiques la contourne. Une case indique si les RD par type se cumulent avec la RD globale (COF2 p. 219) ou non (Vampire, COF2 p. 299).
@@ -14,6 +14,7 @@
   - `cof2Critical` : sur un critique, les DM sont doublés sauf les dés bonus, et un sort ajoute +1d4° (COF2 p. 213). Une case « Crit » par cible permet de l'appliquer ou non.
   - `minDamageAfterDr` : une attaque qui touche inflige au moins 1 DM après la RD (COF2 p. 219). Sans cette règle, la RD peut tout absorber.
 - Fiches de personnage et de rencontre : la RD a son propre bloc « Réduction des dommages », au-dessus des résistances, avec la valeur globale à droite du titre. Sur la fiche de personnage, seul le bonus reste à saisir : la base, toujours à 0, n'est plus affichée.
+- Actions d'un objet : le type de résolution « Buff/Debuff » s'appelle désormais « Effet (bonus / malus) ». Le choisir coche « Effets supplémentaires » et règle son déclenchement sur « Toujours », sauf pour une action temporaire : sans cette case, l'action ne faisait rien, sans aucun message. Les propriétés d'une composante de dommages ont un libellé.
 - Fenêtres de configuration des défenses (RD, résistances, immunités, vulnérabilités) : un cadre par groupe, avec les dommages à gauche et leurs exceptions à droite, et les mêmes icônes que sur les cartes de tchat. Chaque qualité (magique, sort, argent, fer froid, béni / sacré, maléfique) a désormais sa propre icône. Les exceptions de la RD globale sont dans son cadre. Celles d'un groupe de types ne proposent plus que les qualités : une exception portant sur un type y était sans effet.
 - Récupération rapide : dépenser un dé de récupération (DR) est désormais un choix (COF2 p. 221). « Oui » dépense 1 DR et restaure des PV, « Non » recharge seulement les capacités utilisables une fois par combat, et fermer la fenêtre annule la récupération. Sans DR disponible, la récupération a lieu sans restaurer de PV, et un message l'indique.
 - API : le hook `co2.preUseRecovery` fournit une fonction `cancel()`, qu'un module appelle quand le joueur annule sa fenêtre de récupération rapide.
@@ -21,6 +22,7 @@
 
 ## Corrections
 
+- Attaque automatique, soin et effet (bonus / malus) : cocher « Effets supplémentaires » enregistre tout de suite le déclenchement « Toujours », le seul possible. La fiche l'affichait déjà, mais l'effet n'était pas posé tant que la fiche n'était pas modifiée une seconde fois.
 - Bouton de soin d'une carte de dommages : la RD de la cible n'est plus retranchée des PV rendus, et un critique ne double pas le soin.
 - Une attaque dont les DM tombent à 0 ou moins à cause d'un malus inflige 1 DM (COF2 p. 219, COC2 p. 114). La règle vaut aussi pour les DM temporaires.
 - Attaque assurée : tous les DM sont divisés par 2, dés bonus, bonus et malus de la fenêtre compris, avec un seul arrondi au supérieur sur le total (COF2 p. 216).

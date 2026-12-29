@@ -2170,9 +2170,17 @@ a.roll-check-enricher:hover {
   width: auto;
 }
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-qualities {
-  flex: 1 1 300px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 380px;
+}
+.co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-qualities .damage-part-qualities-label {
+  flex: 0 0 auto;
+  line-height: var(--input-height);
 }
 .co.application.sheet.item .window-content .tab[data-tab].actions .actions .damage-parts-section .damage-part-qualities multi-select {
+  flex: 1;
   flex-flow: row nowrap;
   align-items: flex-start;
   margin-bottom: 0;
