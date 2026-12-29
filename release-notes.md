@@ -7,15 +7,29 @@
   Ce fichier est destiné aux joueuses et joueurs : il complète le CHANGELOG.md, qui reste le  journal exhaustif et technique.
 -->
 
-# 2.5.4
+# 2.6.0
+
+> Les rencontres et les objets déjà présents dans votre monde ne sont pas modifiés. Pour profiter des types de dommages et des défenses renseignés dans un module de contenu, mettez ce module à jour, puis réimportez-les depuis ses compendiums.
 
 ## Améliorations
 
+- **Types de dommages** : les armes, les capacités et les attaques des rencontres peuvent porter un type (tranchant, feu, poison…) et des propriétés (magique, argent, fer froid…). Une même attaque peut combiner plusieurs types, par exemple une dague qui ajoute 1d6 de feu.
+- **Défenses** : les fiches de personnage et de rencontre gèrent la réduction des dommages (RD) globale ou par type, les résistances (÷2), les immunités (×0) et les vulnérabilités (×2), avec leurs exceptions (« sauf argent », « sauf magique »…). Un trait, un profil, un équipement ou une capacité peut aussi les donner.
+- **Cartes de dommages et de sauvegarde** : les défenses de chaque cible sont prises en compte dans le calcul, et des badges montrent celles qui ont joué.
+- **Que fait cette action ?** Survolez l'icône de lancement d'une action, sur une fiche de personnage ou de rencontre : une infobulle la décrit en français, avec vos valeurs. Par exemple : « Attaque de contact +5 contre la DEF de la cible. Inflige 1d4° + FOR (1d6 + 2) DM tranchants. » Sur la fiche d'un objet, survolez l'icône de l'action.
 - **Récupération rapide** : vous choisissez maintenant de dépenser ou non un dé de récupération (DR). « Oui » restaure des PV, « Non » recharge seulement vos capacités utilisables une fois par combat, et fermer la fenêtre annule la récupération. Sans DR, vous pouvez toujours vous reposer pour recharger ces capacités.
+- **Vue actions** : l'initiative est affichée, et une infobulle nomme chaque icône.
+- **Fiches plus lisibles** : la vigueur, la chance, la récupération et le mana s'affichent sous la forme « 5 / 7 », d'un seul tenant. Dans les actions d'un objet, chaque résolution a son cadre, et « Buff/Debuff » s'appelle désormais « Effet (bonus / malus) ».
 
 ## Corrections
 
+- **Tests opposés** : la réussite critique du défenseur compte aussi sur une attaque, et à égalité personne ne l'emporte. Un point de chance ne permet plus de battre une réussite critique adverse.
+- **Effets** : un effet posé par un joueur sur une cible (Bénédiction, Chant des héros…) perdait ses bonus, et un lanceur qui figurait parmi ses propres cibles les recevait en double. Un soin sur la durée ne blesse plus sa cible.
+- **Actions temporaires** : elles ne s'activent plus quand vous annulez leur lancement.
+- **Attaque assurée** : tous les dommages sont divisés par 2, y compris les bonus et malus saisis dans la fenêtre d'attaque.
+- **Bouton de soin d'une carte de dommages** : la RD de la cible ne réduit plus les PV rendus.
 - Un soin lancé sur votre propre jeton ciblé vous soigne désormais directement, comme un soin « Soi-même ». Auparavant, il ne se passait rien si le MJ n'autorisait pas les joueurs à modifier les cibles.
+- **Thème sombre** : les cases non cochées et les bordures des champs sont désormais visibles.
 
 # 2.5.3
 

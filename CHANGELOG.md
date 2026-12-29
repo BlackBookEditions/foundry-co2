@@ -7,41 +7,41 @@
   - Un sort est toujours magique : il contourne « RD sauf magie ». L'inverse n'est pas vrai : une créature immunisée ou résistante aux sorts (qualité « Sort ») subit normalement les DM d'une arme magique.
   - Les anciens types des compendiums (`impact`, `ice`, `magic`, `putrid`) restent reconnus.
 - Défenses sur les fiches de personnage et de rencontre : RD globale et par type, résistances (÷2), immunités (×0) et vulnérabilités (×2), par type ou par qualité, avec des exceptions (« sauf argent », « sauf magique »…) pour la RD globale et par groupe de types. L'exception « Sort » limite une défense aux armes : un sort qui inflige des DM physiques la contourne. Une case indique si les RD par type se cumulent avec la RD globale (COF2 p. 219) ou non (Vampire, COF2 p. 299).
+  - La RD a son propre bloc « Réduction des dommages », au-dessus des résistances, avec la valeur globale à droite du titre. Sur la fiche de personnage, seul le bonus reste à saisir : la base, toujours à 0, n'est plus affichée.
+  - Chaque défense se règle dans une fenêtre, avec un cadre par groupe : les dommages à gauche, leurs exceptions à droite. Types et qualités y ont les mêmes icônes que sur les cartes de tchat.
   - Quatre nouveaux modificateurs donnent ces défenses depuis un trait, un profil, un équipement ou une capacité : « Réduction des DM », « Résistance aux DM », « Immunité aux DM » et « Vulnérabilité aux DM ». Les trois derniers acceptent la cible « Tous les DM », qui vaut aussi pour des DM sans type.
   - Les états « Immunisé aux poisons » et « Immunisé aux maladies » annulent aussi les DM de ces types.
 - Cartes de dommages et de sauvegarde : les DM de chaque cible tiennent compte de ses défenses, et des badges indiquent celles qui ont joué. La RD est retranchée une seule fois du total de l'attaque, avant les résistances et les vulnérabilités (COF2 p. 219). La case RD n'est affichée que si la RD change le résultat de l'attaque.
 - Règles activées par un module de contenu, dans `game.system.CONST.rules` :
-  - `cof2Critical` : sur un critique, les DM sont doublés sauf les dés bonus, et un sort ajoute +1d4° (COF2 p. 213). Une case « Crit » par cible permet de l'appliquer ou non.
-  - `minDamageAfterDr` : une attaque qui touche inflige au moins 1 DM après la RD (COF2 p. 219). Sans cette règle, la RD peut tout absorber.
-- Fiches de personnage et de rencontre : la RD a son propre bloc « Réduction des dommages », au-dessus des résistances, avec la valeur globale à droite du titre. Sur la fiche de personnage, seul le bonus reste à saisir : la base, toujours à 0, n'est plus affichée.
-- Actions d'un objet : le type de résolution « Buff/Debuff » s'appelle désormais « Effet (bonus / malus) ». Le choisir coche « Effets supplémentaires » et règle son déclenchement sur « Toujours », sauf pour une action temporaire : sans cette case, l'action ne faisait rien, sans aucun message. Les propriétés d'une composante de dommages ont un libellé.
-- Résolutions d'attaque automatique, de soin et de sauvegarde : libellés harmonisés (« Formule des dommages », « Formule du soin », « Demi dommages si sauvegarde réussie »). La caractéristique d'une sauvegarde a un libellé, et les listes et le seuil de difficulté sont moins larges.
-- Résolutions : une infobulle les résume en français, avec le nom et la valeur de chaque variable (« Attaque de contact +5 contre la DEF de la cible. Inflige 1d4° + FOR (1d6 + 2) DM tranchants. »). Elle apparaît au survol des icônes de lancement d'une action, sur les fiches de personnage et de rencontre, et sur la fiche d'objet, au survol de l'icône d'une action (toutes ses résolutions) et de l'icône d'information du bandeau d'une résolution. Les bonus aux DM ajoutés au moment du jet n'y figurent pas.
-- Fiches de personnage (dont la fiche compacte) et de rencontre : la valeur courante et le maximum de la vigueur, de la chance, de la récupération et du mana s'affichent côte à côte, à la même taille et sur la même ligne.
-- Fiche compacte de personnage (vue Actions) : l'initiative est affichée entre les DM temporaires et la défense, et une infobulle nomme chaque icône.
-- Fenêtres de configuration des défenses (RD, résistances, immunités, vulnérabilités) : un cadre par groupe, avec les dommages à gauche et leurs exceptions à droite, et les mêmes icônes que sur les cartes de tchat. Chaque qualité (magique, sort, argent, fer froid, béni / sacré, maléfique) a désormais sa propre icône. Les exceptions de la RD globale sont dans son cadre. Celles d'un groupe de types ne proposent plus que les qualités : une exception portant sur un type y était sans effet.
+  - `cof2Critical` : sur un critique, les DM sont doublés sauf les « DM bonus », et un sort ajoute +1d4° (COF2 p. 213). Une case « Crit » par cible permet de l'appliquer ou non.
+  - `minDamageAfterDr` : une attaque qui touche inflige au moins 1 DM après la RD (COF2 p. 219). Sans cette règle, la RD peut désormais tout absorber. Dans tous les cas, une attaque dont les DM tombent à 0 ou moins à cause d'un malus inflige 1 DM (COC2 p. 114).
+- Actions d'un objet : résolutions plus lisibles.
+  - Chaque résolution a son cadre et son bandeau, numéroté s'il y en a plusieurs, avec sa corbeille. L'attaque principale tient sur deux lignes. Les boutons d'ajout et les corbeilles précisent ce qu'ils ajoutent ou suppriment (action, condition, modificateur ou résolution).
+  - Libellés harmonisés : « Formule de l'attaque » (au lieu de « Formule de compétence »), « Formule des dommages », « Formule du soin », « Demi dommages si sauvegarde réussie ». La caractéristique d'une sauvegarde a un libellé.
+  - Le type « Buff/Debuff » s'appelle désormais « Effet (bonus / malus) ». Le choisir coche « Effets supplémentaires » et règle son déclenchement sur « Toujours », sauf pour une action temporaire : sans cette case, l'action ne faisait rien, sans aucun message.
+- Résumé d'une action en infobulle : chaque résolution est décrite en français, avec le nom et la valeur de chaque variable (« Attaque de contact +5 contre la DEF de la cible. Inflige 1d4° + FOR (1d6 + 2) DM tranchants. »). Les bonus aux DM ajoutés au moment du jet n'y figurent pas.
+  - Fiches de personnage et de rencontre : au survol des icônes de lancement d'une action.
+  - Fiche d'objet : au survol de l'icône d'une action pour toutes ses résolutions, ou de l'icône d'information d'un bandeau pour une seule.
+- Fiches de personnage et de rencontre, et « Vue actions » : la valeur courante et le maximum de la vigueur et des ressources (chance, récupération, mana) s'affichent côte à côte, à la même taille et sur la même ligne.
+- « Vue actions » d'un personnage : l'initiative est affichée entre les DM temporaires et la défense, et une infobulle nomme chaque icône.
 - Récupération rapide : dépenser un dé de récupération (DR) est désormais un choix (COF2 p. 221). « Oui » dépense 1 DR et restaure des PV, « Non » recharge seulement les capacités utilisables une fois par combat, et fermer la fenêtre annule la récupération. Sans DR disponible, la récupération a lieu sans restaurer de PV, et un message l'indique.
-- API : le hook `co2.preUseRecovery` fournit une fonction `cancel()`, qu'un module appelle quand le joueur annule sa fenêtre de récupération rapide.
-- Actions d'un objet : chaque résolution a son cadre et son bandeau, numéroté s'il y en a plusieurs, avec sa corbeille. L'attaque principale tient sur deux lignes, et « Formule de compétence » s'appelle désormais « Formule de l'attaque ». Les boutons d'ajout et les corbeilles précisent ce qu'ils ajoutent ou suppriment (action, condition, modificateur ou résolution).
+  - API : le hook `co2.preUseRecovery` fournit une fonction `cancel()`, qu'un module appelle quand le joueur annule sa fenêtre de récupération rapide.
 
 ## Corrections
 
-- Attaque automatique, soin et effet (bonus / malus) : cocher « Effets supplémentaires » enregistre tout de suite le déclenchement « Toujours », le seul possible. La fiche l'affichait déjà, mais l'effet n'était pas posé tant que la fiche n'était pas modifiée une seconde fois.
-- Bouton de soin d'une carte de dommages : la RD de la cible n'est plus retranchée des PV rendus, et un critique ne double pas le soin.
-- Une attaque dont les DM tombent à 0 ou moins à cause d'un malus inflige 1 DM (COF2 p. 219, COC2 p. 114). La règle vaut aussi pour les DM temporaires.
-- Attaque assurée : tous les DM sont divisés par 2, dés bonus, bonus et malus de la fenêtre compris, avec un seul arrondi au supérieur sur le total (COF2 p. 216).
-- Vider le champ de dommages de la fenêtre d'attaque ne lance plus les dommages par défaut.
-- Valeur de dommages forcée sur une carte : en revenant au calcul automatique, l'affichage reprend le critique, la RD par type et les affinités de la cible.
-- Un joueur qui ciblait son propre jeton et lançait un soin à cible unique n'était pas soigné quand « Autoriser les joueurs à modifier les cibles » était décoché, sans aucun message. Il est désormais soigné directement, comme avec un soin « Soi-même ».
-- Action à la fois « Temporaire » et porteuse d'un effet supplémentaire : ses modificateurs étaient comptés deux fois et restaient actifs après la fin de l'effet. Les deux options s'excluent désormais sur la fiche d'objet, et seul l'effet est pris en compte pour une action déjà configurée avec les deux (#430).
-- Effet posé par un joueur sur une cible : ses modificateurs étaient perdus (Bénédiction, Chant des héros…), et un soin sur la durée infligeait des dommages (Défier la mort). L'effet est désormais transmis en entier au MJ.
-- Lanceur qui figure parmi ses propres cibles : il recevait deux effets, et un modificateur « Les deux » comptait double (Bénédiction, Chant des héros…). Il reçoit désormais un seul effet.
-- Action temporaire : elle s'activait même quand son lancement échouait, par exemple en fermant la fenêtre d'attaque (Bâton de druide, Attaque kamikaze…). Elle reste désormais inactive.
+- Bouton de soin d'une carte de dommages : la RD de la cible n'est plus retranchée des PV rendus.
+- Attaque assurée : tous les DM sont divisés par 2, « DM bonus », bonus et malus de la fenêtre compris, avec un seul arrondi au supérieur sur le total (COF2 p. 216).
 - Tests opposés, conformes au livre (COF2 p. 201 et 213, COC2 p. 60) (#53) :
   - La réussite critique du défenseur est prise en compte sur un test d'attaque opposé, avec son seuil de critique. Elle était ignorée.
   - Si les deux jets sont critiques, ou si les deux font 1, le plus haut total l'emporte.
   - À égalité, personne ne l'emporte : la carte affiche « Égalité », sans dommages. L'attaquant gagnait auparavant.
   - Un point de chance ne permet plus de battre une réussite critique adverse.
+- Un joueur qui ciblait son propre jeton et lançait un soin à cible unique n'était pas soigné quand « Autoriser les joueurs à modifier les cibles » était décoché, sans aucun message. Il est désormais soigné directement, comme avec un soin « Soi-même ».
+- Attaque automatique, soin et effet (bonus / malus) : cocher « Effets supplémentaires » enregistre tout de suite le déclenchement « Toujours », le seul possible. La fiche l'affichait déjà, mais l'effet n'était pas posé tant que la fiche n'était pas modifiée une seconde fois.
+- Effet posé par un joueur sur une cible : ses modificateurs étaient perdus (Bénédiction, Chant des héros…), et un soin sur la durée infligeait des dommages (Défier la mort). L'effet est désormais transmis en entier au MJ.
+- Lanceur qui figure parmi ses propres cibles : il recevait deux effets, et un modificateur « Les deux » comptait double (Bénédiction, Chant des héros…). Il reçoit désormais un seul effet.
+- Action à la fois « Temporaire » et porteuse d'un effet supplémentaire : ses modificateurs étaient comptés deux fois et restaient actifs après la fin de l'effet. Les deux options s'excluent désormais sur la fiche d'objet, et seul l'effet est pris en compte pour une action déjà configurée avec les deux (#430).
+- Action temporaire : elle s'activait même quand son lancement échouait, par exemple en fermant la fenêtre d'attaque (Bâton de druide, Attaque kamikaze…). Elle reste désormais inactive.
 - Équipement dont la catégorie martiale vient d'un module désactivé : modifier sa fiche effaçait ou remplaçait cette catégorie. Elle est désormais conservée et signalée « inconnue » dans la liste.
 - Thème sombre : les cases non cochées et les bordures des champs de saisie étaient invisibles sur les fiches et les fenêtres. Elles sont désormais visibles.
 
