@@ -972,6 +972,7 @@
       "instant": "Instantanée"
     },
     "resources": {
+      "fortuneRoll": "Chance (cliquer pour faire un jet)",
       "long": {
         "fortune": "Points de chance",
         "mana": "Points de mana",
