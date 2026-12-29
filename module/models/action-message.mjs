@@ -903,7 +903,8 @@ export default class ActionMessageData extends BaseMessageData {
     }
     return (badges ?? []).map((b) => {
       const typeDef = getTypeDef(b.type)
-      const qualityIcon = ["magic", "spell"].includes(b.type) ? "fa-solid fa-wand-magic-sparkles" : getQualityDef(b.type) ? "fa-solid fa-star" : ""
+      const qualityDef = getQualityDef(b.type)
+      const qualityIcon = qualityDef ? (qualityDef.icon ?? "fa-solid fa-star") : ""
       const typeIcon = typeDef?.icon ?? qualityIcon
       const typeLabel = localizeType(b.type)
       switch (b.kind) {

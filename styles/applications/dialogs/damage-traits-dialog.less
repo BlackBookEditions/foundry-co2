@@ -43,31 +43,22 @@
     }
   }
 
-  .global-dr-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 10px;
-    border-radius: 4px;
-    border: 1px solid rgba(128, 128, 128, 0.35);
-    background: rgba(128, 128, 128, 0.08);
-    font-size: var(--font-size-13);
-
-    .global-dr-value {
-      font-size: var(--font-size-16);
-    }
-  }
-
+  // Un cadre par groupe : les dommages à gauche, les exceptions à droite
   .damage-trait-group {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 4px 20px;
+    align-items: start;
+    background: rgba(128, 128, 128, 0.08);
     border: 1px solid rgba(128, 128, 128, 0.35);
     border-radius: 4px;
-    padding: 6px 10px 8px;
     margin: 0;
+    padding: 4px 10px 8px;
 
     legend {
-      padding: 0 4px;
-      font-size: var(--font-size-12);
+      font-size: var(--font-size-14);
       font-weight: bold;
+      padding: 0 4px;
     }
 
     .group-master-label {
@@ -76,74 +67,81 @@
       gap: 6px;
       cursor: pointer;
     }
-
-    .group-bypasses-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px dashed rgba(128, 128, 128, 0.3);
-
-      .group-bypasses-label {
-        font-size: var(--font-size-11);
-        font-weight: bold;
-        opacity: 0.85;
-        white-space: nowrap;
-        padding-top: 2px;
-      }
-
-      .group-bypasses-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px 10px;
-      }
-    }
   }
 
-  .damage-trait-grid {
+  // Vulnérabilités : pas d'exceptions, les cadres se placent deux par deux
+  .damage-traits-body.no-bypasses {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px 10px;
-    margin-top: 4px;
-  }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
 
-  .trait-checkbox-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: var(--font-size-12);
-    cursor: pointer;
+    .damage-trait-group {
+      grid-template-columns: minmax(0, 1fr);
+    }
 
-    &.from-effect {
-      opacity: 0.85;
-      cursor: default;
+    .custom-trait-group {
+      grid-column: 1 / -1;
     }
   }
 
-  .dm-type-row {
+  .trait-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 6px;
-    font-size: var(--font-size-12);
+    min-height: 28px;
+    border-bottom: 1px dotted rgba(128, 128, 128, 0.4);
+    cursor: pointer;
+    font-size: var(--font-size-13);
 
-    .dm-type-label {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .trait-icon {
+      flex: 0 0 20px;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    .trait-label {
+      flex: 1;
+      min-width: 0;
     }
 
     .effect-bonus {
-      color: var(--co-sheet-accent-alt);
       font-weight: bold;
     }
 
-    .dm-type-input {
-      width: 52px;
+    .global-dr-value {
+      flex: 0 0 48px;
+      font-size: var(--font-size-16);
       text-align: center;
-      flex: 0 0 52px;
     }
+
+    .dm-type-input {
+      flex: 0 0 48px;
+      height: 24px;
+      text-align: center;
+      width: 48px;
+    }
+
+    &.from-effect {
+      cursor: default;
+      opacity: 0.85;
+    }
+  }
+
+  div.trait-row {
+    cursor: default;
+  }
+
+  .trait-bypasses-title {
+    font-size: var(--font-size-12);
+    font-weight: bold;
+    line-height: 28px;
+    opacity: 0.85;
+  }
+
+  .trait-bypasses-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
   }
 
   .custom-trait-group {

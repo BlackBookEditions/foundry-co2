@@ -1387,8 +1387,8 @@
       "sonic": "Son",
       "falling": "Chute",
       "group": {
-        "physical": "Tous les dommages physiques",
-        "elemental": "Tous les dommages élémentaires",
+        "physical": "Dommages physiques",
+        "elemental": "Dommages élémentaires",
         "special": "Autres types de dommages",
         "qualities": "Qualités d'attaque",
         "allPhysical": "Tous physiques",
@@ -1437,7 +1437,7 @@
         "label": "Réduction des dommages",
         "dialogTitle": "Configurer la Réduction des dommages (RD)",
         "global": "Réduction globale des dommages",
-        "globalHint": "Réduction globale des dommages (saisie sur la fiche)",
+        "globalValue": "Valeur (saisie sur la fiche)",
         "stackTyped": "Cumuler les RD par type avec la RD globale",
         "stackTypedHint": "Coché par défaut (COF2 p. 219). Décocher lorsque la RD globale englobe une RD par type sans s'y ajouter (ex. Vampire, Fantôme).",
         "nonCumulativePill": "max avec RD globale"
@@ -1454,8 +1454,10 @@
         "label": "Vulnérabilités (×2)",
         "dialogTitle": "Configurer les Vulnérabilités aux dommages (×2)"
       },
-      "bypasses": "Exceptions (« sauf »)",
-      "groupBypasses": "Sauf :",
+      "bypasses": "Sauf (RD globale)",
+      "bypassesHint": "Une attaque de ce type ou de cette qualité ignore la RD globale. Les RD par type s'appliquent toujours.",
+      "groupBypasses": "Sauf (ce groupe)",
+      "groupBypassesHint": "Une attaque qui a cette qualité ignore les défenses de ce groupe, et seulement celles-ci.",
       "custom": "Spécial / Personnalisé",
       "customPlaceholder": "Ex. Régénération bloquée par le feu",
       "fromEffect": "Actif via : {source}",

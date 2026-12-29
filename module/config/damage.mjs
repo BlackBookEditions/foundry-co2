@@ -124,31 +124,37 @@ export const DAMAGE_QUALITIES = {
     id: "magic",
     label: "CO.damage.quality.magic",
     group: "CO.damage.group.qualities",
+    icon: "fa-solid fa-wand-magic-sparkles",
   },
   spell: {
     id: "spell",
     label: "CO.damage.quality.spell",
     group: "CO.damage.group.qualities",
+    icon: "fa-solid fa-book-sparkles",
   },
   silver: {
     id: "silver",
     label: "CO.damage.quality.silver",
     group: "CO.damage.group.qualities",
+    icon: "fa-solid fa-moon",
   },
   coldIron: {
     id: "coldIron",
     label: "CO.damage.quality.coldIron",
     group: "CO.damage.group.qualities",
+    icon: "fa-solid fa-horseshoe",
   },
   blessed: {
     id: "blessed",
     label: "CO.damage.quality.blessed",
     group: "CO.damage.group.qualities",
+    icon: "fa-solid fa-hands-praying",
   },
   unholy: {
     id: "unholy",
     label: "CO.damage.quality.unholy",
     group: "CO.damage.group.qualities",
+    icon: "fa-solid fa-face-angry-horns",
   },
 }
 

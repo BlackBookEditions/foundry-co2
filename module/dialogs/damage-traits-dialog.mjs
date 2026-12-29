@@ -9,7 +9,7 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
   static DEFAULT_OPTIONS = {
     classes: ["co", "damage-traits-dialog"],
     position: {
-      width: 540,
+      width: 680,
       height: "auto",
     },
   }
@@ -105,104 +105,104 @@ export class CoDamageTraitsDialog extends foundry.applications.api.DialogV2 {
     return options
   }
 
+  /**
+   * Icône d'un type ou d'une qualité de dommages, la même que sur les cartes de tchat.
+   * @param {string} id Identifiant du type ou de la qualité.
+   * @returns {string}
+   * @private
+   */
+  _getIcon(id) {
+    return SYSTEM.DAMAGE_TYPES[id]?.icon ?? SYSTEM.DAMAGE_QUALITIES[id]?.icon ?? "fa-solid fa-star"
+  }
+
+  /**
+   * Prépare une ligne (type ou qualité) : valeur de RD ou case à cocher selon la catégorie éditée.
+   * @param {object} def Définition du type ou de la qualité.
+   * @returns {object}
+   * @private
+   */
+  _prepareRow(def) {
+    const row = { id: def.id, label: def.label, icon: this._getIcon(def.id) }
+    if (this.mode === "reductions") {
+      const effects = this.sources.reductions[def.id] ?? []
+      return {
+        ...row,
+        value: Number(this.draft.byType[def.id]) || 0,
+        effTotal: effects.reduce((sum, e) => sum + e.value, 0),
+        effTooltip: effects.map((e) => `${e.source} (+${e.value})`).join(", "),
+      }
+    }
+    const effSources = this.sources[this.mode]?.[def.id] ?? []
+    const fromEffect = effSources.length > 0
+    return {
+      ...row,
+      checked: this.draft.values.has(def.id) || fromEffect,
+      fromEffect,
+      effTooltip: fromEffect ? game.i18n.format("CO.damageTraits.fromEffect", { source: effSources.join(", ") }) : "",
+    }
+  }
+
+  /**
+   * Prépare les exceptions d'une section.
+   * @param {Set<string>} selected Exceptions cochées.
+   * @param {boolean} [qualitiesOnly=false] Écarte les exceptions portant sur un type : des DM n'ont qu'un type, elles sont donc sans effet sur une défense par type.
+   * Une exception de ce genre déjà cochée reste affichée, pour pouvoir la décocher.
+   * @returns {Array<object>}
+   * @private
+   */
+  _prepareBypasses(selected, qualitiesOnly = false) {
+    return Object.values(SYSTEM.DAMAGE_BYPASSES)
+      .filter((b) => !qualitiesOnly || b.kind !== "type" || selected?.has(b.id))
+      .map((b) => ({ id: b.id, label: b.label, icon: this._getIcon(b.id), checked: Boolean(selected?.has(b.id)) }))
+  }
+
   /** @override */
   async _renderHTML(context, options) {
     const isReductions = this.mode === "reductions"
-    const showGlobalBypasses = this.mode === "reductions"
-    const showGroupBypasses = this.mode === "reductions" || this.mode === "resistances" || this.mode === "immunities"
-    const showQualities = this.mode === "resistances" || this.mode === "immunities" || this.mode === "vulnerabilities"
-    const showQualitiesBypasses = this.mode === "resistances" || this.mode === "immunities"
+    const hasBypasses = this.mode !== "vulnerabilities"
+    const groupBypassLabels = { bypassesLabel: "CO.damageTraits.groupBypasses", bypassesHint: "CO.damageTraits.groupBypassesHint" }
 
-    const groups = Object.values(SYSTEM.DAMAGE_GROUPS).map((group) => {
-      const types = group.types
-        .filter((typeId) => SYSTEM.DAMAGE_TYPES[typeId])
-        .map((typeId) => {
-          const def = SYSTEM.DAMAGE_TYPES[typeId]
-          if (isReductions) {
-            const effList = this.sources.reductions[typeId] ?? []
-            const effTotal = effList.reduce((sum, e) => sum + e.value, 0)
-            const effTooltip = effList.map((e) => `${e.source} (+${e.value})`).join(", ")
-            return {
-              id: typeId,
-              label: def.label,
-              value: Number(this.draft.byType[typeId]) || 0,
-              effTotal,
-              effTooltip,
-            }
-          }
-          const effSources = this.sources[this.mode]?.[typeId] ?? []
-          const fromEffect = effSources.length > 0
-          return {
-            id: typeId,
-            label: def.label,
-            checked: this.draft.values.has(typeId) || fromEffect,
-            fromEffect,
-            effTooltip: fromEffect ? game.i18n.format("CO.damageTraits.fromEffect", { source: effSources.join(", ") }) : "",
-          }
-        })
-
-      const checkedCount = types.filter((t) => !isReductions && this.draft.values.has(t.id)).length
-      const groupBypasses = showGroupBypasses
-        ? Object.values(SYSTEM.DAMAGE_BYPASSES).map((b) => ({
-            id: b.id,
-            label: b.label,
-            checked: Boolean(this.draft.bypassesByGroup?.[group.id]?.has(b.id)),
-          }))
-        : []
+    const sections = Object.values(SYSTEM.DAMAGE_GROUPS).map((group) => {
+      const types = group.types.filter((typeId) => SYSTEM.DAMAGE_TYPES[typeId])
+      const checkedCount = isReductions ? 0 : types.filter((typeId) => this.draft.values.has(typeId)).length
       return {
         id: group.id,
         label: group.label,
-        noMaster: Boolean(group.noMaster),
-        allChecked: !group.noMaster && types.length > 0 && checkedCount === types.length,
-        indeterminate: !group.noMaster && checkedCount > 0 && checkedCount < types.length,
-        types,
-        bypasses: groupBypasses,
+        hasMaster: !isReductions && !group.noMaster,
+        allChecked: types.length > 0 && checkedCount === types.length,
+        indeterminate: checkedCount > 0 && checkedCount < types.length,
+        rows: types.map((typeId) => this._prepareRow(SYSTEM.DAMAGE_TYPES[typeId])),
+        bypasses: hasBypasses ? this._prepareBypasses(this.draft.bypassesByGroup[group.id], true) : [],
+        ...groupBypassLabels,
       }
     })
 
-    const qualities = showQualities
-      ? Object.values(SYSTEM.DAMAGE_QUALITIES).map((q) => {
-          const effSources = this.sources[this.mode]?.[q.id] ?? []
-          const fromEffect = effSources.length > 0
-          return {
-            id: q.id,
-            label: q.label,
-            checked: this.draft.values.has(q.id) || fromEffect,
-            fromEffect,
-            effTooltip: fromEffect ? game.i18n.format("CO.damageTraits.fromEffect", { source: effSources.join(", ") }) : "",
-          }
-        })
-      : []
-
-    const qualitiesBypasses = showQualitiesBypasses
-      ? Object.values(SYSTEM.DAMAGE_BYPASSES).map((b) => ({
-          id: b.id,
-          label: b.label,
-          checked: Boolean(this.draft.bypassesByGroup?.qualities?.has(b.id)),
-        }))
-      : []
-
-    const bypasses = showGlobalBypasses
-      ? Object.values(SYSTEM.DAMAGE_BYPASSES).map((b) => ({
-          id: b.id,
-          label: b.label,
-          checked: this.draft.bypasses.has(b.id),
-        }))
-      : []
+    if (isReductions) {
+      sections.unshift({
+        id: "global",
+        isGlobal: true,
+        label: "CO.damageTraits.reductions.global",
+        rows: [],
+        bypasses: this._prepareBypasses(this.draft.bypasses),
+        bypassesLabel: "CO.damageTraits.bypasses",
+        bypassesHint: "CO.damageTraits.bypassesHint",
+      })
+    } else {
+      sections.push({
+        id: "qualities",
+        label: "CO.damage.group.qualities",
+        rows: Object.values(SYSTEM.DAMAGE_QUALITIES).map((q) => this._prepareRow(q)),
+        bypasses: hasBypasses ? this._prepareBypasses(this.draft.bypassesByGroup.qualities) : [],
+        ...groupBypassLabels,
+      })
+    }
 
     return foundry.applications.handlebars.renderTemplate("systems/co2/templates/dialogs/damage-traits-dialog.hbs", {
-      mode: this.mode,
       isReductions,
-      showGlobalBypasses,
-      showGroupBypasses,
-      showQualities,
-      showQualitiesBypasses,
+      hasBypasses,
       globalDr: this.actor.system.combat?.dr?.value ?? 0,
       stackTyped: this.draft.stackTyped ?? true,
-      groups,
-      qualities,
-      qualitiesBypasses,
-      bypasses,
+      sections,
       custom: this.draft.custom,
     })
   }

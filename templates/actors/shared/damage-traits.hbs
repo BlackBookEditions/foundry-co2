@@ -15,7 +15,7 @@
                 value="{{combat.dr.base}}"
                 data-dtype="Number"
                 placeholder="0"
-                data-tooltip="{{combat.dr.tooltipBase}}"
+                data-tooltip="{{combat.dr.tooltipBase}}" data-tooltip-direction="UP"
               />
               <span class="slash">/</span>
             {{/if}}
@@ -26,13 +26,13 @@
               value="{{numberFormat combat.dr.bonuses.sheet decimals=0 sign=true}}"
               data-dtype="Number"
               placeholder="0"
-              data-tooltip="{{localize 'CO.damageTraits.reductions.global'}} ({{localize 'CO.label.long.bonus'}})"
+              data-tooltip="{{localize 'CO.damageTraits.reductions.global'}}<br />{{combat.dr.tooltipValue}}" data-tooltip-direction="UP"
             />
           </div>
         {{else if viewLimited}}
           <div class="labelled-field"><i class="fas fa-fw fa-universal-access"></i>??</div>
         {{else}}
-          <div class="labelled-field" data-tooltip="{{localize 'CO.damageTraits.reductions.global'}} : {{combat.dr.value}}<br />{{combat.dr.tooltipValue}}">
+          <div class="labelled-field" data-tooltip="{{localize 'CO.damageTraits.reductions.global'}}<br />{{combat.dr.tooltipValue}}" data-tooltip-direction="UP">
             <i class="fas fa-fw fa-universal-access"></i>
             {{combat.dr.value}}
           </div>

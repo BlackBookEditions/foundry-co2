@@ -1511,29 +1511,21 @@ a.roll-check-enricher:hover {
 .co.application.dialog.damage-traits-dialog .damage-traits-body > * {
   flex: none;
 }
-.co.application.dialog.damage-traits-dialog .global-dr-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 10px;
-  border-radius: 4px;
-  border: 1px solid rgba(128, 128, 128, 0.35);
-  background: rgba(128, 128, 128, 0.08);
-  font-size: var(--font-size-13);
-}
-.co.application.dialog.damage-traits-dialog .global-dr-banner .global-dr-value {
-  font-size: var(--font-size-16);
-}
 .co.application.dialog.damage-traits-dialog .damage-trait-group {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 4px 20px;
+  align-items: start;
+  background: rgba(128, 128, 128, 0.08);
   border: 1px solid rgba(128, 128, 128, 0.35);
   border-radius: 4px;
-  padding: 6px 10px 8px;
   margin: 0;
+  padding: 4px 10px 8px;
 }
 .co.application.dialog.damage-traits-dialog .damage-trait-group legend {
-  padding: 0 4px;
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-14);
   font-weight: bold;
+  padding: 0 4px;
 }
 .co.application.dialog.damage-traits-dialog .damage-trait-group .group-master-label {
   display: inline-flex;
@@ -1541,63 +1533,66 @@ a.roll-check-enricher:hover {
   gap: 6px;
   cursor: pointer;
 }
-.co.application.dialog.damage-traits-dialog .damage-trait-group .group-bypasses-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px dashed rgba(128, 128, 128, 0.3);
-}
-.co.application.dialog.damage-traits-dialog .damage-trait-group .group-bypasses-row .group-bypasses-label {
-  font-size: var(--font-size-11);
-  font-weight: bold;
-  opacity: 0.85;
-  white-space: nowrap;
-  padding-top: 2px;
-}
-.co.application.dialog.damage-traits-dialog .damage-trait-group .group-bypasses-row .group-bypasses-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-}
-.co.application.dialog.damage-traits-dialog .damage-trait-grid {
+.co.application.dialog.damage-traits-dialog .damage-traits-body.no-bypasses {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px 10px;
-  margin-top: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
 }
-.co.application.dialog.damage-traits-dialog .trait-checkbox-row {
-  display: inline-flex;
+.co.application.dialog.damage-traits-dialog .damage-traits-body.no-bypasses .damage-trait-group {
+  grid-template-columns: minmax(0, 1fr);
+}
+.co.application.dialog.damage-traits-dialog .damage-traits-body.no-bypasses .custom-trait-group {
+  grid-column: 1 / -1;
+}
+.co.application.dialog.damage-traits-dialog .trait-row {
+  display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: var(--font-size-12);
+  gap: 6px;
+  min-height: 28px;
+  border-bottom: 1px dotted rgba(128, 128, 128, 0.4);
   cursor: pointer;
+  font-size: var(--font-size-13);
 }
-.co.application.dialog.damage-traits-dialog .trait-checkbox-row.from-effect {
+.co.application.dialog.damage-traits-dialog .trait-row .trait-icon {
+  flex: 0 0 20px;
+  opacity: 0.8;
+  text-align: center;
+}
+.co.application.dialog.damage-traits-dialog .trait-row .trait-label {
+  flex: 1;
+  min-width: 0;
+}
+.co.application.dialog.damage-traits-dialog .trait-row .effect-bonus {
+  font-weight: bold;
+}
+.co.application.dialog.damage-traits-dialog .trait-row .global-dr-value {
+  flex: 0 0 48px;
+  font-size: var(--font-size-16);
+  text-align: center;
+}
+.co.application.dialog.damage-traits-dialog .trait-row .dm-type-input {
+  flex: 0 0 48px;
+  height: 24px;
+  text-align: center;
+  width: 48px;
+}
+.co.application.dialog.damage-traits-dialog .trait-row.from-effect {
+  cursor: default;
   opacity: 0.85;
+}
+.co.application.dialog.damage-traits-dialog div.trait-row {
   cursor: default;
 }
-.co.application.dialog.damage-traits-dialog .dm-type-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+.co.application.dialog.damage-traits-dialog .trait-bypasses-title {
   font-size: var(--font-size-12);
-}
-.co.application.dialog.damage-traits-dialog .dm-type-row .dm-type-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.co.application.dialog.damage-traits-dialog .dm-type-row .effect-bonus {
-  color: var(--co-sheet-accent-alt);
   font-weight: bold;
+  line-height: 28px;
+  opacity: 0.85;
 }
-.co.application.dialog.damage-traits-dialog .dm-type-row .dm-type-input {
-  width: 52px;
-  text-align: center;
-  flex: 0 0 52px;
+.co.application.dialog.damage-traits-dialog .trait-bypasses-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
 }
 .co.application.dialog.damage-traits-dialog .custom-trait-group {
   display: flex;
