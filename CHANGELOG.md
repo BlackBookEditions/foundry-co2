@@ -12,8 +12,9 @@
   - Quatre nouveaux modificateurs donnent ces défenses depuis un trait, un profil, un équipement ou une capacité : « Réduction des DM », « Résistance aux DM », « Immunité aux DM » et « Vulnérabilité aux DM ». Les trois derniers acceptent la cible « Tous les DM », qui vaut aussi pour des DM sans type.
   - Les états « Immunisé aux poisons » et « Immunisé aux maladies » annulent aussi les DM de ces types.
 - Cartes de dommages et de sauvegarde : les DM de chaque cible tiennent compte de ses défenses, et des badges indiquent celles qui ont joué. La RD est retranchée une seule fois du total de l'attaque, avant les résistances et les vulnérabilités (COF2 p. 219). La case RD n'est affichée que si la RD change le résultat de l'attaque.
+- Réussite critique en COF2, conforme au livre (p. 213) : les DM d'une arme sont doublés, sauf les « DM bonus », c'est-à-dire les dés ajoutés par un modificateur, une option tactique ou une composante marquée comme telle. Un sort lancé contre la DEF ajoute +1d4° au lieu d'être doublé, et un sort en test opposé ou automatique n'a pas de bonus. Auparavant, tout était doublé. Une case « Crit » par cible permet de l'appliquer ou non.
 - Règles activées par un module de contenu, dans `game.system.CONST.rules` :
-  - `cof2Critical` : sur un critique, les DM sont doublés sauf les « DM bonus », et un sort ajoute +1d4° (COF2 p. 213). Une case « Crit » par cible permet de l'appliquer ou non.
+  - `cof2Critical` : la réussite critique de COF2, décrite ci-dessus. Sans cette règle, un critique double tous les DM, comme avant.
   - `minDamageAfterDr` : une attaque qui touche inflige au moins 1 DM après la RD (COF2 p. 219). Sans cette règle, la RD peut désormais tout absorber. Dans tous les cas, une attaque dont les DM tombent à 0 ou moins à cause d'un malus inflige 1 DM (COC2 p. 114).
 - Actions d'un objet : résolutions plus lisibles.
   - Chaque résolution a son cadre et son bandeau, numéroté s'il y en a plusieurs, avec sa corbeille. L'attaque principale tient sur deux lignes. Les boutons d'ajout et les corbeilles précisent ce qu'ils ajoutent ou suppriment (action, condition, modificateur ou résolution).

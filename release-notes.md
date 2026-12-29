@@ -9,10 +9,11 @@
 
 # 3.0.0
 
-> Si vous utilisez le module COF2 Livre des règles, mettez d'abord à jour le système en 3.0.0, puis le module en 3.0.0. Les rencontres et les objets déjà présents dans votre monde ne sont pas modifiés : pour profiter de leurs types de dommages et de leurs défenses, réimportez-les depuis les compendiums.
+> **Sauvegardez votre monde avant la mise à jour.** Si vous utilisez le module COF2 Livre des règles, mettez d'abord à jour le système en 3.0.0, puis le module en 3.0.0. Les rencontres et les objets déjà présents dans votre monde ne sont pas modifiés : pour profiter de leurs types de dommages et de leurs défenses, réimportez-les depuis les compendiums.
 
 ## Améliorations
 
+- **Réussites critiques (COF2)** : elles suivent maintenant le livre (p. 213). Une arme double ses dommages, mais pas ses dés bonus. Un sort lancé contre la DEF ajoute 1d4° au lieu d'être doublé. Une case « Crit » sur la carte de dommages permet de changer ce choix pour chaque cible.
 - **Types de dommages** : les armes, les capacités et les attaques des rencontres peuvent porter un type (tranchant, feu, poison…) et des propriétés (magique, argent, fer froid…). Une même attaque peut combiner plusieurs types, par exemple une dague qui ajoute 1d6 de feu.
 - **Défenses** : les fiches de personnage et de rencontre gèrent la réduction des dommages (RD) globale ou par type, les résistances (÷2), les immunités (×0) et les vulnérabilités (×2), avec leurs exceptions (« sauf argent », « sauf magique »…). Un trait, un profil, un équipement ou une capacité peut aussi les donner. Avec le module COF2 Livre des règles, une attaque qui touche inflige toujours au moins 1 DM ; dans les autres jeux, la RD peut désormais tout absorber.
 - **Cartes de dommages et de sauvegarde** : les défenses de chaque cible sont prises en compte dans le calcul, et des badges montrent celles qui ont joué.
