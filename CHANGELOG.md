@@ -47,6 +47,8 @@
 - Action temporaire : elle s'activait même quand son lancement échouait, par exemple en fermant la fenêtre d'attaque (Bâton de druide, Attaque kamikaze…). Elle reste désormais inactive.
 - Équipement dont la catégorie martiale vient d'un module désactivé : modifier sa fiche effaçait ou remplaçait cette catégorie. Elle est désormais conservée et signalée « inconnue » dans la liste.
 - Thème sombre : les cases non cochées et les bordures des champs de saisie étaient invisibles sur les fiches et les fenêtres. Elles sont désormais visibles.
+- Fiche d'équipement : à la largeur par défaut, les libellés de « Type d'Équipement » passaient au-dessus de leurs champs et allongeaient la fiche. Ils restent désormais sur la même ligne.
+- Fiche de rencontre : la case « Est un compagnon » et son libellé étaient presque illisibles sur le fond gris. Ils sont désormais en clair.
 
 # 2.5.3
 

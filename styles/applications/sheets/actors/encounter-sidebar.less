@@ -41,6 +41,13 @@
     align-items: center;
     gap: 5px;
     margin-left: 5px;
+    color: var(--co-text-light);
+
+    // Case non cochée : son fond par défaut se confond avec le gris du bandeau
+    input[type="checkbox"]:not(:checked) {
+      --checkbox-background-color: var(--co-text-light);
+      --checkbox-font-weight: normal;
+    }
 
     .companion-icon {
       border-radius: 50%;
