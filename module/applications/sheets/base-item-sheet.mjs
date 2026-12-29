@@ -250,13 +250,16 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
       }
     }
 
-    // Résumé en français de chaque résolution, en infobulle
+    // Résumés en français, en infobulle : par résolution (bandeau) et pour toute l'action (icône de l'onglet)
     context.resolverSummaries = {}
+    context.actionTooltips = []
     for (const [actionIdx, action] of (this.document.system.actions ?? []).entries()) {
-      for (const [resolverId, resolver] of action.resolvers.entries()) {
-        const summary = resolver.getSummary({ item: this.document, action, actor: this.document.actor })
+      const summaries = action.resolvers.map((resolver) => resolver.getSummary({ item: this.document, action, actor: this.document.actor }))
+      summaries.forEach((summary, resolverId) => {
         context.resolverSummaries[`${actionIdx}-${resolverId}`] = formatSummaryTooltip([summary])
-      }
+      })
+      const label = action.label ? `<strong>${foundry.utils.escapeHTML(action.label)}</strong>` : ""
+      context.actionTooltips.push(`${label}${formatSummaryTooltip(summaries)}`)
     }
 
     if (CONFIG.debug.co2?.sheets) console.debug(Utils.log(`CoBaseItemSheet - context`), context)

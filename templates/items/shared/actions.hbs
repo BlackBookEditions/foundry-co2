@@ -6,8 +6,8 @@
 
         <nav class="sheet-tabs tabs action-tabs">
             {{#each system.actions as |action idx|}}
-            <a data-action="tab" data-group="actions" data-tab="action-{{idx}}" data-tooltip="{{action.label}}" class="{{#if (isActionSubtabActive @root.subtabs idx)}}active{{/if}}">
-                <img class="action-icon-small" src="{{action.img}}" data-tooltip="{{action.label}}" />
+            <a data-action="tab" data-group="actions" data-tab="action-{{idx}}" data-tooltip="{{lookup @root.actionTooltips idx}}" data-tooltip-class="co2-resolver-tooltip" class="{{#if (isActionSubtabActive @root.subtabs idx)}}active{{/if}}">
+                <img class="action-icon-small" src="{{action.img}}" />
             </a>
             {{/each}}
         </nav>
