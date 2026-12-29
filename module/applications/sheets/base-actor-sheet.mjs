@@ -2,6 +2,7 @@ const { sheets, ux } = foundry.applications
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { DragDrop } = foundry.applications.ux
 
+import { formatSummaryTooltip } from "../../helpers/resolver-summary.mjs"
 import { SYSTEM } from "../../config/system.mjs"
 import Utils from "../../helpers/utils.mjs"
 import { INVENTORY_SORTINGS, getInventorySorting, applyInventorySorting } from "../../helpers/inventory-sorting.mjs"
@@ -266,6 +267,8 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     context.visibleActivableActions = await this.document.getVisibleActivableActions()
     for (const action of context.visibleActivableActions) {
       action.enrichedTooltip = await enrichHTML(action.parent?.description ?? "")
+      const item = action.parent?.parent
+      action.summaryTooltip = formatSummaryTooltip(action.resolvers.map((resolver) => resolver.getSummary({ item, action, actor: this.document })))
     }
     context.actionsSorting = this.actionsSorting
     context.isActionsSortedByDefault = this.actionsSorting === "default"

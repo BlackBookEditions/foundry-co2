@@ -6,6 +6,8 @@ import { CORoll } from "../../documents/roll.mjs"
 import CoChat from "../../chat.mjs"
 import { cleanFormulaSigns } from "../../helpers/formula-signs.mjs"
 import { normalizeDamageParts } from "../../helpers/damage-rules.mjs"
+import { describeResolver } from "../../helpers/resolver-summary.mjs"
+import { resolveCriticalThreshold } from "../../helpers/critical-threshold.mjs"
 
 /**
  * Resolver
@@ -710,6 +712,43 @@ export class Resolver extends foundry.abstract.DataModel {
   get hasDamageFormulaDefined() {
     if (this.damageParts?.some((p) => p.formula && p.formula !== "" && p.formula !== "0")) return true
     return this.dmg.formula && this.dmg.formula !== "" && this.dmg.formula !== "0"
+  }
+
+  /**
+   * Résume la résolution en français, pour les infobulles. Aucun dé n'est lancé.
+   *
+   * @param {object} [options={}]
+   * @param {COItem} [options.item] L'objet propriétaire de la résolution.
+   * @param {Action} [options.action] L'action qui la porte.
+   * @param {COActor|null} [options.actor=null] L'acteur dont les valeurs complètent les formules ; sans acteur, seuls les noms sont affichés.
+   * @returns {string[]} Une phrase par ligne, vide si la résolution ne peut pas être décrite.
+   */
+  getSummary({ item, action, actor = null } = {}) {
+    const evaluate = (formula) => {
+      // Ce qui dépend de la cible n'est connu qu'au moment du jet
+      if (!actor || !formula || /@(cible|oppose|master)\b/.test(formula)) return null
+      try {
+        const value = cleanFormulaSigns(Roll.replaceFormulaData(Utils.evaluateFormulaCustomValues(actor, String(formula), item?.uuid), actor.getRollData()))
+        if (value.includes("@")) return null
+        return /^[\d\s.+\-*/()]+$/.test(value) ? String(Roll.safeEval(value)) : value
+      } catch {
+        return null
+      }
+    }
+
+    // Une formule mal saisie ne doit pas empêcher la fiche de s'ouvrir
+    try {
+      return describeResolver(this, {
+        action,
+        damageParts: this.hasDamageFormulaDefined ? this.getConfiguredDamageParts(item, action?.type).filter((part) => part.formula) : [],
+        attackType: Utils.getAttackTypeFromFormula(this.skill?.formula ?? "", action?.type),
+        critical: resolveCriticalThreshold(this.skill?.crit, actor?.system.combat?.crit?.value),
+        evaluate,
+      })
+    } catch (error) {
+      console.warn("CO2 | Résumé de la résolution impossible", error)
+      return []
+    }
   }
 
   /**

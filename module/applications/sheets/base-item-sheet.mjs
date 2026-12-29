@@ -4,6 +4,7 @@ const { DragDrop } = foundry.applications.ux
 
 import { SYSTEM } from "../../config/system.mjs"
 import Utils from "../../helpers/utils.mjs"
+import { formatSummaryTooltip } from "../../helpers/resolver-summary.mjs"
 import { Action } from "../../models/schemas/action.mjs"
 import { Condition } from "../../models/schemas/condition.mjs"
 import { Modifier } from "../../models/schemas/modifier.mjs"
@@ -246,6 +247,15 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
             context.evaluatedTargetNumbers[`${actionIdx}-${resolverId}`] = resolver.getEvaluatedTargetNumber(actor, this.document).toString()
           }
         }
+      }
+    }
+
+    // Résumé en français de chaque résolution, en infobulle
+    context.resolverSummaries = {}
+    for (const [actionIdx, action] of (this.document.system.actions ?? []).entries()) {
+      for (const [resolverId, resolver] of action.resolvers.entries()) {
+        const summary = resolver.getSummary({ item: this.document, action, actor: this.document.actor })
+        context.resolverSummaries[`${actionIdx}-${resolverId}`] = formatSummaryTooltip([summary])
       }
     }
 

@@ -1218,6 +1218,111 @@
       "attackFormula": "Formule de l'attaque",
       "damageFormula": "Formule des dommages",
       "mainDamageType": "Type des dommages principaux",
+      "summary": {
+        "sentence": "{text}.",
+        "attack": {
+          "melee": "Attaque de contact",
+          "ranged": "Attaque à distance",
+          "magical": "Attaque magique",
+          "other": "Jet d'attaque"
+        },
+        "attackAgainst": "{attack} contre {difficulty}.",
+        "attackDifficulty": "{attack}, difficulté {difficulty}.",
+        "attackOpposed": "{attack} contre {difficulty} (jet opposé).",
+        "bonusDice": "Avec un dé bonus.",
+        "malusDice": "Avec un dé malus.",
+        "critical": "Critique de {critical} à 20.",
+        "autoSuccess": "Succès automatique à partir de {threshold} sur le dé.",
+        "damage": "DM",
+        "inflicts": "Inflige {damage}.",
+        "inflictsAuto": "Inflige {damage}, sans jet d'attaque.",
+        "inflictsHalf": "Inflige {damage}, la moitié si la sauvegarde est réussie.",
+        "inflictsNoSave": "Inflige {damage}, rien si la sauvegarde est réussie.",
+        "notDoubled": "non doublés en critique",
+        "qualities": "Propriétés : {qualities}.",
+        "save": "Sauvegarde de la cible : {ability}, difficulté {difficulty}.",
+        "saveSelf": "Sauvegarde du lanceur : {ability}, difficulté {difficulty}.",
+        "heal": "Rend {formula} PV.",
+        "healCost": "Retire {formula} PV.",
+        "consumable": "Consomme une unité de l'objet.",
+        "noEffect": "Aucun effet configuré.",
+        "rank": "rang",
+        "rankList": "[{values} selon le rang]",
+        "allRank": "nombre de voies au rang {rank}",
+        "levelMod": "[{value} dès le niveau {level}]",
+        "weaponDamage": "DM de l'arme",
+        "weaponAttack": "attaque de l'arme",
+        "ofTarget": "{stat} de la cible",
+        "ofMaster": "{stat} du maître",
+        "stat": {
+          "atc": "attaque de contact",
+          "atd": "attaque à distance",
+          "atm": "attaque magique",
+          "def": "DEF",
+          "ini": "initiative",
+          "niv": "niveau",
+          "nc": "NC",
+          "malusArmure": "malus d'armure"
+        },
+        "targetStat": {
+          "agi": "l'AGI de la cible",
+          "con": "la CON de la cible",
+          "for": "la FOR de la cible",
+          "per": "la PER de la cible",
+          "cha": "le CHA de la cible",
+          "int": "l'INT de la cible",
+          "vol": "la VOL de la cible",
+          "atc": "l'attaque de contact de la cible",
+          "atd": "l'attaque à distance de la cible",
+          "atm": "l'attaque magique de la cible",
+          "def": "la DEF de la cible",
+          "ini": "l'initiative de la cible",
+          "niv": "le niveau de la cible",
+          "nc": "le NC de la cible",
+          "malusArmure": "le malus d'armure de la cible"
+        },
+        "target": {
+          "self": "Cible : le lanceur.",
+          "single": {
+            "allies": "Cible : un allié.",
+            "enemies": "Cible : un ennemi."
+          },
+          "multiple": {
+            "all": "Cibles : {number} au maximum.",
+            "allies": "Cibles : {number} alliés au maximum.",
+            "enemies": "Cibles : {number} ennemis au maximum."
+          },
+          "unlimited": {
+            "all": "Cibles : sans limite de nombre.",
+            "allies": "Cibles : alliés, sans limite de nombre.",
+            "enemies": "Cibles : ennemis, sans limite de nombre."
+          }
+        },
+        "effect": {
+          "heal": "{formula} PV rendus",
+          "perRound": "{amount} par round",
+          "modifiers": "modificateurs de l'action",
+          "marker": "effet de l'action"
+        },
+        "duration": {
+          "unlimited": "sans limite de durée",
+          "combat": "jusqu'à la fin du combat",
+          "round": "pendant {duration} rounds",
+          "roundOne": "pendant 1 round",
+          "second": "pendant {duration} secondes",
+          "secondOne": "pendant 1 seconde"
+        },
+        "when": {
+          "always": "Effet",
+          "success": "En cas de succès",
+          "successTreshold": "Si le succès dépasse la difficulté de {threshold}",
+          "attackSuccessTreshold": "En cas de succès automatique",
+          "critical": "Sur un critique",
+          "failure": "En cas d'échec",
+          "saveFailure": "Si la sauvegarde échoue",
+          "saveSuccess": "Si la sauvegarde réussit"
+        }
+      },
       "types": {
         "auto": "Attaque automatique",
         "attack": "Attaque",
@@ -1399,6 +1504,22 @@
         "physical": "Physiques",
         "elemental": "Élémentaires",
         "special": "Spéciaux"
+      },
+      "phrase": {
+        "slashing": "DM tranchants",
+        "piercing": "DM perforants",
+        "bludgeoning": "DM contondants",
+        "fire": "DM de feu",
+        "cold": "DM de froid",
+        "acid": "DM d'acide",
+        "lightning": "DM d'électricité",
+        "poison": "DM de poison",
+        "disease": "DM de maladie",
+        "sacred": "DM sacrés",
+        "necrotic": "DM nécrotiques",
+        "mental": "DM mentaux",
+        "sonic": "DM de son",
+        "falling": "DM de chute"
       },
       "inherit": "Hériter de l'objet / Aucun",
       "parts": "Composantes des dommages additionnels",

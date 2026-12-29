@@ -28,6 +28,22 @@ a.roll-check-enricher {
   max-width: 480px;
 }
 
+// Résumé en français d'une résolution
+#tooltip.co2-resolver-tooltip,
+.locked-tooltip.co2-resolver-tooltip {
+  max-width: 480px;
+  text-align: left;
+
+  p {
+    margin: 4px 0 0;
+  }
+
+  p + p {
+    border-top: 1px solid currentcolor;
+    padding-top: 4px;
+  }
+}
+
 .co {
   @import "./prose-mirror.less";
 

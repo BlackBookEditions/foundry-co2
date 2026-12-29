@@ -35,7 +35,8 @@
                                 {{#if icon.type}}data-type="{{icon.type}}"{{/if}}
                                 data-source="{{action.source}}"
                                 data-indice="{{action.indice}}"
-                                data-tooltip="{{localize icon.tooltip}}" 
+                                data-tooltip="{{#if action.summaryTooltip}}<strong>{{localize icon.tooltip}}</strong>{{action.summaryTooltip}}{{else}}{{localize icon.tooltip}}{{/if}}"
+                                data-tooltip-class="co2-resolver-tooltip"
                                 data-tooltip-direction="UP">
                                 </i>
                             </a>

@@ -7,6 +7,9 @@
       {{else}}
         {{localize "CO.resolver.title"}}
       {{/if}}
+      {{#with (lookup @root.resolverSummaries (concat idx "-" id)) as |summary|}}
+        <i class="fa-solid fa-circle-info" data-tooltip="{{summary}}" data-tooltip-class="co2-resolver-tooltip" data-tooltip-direction="UP"></i>
+      {{/with}}
     </span>
     {{#if @root.unlocked}}
       <button type="button" class="delete-resolver-btn" data-action="deleteResolver" data-tooltip="{{localize 'CO.resolver.delete'}}"><i class="fas fa-trash"></i></button>
