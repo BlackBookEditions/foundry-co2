@@ -2,9 +2,9 @@
 
 ## Améliorations
 
-- Types de dommages : une arme, une capacité, une attaque de rencontre ou un bonus aux DM porte un type (tranchant, perforant, contondant, feu, froid, acide, électricité, poison, maladie, sacré, nécrotique, mental, son, chute) et des qualités (magique, sort, argent, fer froid, béni / sacré, maléfique).
+- Types de dommages : une arme, une capacité, une attaque de rencontre ou un bonus aux DM porte un type (tranchant, perforant, contondant, feu, froid, acide, électricité, poison, maladie, sacré, nécrotique, mental, son, chute) et des qualités (magique, sort, argent, fer froid, béni / sacré, maléfique), nommées « Propriétés » dans les composantes d'une action.
   - Une action peut avoir plusieurs composantes de dommages, chacune avec sa formule, son type et ses qualités. Une composante peut être marquée « DM bonus » pour ne pas être doublée en critique.
-  - Un sort est toujours magique : il contourne « RD sauf magie ». L'inverse n'est pas vrai : une créature immunisée ou résistante aux sorts (qualité « Sort ») subit normalement les DM d'une arme magique.
+  - Un sort est toujours magique : il contourne « RD sauf magique ». L'inverse n'est pas vrai : une créature immunisée ou résistante aux sorts (qualité « Sort ») subit normalement les DM d'une arme magique.
   - Les anciens types des compendiums (`impact`, `ice`, `magic`, `putrid`) restent reconnus.
 - Défenses sur les fiches de personnage et de rencontre : RD globale et par type, résistances (÷2), immunités (×0) et vulnérabilités (×2), par type ou par qualité, avec des exceptions (« sauf argent », « sauf magique »…) pour la RD globale et par groupe de types. L'exception « Sort » limite une défense aux armes : un sort qui inflige des DM physiques la contourne. Une case indique si les RD par type se cumulent avec la RD globale (COF2 p. 219) ou non (Vampire, COF2 p. 299).
   - La RD a son propre bloc « Réduction des dommages », au-dessus des résistances, avec la valeur globale à droite du titre. Sur la fiche de personnage, seul le bonus reste à saisir : la base, toujours à 0, n'est plus affichée.
@@ -23,7 +23,9 @@
   - Fiches de personnage et de rencontre : au survol des icônes de lancement d'une action.
   - Fiche d'objet : au survol de l'icône d'une action pour toutes ses résolutions, ou de l'icône d'information d'un bandeau pour une seule.
 - Fiches de personnage et de rencontre, et « Vue actions » : la valeur courante et le maximum de la vigueur et des ressources (chance, récupération, mana) s'affichent côte à côte, à la même taille et sur la même ligne.
-- « Vue actions » d'un personnage : l'initiative est affichée entre les DM temporaires et la défense, et une infobulle nomme chaque icône.
+- « Vue actions » d'un personnage :
+  - L'initiative est affichée entre les DM temporaires et la défense, et une infobulle nomme chaque icône.
+  - Au-dessus des actions, une ligne rappelle les défenses du personnage, s'il en a : RD par type et exceptions de la RD globale, résistances, immunités et vulnérabilités. Un élément seul est nommé s'il est court (« Immun. : Poison »), sinon leur nombre est affiché (« Résist. (2) »), et l'infobulle donne le détail.
 - Récupération rapide : dépenser un dé de récupération (DR) est désormais un choix (COF2 p. 221). « Oui » dépense 1 DR et restaure des PV, « Non » recharge seulement les capacités utilisables une fois par combat, et fermer la fenêtre annule la récupération. Sans DR disponible, la récupération a lieu sans restaurer de PV, et un message l'indique.
   - API : le hook `co2.preUseRecovery` fournit une fonction `cancel()`, qu'un module appelle quand le joueur annule sa fenêtre de récupération rapide.
 

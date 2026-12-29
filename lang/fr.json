@@ -1557,6 +1557,7 @@
     "damageTraits": {
       "title": "Défenses & Traits de dommages",
       "reductions": {
+        "short": "RD",
         "label": "Réduction des dommages",
         "dialogTitle": "Configurer la Réduction des dommages (RD)",
         "global": "Réduction globale des dommages",
@@ -1566,14 +1567,17 @@
         "nonCumulativePill": "max avec RD globale"
       },
       "resistances": {
+        "short": "Résist.",
         "label": "Résistances (÷2)",
         "dialogTitle": "Configurer les Résistances aux dommages (÷2)"
       },
       "immunities": {
+        "short": "Immun.",
         "label": "Immunités (×0)",
         "dialogTitle": "Configurer les Immunités aux dommages (×0)"
       },
       "vulnerabilities": {
+        "short": "Vuln.",
         "label": "Vulnérabilités (×2)",
         "dialogTitle": "Configurer les Vulnérabilités aux dommages (×2)"
       },

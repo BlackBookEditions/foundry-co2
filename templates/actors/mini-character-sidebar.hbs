@@ -97,4 +97,13 @@
       </div>
     </div>
   </div>
+
+  {{#if defenseBadges.length}}
+  <!-- RD par type, résistances, immunités, vulnérabilités -->
+  <div class="defense-badges">
+    {{#each defenseBadges as |badge|}}
+    <span class="defense-badge" data-mode="{{badge.mode}}" data-tooltip="{{badge.tooltip}}" data-tooltip-class="co2-resolver-tooltip">{{badge.text}}</span>
+    {{/each}}
+  </div>
+  {{/if}}
 </div>

@@ -932,7 +932,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
    * Prépare les pilules affichées dans la colonne latérale pour `combat.dr` et `damageTraits`.
    * Regroupe automatiquement les groupes complets (`Tous physiques`, `Tous élémentaires`).
    *
-   * @returns {{ reductions: Array<{ text: string, fromEffect: boolean, tooltip?: string }>, traitsSummary: { hasAnyTrait: boolean, rows: Array<object> } }}
+   * @returns {{ reductions: Array<{ text: string, fromEffect: boolean, tooltip?: string, isNote?: boolean }>, traitsSummary: { hasAnyTrait: boolean, rows: Array<object> } }}
    * @private
    */
   _prepareDamageTraitsSummary() {
@@ -1016,6 +1016,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
       reductions.push({
         text: localize("CO.damageTraits.reductions.nonCumulativePill"),
         fromEffect: false,
+        isNote: true,
         tooltip: localize("CO.damageTraits.reductions.stackTypedHint"),
       })
     }

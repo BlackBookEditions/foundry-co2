@@ -3629,7 +3629,7 @@ a.roll-check-enricher:hover {
   grid-column: auto / span 6;
   background-color: var(--co-stat-defense);
   color: var(--co-text-light);
-  padding: 4px 6px;
+  padding: 4px;
   margin-top: 4px;
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row {
@@ -3648,10 +3648,6 @@ a.roll-check-enricher:hover {
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .sidebar-section-header .sidebar-label {
   margin: 2px 0;
-  font-size: var(--font-size-14);
-}
-.co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .sidebar-section-header .sidebar-label h4 {
-  font-size: var(--font-size-14);
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .dr-global {
   display: flex;
@@ -3665,9 +3661,9 @@ a.roll-check-enricher:hover {
   height: 26px;
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .dr-global .labelled-field {
-  gap: 6px;
-  min-width: 52px;
-  padding: 2px 6px;
+  gap: 4px;
+  min-width: 46px;
+  padding: 2px 4px;
 }
 .co.application.sheet.actor .window-content .sheet-sidebar .scrollable .sidebar-section.damage-traits-section .damage-trait-row .dr-global .field input {
   flex: 0 0 32px;
@@ -4180,6 +4176,25 @@ a.roll-check-enricher:hover {
 .co.application.sheet.actor.character-mini .window-content .mini-sidebar .mini-row .armor-section,
 .co.application.sheet.actor.character-mini .window-content .mini-sidebar .mini-row .dr-section {
   flex: 0 0 25%;
+}
+.co.application.sheet.actor.character-mini .window-content .mini-sidebar .defense-badges {
+  background-color: var(--co-stat-defense);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 5px 5px;
+}
+.co.application.sheet.actor.character-mini .window-content .mini-sidebar .defense-badge {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  color: var(--co-text-light);
+  cursor: help;
+  flex: 1 1 auto;
+  font-size: var(--font-size-13);
+  line-height: 1.3;
+  padding: 1px 6px;
+  text-align: center;
 }
 .co.application.sheet.actor.character-mini .window-content .mini-sidebar .labelled-field {
   background-color: var(--co-surface);

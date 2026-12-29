@@ -1,4 +1,5 @@
 import COBaseActorSheet from "./base-actor-sheet.mjs"
+import { buildDefenseBadges } from "../../helpers/defense-badges.mjs"
 
 export class COMiniCharacterSheet extends COBaseActorSheet {
   static DEFAULT_OPTIONS = {
@@ -36,6 +37,7 @@ export class COMiniCharacterSheet extends COBaseActorSheet {
   async _prepareContext() {
     const context = await super._prepareContext()
     context.isMinimized = true
+    context.defenseBadges = buildDefenseBadges({ reductions: context.damageReductionPills, rows: context.damageTraitsSummary.rows })
 
     return context
   }
