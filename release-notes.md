@@ -7,9 +7,9 @@
   Ce fichier est destiné aux joueuses et joueurs : il complète le CHANGELOG.md, qui reste le  journal exhaustif et technique.
 -->
 
-# 2.6.0
+# 3.0.0
 
-> Si vous utilisez le module COF2 Livre des règles, mettez d'abord à jour le système en 2.6.0, puis le module en 2.6.0. Les rencontres et les objets déjà présents dans votre monde ne sont pas modifiés : pour profiter de leurs types de dommages et de leurs défenses, réimportez-les depuis les compendiums.
+> Si vous utilisez le module COF2 Livre des règles, mettez d'abord à jour le système en 3.0.0, puis le module en 3.0.0. Les rencontres et les objets déjà présents dans votre monde ne sont pas modifiés : pour profiter de leurs types de dommages et de leurs défenses, réimportez-les depuis les compendiums.
 
 ## Améliorations
 
