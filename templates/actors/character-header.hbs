@@ -48,7 +48,7 @@
         <div class="ability-id draggable" data-roll-target="{{id}}" data-tooltip="{{localize (concat 'CO.abilities.long.' id)}}" data-tooltip-direction="UP">
           {{localize (concat "CO.abilities.short." id)}}
           {{#unless ../viewLimited}} 
-            {{#if ability.superior}}<i class="fas fa-asterisk"></i>{{/if}}
+            {{#if (or ability.superior ability.hasBonusDice)}}<i class="fas fa-asterisk"></i>{{/if}}
           {{/unless}}
         </div>        
         {{#if ../viewLimited}}

@@ -11,6 +11,11 @@
   - API : `actor.rollManeuver(id, options)` lance le test contre la cible sélectionnée.
 - Cartes de tchat : le jet d'initiative a une carte au style du système, sur une ligne. Avec l'initiative variable, le détail des dés se déplie au clic.
 
+## Corrections
+
+- Caractéristiques supérieures : un dé bonus donné par une capacité (Esprit supérieur…) marquait la caractéristique comme supérieure, et comptait deux fois au jet. Un dé malus (Affaibli) ne l'annulait donc pas. Il est désormais compté une fois, et noté à part (`ability.hasBonusDice`) ; l'astérisque reste affiché.
+  - Sur une rencontre, la case « supérieure » se cochait à cause de la capacité et pouvait être enregistrée ainsi. Une case déjà enregistrée par erreur est à décocher à la main.
+
 # 3.1.1
 
 ## Corrections

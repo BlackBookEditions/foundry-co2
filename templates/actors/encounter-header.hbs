@@ -46,7 +46,7 @@
             <input type="checkbox" name="system.abilities.{{id}}.superior" {{checked ability.superior}} data-tooltip="{{localize 'CO.ui.checkForSuperiorAbility'}}" >
           {{else}}
             {{#unless ../viewLimited}} 
-              {{#if ability.superior}}<i class="fas fa-asterisk"></i>{{/if}}
+              {{#if (or ability.superior ability.hasBonusDice)}}<i class="fas fa-asterisk"></i>{{/if}}
             {{/unless}}
           {{/if}}
         </div>
