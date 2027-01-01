@@ -22,9 +22,11 @@ export default class OpposedRollHandler {
     let tooltipStr
     let skillUsed = null
     let flavor = null
+    // Défense partielle ou totale de la cible. Opposer la DEF elle-même ne l'ajoute pas : elle la contient déjà.
+    const stanceBonus = abilityId === "def" ? 0 : targetActor.opposedDefenseBonus
 
     if (isSkillRoll) {
-      const targetRollSkill = await targetActor.rollSkill(abilityId, { difficulty: attackerRoll.total, showResult: false, showOppositeRoll: false })
+      const targetRollSkill = await targetActor.rollSkill(abilityId, { difficulty: attackerRoll.total, bonus: stanceBonus, showResult: false, showOppositeRoll: false })
       if (!targetRollSkill) return null
       roll = targetRollSkill.roll
       resultAnalysis = CORoll.analyseRollResult(roll)
@@ -52,7 +54,7 @@ export default class OpposedRollHandler {
           if (totalDices < 0) dice = "2d20kl"
         }
       }
-      const formula = value ? `${dice} + ${value}` : dice
+      const formula = [dice, value, stanceBonus].filter(Boolean).join(" + ")
       roll = await new Roll(formula, {}, { critical }).roll()
       resultAnalysis = CORoll.analyseRollResult(roll)
       resultStr = roll.result

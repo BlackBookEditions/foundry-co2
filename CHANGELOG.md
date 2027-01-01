@@ -1,3 +1,9 @@
+# 3.1.1
+
+## Corrections
+
+- Défenses partielle et totale : leur bonus (+3 ou +5) s'ajoute aussi aux tests opposés que la cible fait pour résister à une attaque ou à un effet, comme le prévoit le livre (COF2 p. 216). Auparavant, il ne comptait que pour la DEF. Pour un test de caractéristique, il est prérempli dans le champ Bonus de la fenêtre du jet.
+
 # 3.1.0
 
 ## Améliorations

@@ -14,6 +14,7 @@ import { computeEffectiveDamage, normalizeDamageParts } from "../helpers/damage-
 import { formatDamageParts } from "../helpers/damage-parts-display.mjs"
 import { describeFormula } from "../helpers/resolver-summary.mjs"
 import { getWeaponChoices } from "../helpers/weapon-damage.mjs"
+import { getStanceOpposedBonus } from "../helpers/defense-stances.mjs"
 
 /**
  * @class COActor
@@ -513,6 +514,14 @@ export default class COActor extends Actor {
 
     ui.notifications.warn(game.i18n.localize("CO.notif.cantUseAllDef"))
     return false
+  }
+
+  /**
+   * Bonus aux tests opposés faits pour résister à une attaque ou à un effet, donné par la posture défensive active.
+   * @type {number}
+   */
+  get opposedDefenseBonus() {
+    return getStanceOpposedBonus(game.system.CONST.defenseStances, CONFIG.statusEffects, (id) => this.hasEffect(id))
   }
 
   get isWeakened() {

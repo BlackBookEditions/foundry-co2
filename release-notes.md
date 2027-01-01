@@ -7,6 +7,12 @@
   Ce fichier est destiné aux joueuses et joueurs : il complète le CHANGELOG.md, qui reste le  journal exhaustif et technique.
 -->
 
+# 3.1.1
+
+## Corrections
+
+- **Défenses partielle et totale** : leur bonus de +3 ou +5 compte maintenant aussi quand vous répondez à un test opposé, en plus de la DEF.
+
 # 3.1.0
 
 > Si vous utilisez le module COF2 Livre des règles, mettez aussi le module à jour en 3.1.0 : 35 capacités (Arc de feu, Foudre, Mur acide…), six prétirés et trois adversaires y reçoivent leurs types de dommages. Les capacités et les rencontres déjà présentes dans votre monde ne sont pas modifiées : réimportez-les depuis les compendiums.
