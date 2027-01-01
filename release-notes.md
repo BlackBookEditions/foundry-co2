@@ -16,12 +16,17 @@
 - **Manœuvres de combat** : Distraire, Gêner, Repousser, Bloquer, Désarmer, Aveugler, Renverser et Étourdir se lancent depuis la fiche ou le token (icône de poing). Ciblez un adversaire, choisissez la manœuvre : le total est calculé et détaillé, taille et répétitions comprises. La cible répond par un test opposé, puis l'effet s'applique depuis le message.
 - **Dans la barre de raccourcis** : glissez l'icône de poing depuis la fiche pour créer une macro. Elle ouvre les manœuvres du token sélectionné.
 - **Jet opposé** : une fenêtre permet d'ajouter un bonus ou un malus, ou de changer le dé, quand la cible résiste avec une attaque. Maj + clic lance le jet sans fenêtre.
+- **Dés visibles au survol** : sur un message d'attaque, passez la souris sur un résultat pour voir les dés tirés, celui qui est gardé et la formule.
+- **Initiative** : son message de tchat a le même style que les autres et tient sur une ligne.
 - **Guerrier** : le dé bonus de la capacité Manoeuvre s'applique tout seul. Sur un personnage existant, reprenez la capacité depuis le compendium.
 
 ## Corrections
 
 - **Messages de tchat** : les couleurs restent lisibles quand les applications et l'interface de Foundry n'ont pas le même thème (clair et sombre).
 - **Barre de raccourcis** : vous pouvez de nouveau y glisser un élément dont la macro existe déjà.
+- **Rencontres en test opposé** : une rencontre qui résiste avec une attaque au contact ou à distance utilise enfin son score, au lieu de lancer 1d20 sans bonus.
+- **Dé bonus d'une capacité** (Esprit supérieur…) : il ne compte plus deux fois. Un dé malus, comme celui de l'état Affaibli, l'annule donc bien. Si une caractéristique de rencontre est cochée « supérieure » à tort, décochez-la.
+- **Bouton « Appliquer les effets »** : il ne s'affiche plus quand aucune cible ne doit subir l'effet.
 
 # 3.1.1
 
