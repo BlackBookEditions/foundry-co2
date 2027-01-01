@@ -1,8 +1,15 @@
 # 3.1.0
 
+## Améliorations
+
+- Capacités qui reprennent l'arme équipée (`@arme.dmg`, `@arme.skill`) : avec plusieurs armes équipées, une fenêtre demande laquelle utiliser au lancement. Auparavant, c'était toujours la première de la liste.
+  - Seules les armes du même type que l'action (contact ou à distance) sont proposées, s'il y en a. Une arme qui a les deux attaques, comme la lance, utilise celle qui convient.
+  - Rien n'est demandé s'il ne reste qu'une arme, ou si les armes donnent le même jet. Fermer la fenêtre annule l'action, sans dépenser de charge ni de mana.
+  - Résumé d'une action en infobulle : ce qui dépend du choix de l'arme (bonus d'attaque, valeur, type et propriétés des DM) n'est pas affiché.
+
 ## Corrections
 
-- Capacités qui reprennent les dommages de l'arme (`@arme.dmg`) : leurs DM ont désormais le type et les propriétés (magique, argent, fer froid…) de la première arme équipée, et sont contondants à mains nues. Auparavant, une Attaque puissante portée avec une arme magique ne contournait pas « RD sauf magique ». Un type choisi sur la capacité reste prioritaire.
+- Capacités qui reprennent les dommages de l'arme (`@arme.dmg`) : leurs DM ont désormais le type et les propriétés (magique, argent, fer froid…) de l'arme équipée, et sont contondants à mains nues. Auparavant, une Attaque puissante portée avec une arme magique ne contournait pas « RD sauf magique ». Un type choisi sur la capacité reste prioritaire.
   - Les DM d'un effet supplémentaire qui reprend `@arme.dmg` (Frappe du justicier) ont le type de l'arme, mais pas ses propriétés : un effet ne peut pas en porter.
   - Les capacités déjà présentes sur les personnages en profitent sans réimportation.
 

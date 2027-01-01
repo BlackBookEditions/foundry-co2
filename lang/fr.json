@@ -1059,6 +1059,10 @@
       },
       "spendLuckyPoint": "Utiliser un point de chance",
       "acceptResult": "Accepter le résultat",
+      "weaponChoice": {
+        "title": "{name} : choix de l'arme",
+        "content": "Avec quelle arme ?"
+      },
       "fastRest": {
         "title": "Récupération rapide",
         "content": "<p>Souhaitez-vous dépenser 1 dé de récupération (DR) pour restaurer des PV ?</p><p>Si vous répondez Non, vos capacités utilisables une fois par combat sont tout de même rechargées. Fermez la fenêtre pour annuler la récupération.</p>"

@@ -11,6 +11,10 @@
 
 > Si vous utilisez le module COF2 Livre des règles, mettez aussi le module à jour en 3.1.0 : 35 capacités (Arc de feu, Foudre, Mur acide…), six prétirés et trois adversaires y reçoivent leurs types de dommages. Les capacités et les rencontres déjà présentes dans votre monde ne sont pas modifiées : réimportez-les depuis les compendiums.
 
+## Améliorations
+
+- **Plusieurs armes en main** : au lancement d'une capacité qui utilise votre arme (Attaque puissante, Maître du poison, Tireur d'élite…), une fenêtre vous demande laquelle prendre, s'il y a un doute. Une capacité de contact ne propose que les armes de contact, et une capacité à distance que les armes à distance.
+
 ## Corrections
 
 - **Capacités utilisant votre arme** (Attaque puissante, Charge, Châtiment divin…) : leurs dommages ont maintenant le type et les propriétés de l'arme équipée. Avec une arme magique, elles contournent donc une « RD sauf magique », comme une attaque normale. Il n'y a rien à modifier sur vos personnages.

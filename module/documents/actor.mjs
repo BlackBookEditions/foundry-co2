@@ -12,6 +12,8 @@ import { playItemCardAnimation } from "../helpers/automated-animations.mjs"
 import { fillStack, hasStackRoom } from "../helpers/stacks.mjs"
 import { computeEffectiveDamage, normalizeDamageParts } from "../helpers/damage-rules.mjs"
 import { formatDamageParts } from "../helpers/damage-parts-display.mjs"
+import { describeFormula } from "../helpers/resolver-summary.mjs"
+import { getWeaponChoices } from "../helpers/weapon-damage.mjs"
 
 /**
  * @class COActor
@@ -828,6 +830,39 @@ export default class COActor extends Actor {
   }
 
   /**
+   * Remplace `@arme.dmg` et `@arme.skill` par les valeurs de l'arme équipée dans les résolutions d'une action.
+   * Si plusieurs armes donnent des jets différents, le joueur choisit : une seule fois pour toute l'action.
+   *
+   * @param {Resolver[]} resolvers Résolutions à lancer.
+   * @param {COItem} item Objet qui porte l'action.
+   * @param {Action} action L'action.
+   * @returns {Promise<Resolver[]|null>} Les résolutions à lancer, ou `null` si le choix a été annulé.
+   */
+  async _applyWeaponChoice(resolvers, item, action) {
+    if (!resolvers.some((resolver) => resolver.usesWeapon)) return resolvers
+
+    const choices = getWeaponChoices(this, action.type)
+    let index = 0
+    if (choices.length > 1) {
+      const answer = await foundry.applications.api.DialogV2.wait({
+        window: { title: game.i18n.format("CO.dialogs.weaponChoice.title", { name: action.label || item.name }) },
+        content: `<p>${game.i18n.localize("CO.dialogs.weaponChoice.content")}</p>`,
+        buttons: choices.map((choice, i) => ({
+          action: String(i),
+          label: `${choice.name} (${describeFormula(choice.damage)})`,
+          default: i === 0,
+          callback: () => i,
+        })),
+        rejectClose: false,
+        modal: true,
+      })
+      if (!Number.isInteger(answer)) return null
+      index = answer
+    }
+    return resolvers.map((resolver) => (resolver.usesWeapon ? resolver.withWeapon(choices[index], item) : resolver))
+  }
+
+  /**
    * Active ou désactive une action
    * @param {*} state true to enable the action, false to disable the action
    * @param {*} source uuid of the embedded item which is the source of the action
@@ -921,8 +956,9 @@ export default class COActor extends Actor {
         let resolvers = Object.values(action.resolvers)
           .filter((r) => r.type !== SYSTEM.RESOLVER_TYPE.buffDebuff.id || r.additionalEffect.active)
           .map((r) => foundry.utils.deepClone(r))
-        // Résolution de tous les resolvers avant de continuer
-        results = await Promise.all(resolvers.map((resolver) => resolver.resolve(this, item, action, type)))
+        resolvers = await this._applyWeaponChoice(resolvers, item, action)
+        // Résolution de tous les resolvers avant de continuer, sauf si le choix de l'arme a été annulé
+        results = resolvers ? await Promise.all(resolvers.map((resolver) => resolver.resolve(this, item, action, type))) : [false]
         // Si tous les resolvers ont réussi
         allResolversTrue = results.length > 0 && results.every((result) => result === true)
       }
@@ -939,8 +975,9 @@ export default class COActor extends Actor {
 
       // Recherche des resolvers de l'action
       let resolvers = Object.values(action.resolvers).map((r) => foundry.utils.deepClone(r))
-      // Résolution de tous les resolvers avant de continuer
-      results = await Promise.all(resolvers.map((resolver) => resolver.resolve(this, item, action, type)))
+      resolvers = await this._applyWeaponChoice(resolvers, item, action)
+      // Résolution de tous les resolvers avant de continuer, sauf si le choix de l'arme a été annulé
+      results = resolvers ? await Promise.all(resolvers.map((resolver) => resolver.resolve(this, item, action, type))) : [false]
       // Si tous les resolvers ont réussi
       allResolversTrue = results.length > 0 && results.every((result) => result === true)
     }

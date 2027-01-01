@@ -6,7 +6,7 @@ import { CORoll } from "../../documents/roll.mjs"
 import CoChat from "../../chat.mjs"
 import { cleanFormulaSigns } from "../../helpers/formula-signs.mjs"
 import { normalizeDamageParts } from "../../helpers/damage-rules.mjs"
-import { getWeaponDamageTraits } from "../../helpers/weapon-damage.mjs"
+import { applyWeaponToResolver, getCommonWeaponTraits, getWeaponChoices, replaceWeaponFormula, usesWeapon } from "../../helpers/weapon-damage.mjs"
 import { describeResolver } from "../../helpers/resolver-summary.mjs"
 import { resolveCriticalThreshold } from "../../helpers/critical-threshold.mjs"
 
@@ -699,7 +699,7 @@ export class Resolver extends foundry.abstract.DataModel {
       modifiers,
       formula: evaluatedFormula,
       formulaType: this.additionalEffect.formulaType,
-      elementType: this.getEffectElementType(actor),
+      elementType: this.additionalEffect.elementType,
       slug: effectName.slugify(),
     })
 
@@ -707,13 +707,25 @@ export class Resolver extends foundry.abstract.DataModel {
   }
 
   /**
-   * Type des DM de l'effet supplémentaire : celui configuré ou, pour une formule avec `@arme.dmg`, celui de l'arme équipée.
-   *
-   * @param {COActor|null} actor Acteur qui effectue l'action.
-   * @returns {string}
+   * La résolution reprend-elle une valeur de l'arme équipée (`@arme.dmg`, `@arme.skill`) ?
+   * @returns {boolean}
    */
-  getEffectElementType(actor) {
-    return this.additionalEffect.elementType || getWeaponDamageTraits(actor, this.additionalEffect.formula).damageType
+  get usesWeapon() {
+    const formulas = [this.skill?.formula, this.skill?.difficulty, this.dmg?.formula, ...(this.damageParts ?? []).map((part) => part.formula)]
+    if (this.additionalEffect.active) formulas.push(this.additionalEffect.formula)
+    return formulas.some(usesWeapon)
+  }
+
+  /**
+   * Copie de la résolution avec les valeurs d'une arme à la place de `@arme.dmg` et `@arme.skill`.
+   *
+   * @param {import("../../helpers/weapon-damage.mjs").WeaponChoice} weapon Arme choisie.
+   * @param {COItem|null} [item=null] L'objet propriétaire du resolver.
+   * @returns {Resolver}
+   */
+  withWeapon(weapon, item = null) {
+    const data = applyWeaponToResolver(this.toObject(), weapon, item?.system?.damagetype)
+    return new this.constructor(data, { parent: this.parent, strict: false })
   }
 
   get hasAdditionalEffect() {
@@ -735,11 +747,15 @@ export class Resolver extends foundry.abstract.DataModel {
    * @returns {string[]} Une phrase par ligne, vide si la résolution ne peut pas être décrite.
    */
   getSummary({ item, action, actor = null } = {}) {
+    // Plusieurs armes possibles : ce qui dépend de l'arme choisie au lancement n'est pas affiché
+    const weapon = getCommonWeaponTraits(this.usesWeapon ? getWeaponChoices(actor, action?.type) : [])
     const evaluate = (formula) => {
       // Ce qui dépend de la cible n'est connu qu'au moment du jet
       if (!actor || !formula || /@(cible|oppose|master)\b/.test(formula)) return null
+      const weaponFormula = replaceWeaponFormula(String(formula), weapon)
+      if (weaponFormula === null) return null
       try {
-        const value = cleanFormulaSigns(Roll.replaceFormulaData(Utils.evaluateFormulaCustomValues(actor, String(formula), item?.uuid), actor.getRollData()))
+        const value = cleanFormulaSigns(Roll.replaceFormulaData(Utils.evaluateFormulaCustomValues(actor, weaponFormula, item?.uuid), actor.getRollData()))
         if (value.includes("@")) return null
         return /^[\d\s.+\-*/()]+$/.test(value) ? String(Roll.safeEval(value)) : value
       } catch {
@@ -751,8 +767,8 @@ export class Resolver extends foundry.abstract.DataModel {
     try {
       return describeResolver(this, {
         action,
-        damageParts: this.hasDamageFormulaDefined ? this.getConfiguredDamageParts(item, action?.type).filter((part) => part.formula) : [],
-        effectElementType: this.getEffectElementType(actor),
+        damageParts: this.hasDamageFormulaDefined ? this.getConfiguredDamageParts(item, action?.type, weapon).filter((part) => part.formula) : [],
+        effectElementType: this.additionalEffect.elementType || (usesWeapon(this.additionalEffect.formula) ? weapon.damageType : ""),
         attackType: Utils.getAttackTypeFromFormula(this.skill?.formula ?? "", action?.type),
         critical: resolveCriticalThreshold(this.skill?.crit, actor?.system.combat?.crit?.value),
         evaluate,
@@ -766,41 +782,43 @@ export class Resolver extends foundry.abstract.DataModel {
   /**
    * Retourne les composantes de dommages configurées sur ce resolver, avec repli sur
    * `dmg.formula` / `dmg.type` et sur `item.system.damagetype` / `item.system.damageQualities`.
-   * Une formule avec `@arme.dmg` reprend les qualités de l'arme équipée, et son type si aucun n'est configuré.
+   * Au lancement, l'arme choisie a déjà remplacé `@arme.dmg` (cf. `withWeapon`) ; pour un résumé, son type et ses qualités sont donnés par `weapon`.
    *
    * @param {COItem|null} [item=null] L'objet propriétaire du resolver.
    * @param {string} [actionType=""] Type de l'action : un sort est toujours magique (« RD X sauf magie », COF2 p. 219).
+   * @param {{ damageType: string|null, qualities: string[]|null }|null} [weapon=null] Type et qualités des composantes qui reprennent l'arme.
    * @returns {Array<{ label: string, formula: string, total: number, damageType: string, qualities: string[], isBonusDice: boolean }>}
    */
-  getConfiguredDamageParts(item = null, actionType = "") {
+  getConfiguredDamageParts(item = null, actionType = "", weapon = null) {
     const itemType = item?.system?.damagetype ?? ""
     const itemQualities = item?.system?.damageQualities ? [...item.system.damageQualities] : []
     const isSpell = item?.system?.isSpell || actionType === SYSTEM.ACTION_TYPES.spell.id || actionType === SYSTEM.ACTION_TYPES.magical.id
     // La qualité « sort » vaut aussi « magique » pour les défenses (cf. DEFAULT_IMPLIED_QUALITIES)
     if (isSpell && !itemQualities.includes("spell")) itemQualities.push("spell")
 
+    const weaponType = (formula) => (usesWeapon(formula) && weapon?.damageType) || ""
+    const weaponQualities = (formula) => (usesWeapon(formula) && weapon?.qualities) || []
+
     const parts = []
     if (this.dmg?.formula && this.dmg.formula !== "0") {
-      const weapon = getWeaponDamageTraits(item?.actor, this.dmg.formula)
       parts.push({
         label: item?.name || "",
         formula: this.dmg.formula,
         total: 0,
-        damageType: this.dmg.type || itemType || weapon.damageType,
-        qualities: [...new Set([...(this.dmg.qualities ?? []), ...itemQualities, ...weapon.qualities])],
+        damageType: this.dmg.type || itemType || weaponType(this.dmg.formula),
+        qualities: [...new Set([...(this.dmg.qualities ?? []), ...itemQualities, ...weaponQualities(this.dmg.formula)])],
         isBonusDice: false,
       })
     }
 
     for (const part of this.damageParts ?? []) {
       if (!part?.formula || part.formula === "0") continue
-      const weapon = getWeaponDamageTraits(item?.actor, part.formula)
       parts.push({
         label: part.label || item?.name || "",
         formula: part.formula,
         total: 0,
-        damageType: part.damageType || itemType || weapon.damageType,
-        qualities: [...new Set([...(part.qualities ?? []), ...itemQualities, ...weapon.qualities])],
+        damageType: part.damageType || itemType || weaponType(part.formula),
+        qualities: [...new Set([...(part.qualities ?? []), ...itemQualities, ...weaponQualities(part.formula)])],
         isBonusDice: Boolean(part.isBonusDice),
       })
     }
