@@ -6,6 +6,7 @@ import { CORoll } from "../../documents/roll.mjs"
 import CoChat from "../../chat.mjs"
 import { cleanFormulaSigns } from "../../helpers/formula-signs.mjs"
 import { normalizeDamageParts } from "../../helpers/damage-rules.mjs"
+import { getWeaponDamageTraits } from "../../helpers/weapon-damage.mjs"
 import { describeResolver } from "../../helpers/resolver-summary.mjs"
 import { resolveCriticalThreshold } from "../../helpers/critical-threshold.mjs"
 
@@ -698,11 +699,21 @@ export class Resolver extends foundry.abstract.DataModel {
       modifiers,
       formula: evaluatedFormula,
       formulaType: this.additionalEffect.formulaType,
-      elementType: this.additionalEffect.elementType,
+      elementType: this.getEffectElementType(actor),
       slug: effectName.slugify(),
     })
 
     return ce
+  }
+
+  /**
+   * Type des DM de l'effet supplémentaire : celui configuré ou, pour une formule avec `@arme.dmg`, celui de l'arme équipée.
+   *
+   * @param {COActor|null} actor Acteur qui effectue l'action.
+   * @returns {string}
+   */
+  getEffectElementType(actor) {
+    return this.additionalEffect.elementType || getWeaponDamageTraits(actor, this.additionalEffect.formula).damageType
   }
 
   get hasAdditionalEffect() {
@@ -741,6 +752,7 @@ export class Resolver extends foundry.abstract.DataModel {
       return describeResolver(this, {
         action,
         damageParts: this.hasDamageFormulaDefined ? this.getConfiguredDamageParts(item, action?.type).filter((part) => part.formula) : [],
+        effectElementType: this.getEffectElementType(actor),
         attackType: Utils.getAttackTypeFromFormula(this.skill?.formula ?? "", action?.type),
         critical: resolveCriticalThreshold(this.skill?.crit, actor?.system.combat?.crit?.value),
         evaluate,
@@ -754,6 +766,7 @@ export class Resolver extends foundry.abstract.DataModel {
   /**
    * Retourne les composantes de dommages configurées sur ce resolver, avec repli sur
    * `dmg.formula` / `dmg.type` et sur `item.system.damagetype` / `item.system.damageQualities`.
+   * Une formule avec `@arme.dmg` reprend les qualités de l'arme équipée, et son type si aucun n'est configuré.
    *
    * @param {COItem|null} [item=null] L'objet propriétaire du resolver.
    * @param {string} [actionType=""] Type de l'action : un sort est toujours magique (« RD X sauf magie », COF2 p. 219).
@@ -768,24 +781,26 @@ export class Resolver extends foundry.abstract.DataModel {
 
     const parts = []
     if (this.dmg?.formula && this.dmg.formula !== "0") {
+      const weapon = getWeaponDamageTraits(item?.actor, this.dmg.formula)
       parts.push({
         label: item?.name || "",
         formula: this.dmg.formula,
         total: 0,
-        damageType: this.dmg.type || itemType,
-        qualities: [...new Set([...(this.dmg.qualities ?? []), ...itemQualities])],
+        damageType: this.dmg.type || itemType || weapon.damageType,
+        qualities: [...new Set([...(this.dmg.qualities ?? []), ...itemQualities, ...weapon.qualities])],
         isBonusDice: false,
       })
     }
 
     for (const part of this.damageParts ?? []) {
       if (!part?.formula || part.formula === "0") continue
+      const weapon = getWeaponDamageTraits(item?.actor, part.formula)
       parts.push({
         label: part.label || item?.name || "",
         formula: part.formula,
         total: 0,
-        damageType: part.damageType || itemType,
-        qualities: [...new Set([...(part.qualities ?? []), ...itemQualities])],
+        damageType: part.damageType || itemType || weapon.damageType,
+        qualities: [...new Set([...(part.qualities ?? []), ...itemQualities, ...weapon.qualities])],
         isBonusDice: Boolean(part.isBonusDice),
       })
     }

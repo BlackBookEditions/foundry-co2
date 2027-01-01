@@ -150,10 +150,11 @@ function describeTarget({ type, scope, number }, evaluate) {
  * @param {object} resolver La résolution.
  * @param {object} action L'action.
  * @param {(formula: string) => string|null} evaluate Valeur d'une formule pour l'acteur.
+ * @param {string} elementType Type des DM de l'effet.
  * @returns {string} Chaîne vide si aucun effet ne peut être posé.
  */
-function describeEffect(resolver, action, evaluate) {
-  const { active, applyOn, statuses, formula, formulaType, elementType, unit, duration, successThreshold } = resolver.additionalEffect
+function describeEffect(resolver, action, evaluate, elementType) {
+  const { active, applyOn, statuses, formula, formulaType, unit, duration, successThreshold } = resolver.additionalEffect
   if (!active) return ""
   // Ces types ne posent l'effet que s'il s'applique toujours
   const { auto, heal, buffDebuff } = SYSTEM.RESOLVER_TYPE
@@ -192,12 +193,13 @@ function describeEffect(resolver, action, evaluate) {
  * @param {object} [options={}]
  * @param {object} [options.action] L'action qui la porte.
  * @param {Array<object>} [options.damageParts=[]] Composantes de dommages (`Resolver.getConfiguredDamageParts`).
+ * @param {string} [options.effectElementType] Type des DM de l'effet supplémentaire, par défaut celui de la résolution.
  * @param {string} [options.attackType] Type d'attaque (`Utils.getAttackTypeFromFormula`).
  * @param {number} [options.critical=20] Seuil de critique.
  * @param {(formula: string) => string|null} [options.evaluate] Valeur d'une formule pour l'acteur, `null` si elle n'est pas calculable.
  * @returns {string[]}
  */
-export function describeResolver(resolver, { action, damageParts = [], attackType, critical = 20, evaluate = () => null } = {}) {
+export function describeResolver(resolver, { action, damageParts = [], effectElementType, attackType, critical = 20, evaluate = () => null } = {}) {
   const { attack, auto, heal, save, consumable, buffDebuff } = SYSTEM.RESOLVER_TYPE
   if (resolver.type === consumable.id) return [localize("consumable")]
 
@@ -224,7 +226,7 @@ export function describeResolver(resolver, { action, damageParts = [], attackTyp
   }
   if (damage && qualities) lines.push(format("qualities", { qualities }))
 
-  const effect = describeEffect(resolver, action, evaluate)
+  const effect = describeEffect(resolver, action, evaluate, effectElementType ?? resolver.additionalEffect?.elementType)
   if (effect) lines.push(effect)
   else if (resolver.type === buffDebuff.id) lines.push(localize("noEffect"))
 

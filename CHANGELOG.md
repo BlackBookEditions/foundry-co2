@@ -1,3 +1,11 @@
+# 3.1.0
+
+## Corrections
+
+- Capacités qui reprennent les dommages de l'arme (`@arme.dmg`) : leurs DM ont désormais le type et les propriétés (magique, argent, fer froid…) de la première arme équipée, et sont contondants à mains nues. Auparavant, une Attaque puissante portée avec une arme magique ne contournait pas « RD sauf magique ». Un type choisi sur la capacité reste prioritaire.
+  - Les DM d'un effet supplémentaire qui reprend `@arme.dmg` (Frappe du justicier) ont le type de l'arme, mais pas ses propriétés : un effet ne peut pas en porter.
+  - Les capacités déjà présentes sur les personnages en profitent sans réimportation.
+
 # 3.0.0
 
 ## Améliorations
