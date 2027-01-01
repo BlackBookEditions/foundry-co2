@@ -2,6 +2,7 @@ const { sheets, ux } = foundry.applications
 const { HandlebarsApplicationMixin } = foundry.applications.api
 const { DragDrop } = foundry.applications.ux
 
+import COManeuverWindow from "../maneuver-window.mjs"
 import { formatSummaryTooltip } from "../../helpers/resolver-summary.mjs"
 import { SYSTEM } from "../../config/system.mjs"
 import Utils from "../../helpers/utils.mjs"
@@ -35,6 +36,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
       activateDef: COBaseActorSheet.#onActivateDef,
       deactivateDef: COBaseActorSheet.#onDeactivateDef,
       useRest: COBaseActorSheet.#onUseRest,
+      openManeuvers: COBaseActorSheet.#onOpenManeuvers,
       toggleSection: COBaseActorSheet.#onSectionToggle,
       sendToChat: COBaseActorSheet.#onSendToChat,
       createItem: COBaseActorSheet.#onCreateItem,
@@ -287,6 +289,10 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
 
     // Postures défensives : boutons de la barre d'outils, apportés par un module de contenu
     context.defenseStances = game.system.CONST.defenseStances.map((stance) => ({ ...stance, active: this.actor.hasEffect(stance.id) }))
+
+    // Manœuvres de combat : un seul bouton, si un module de contenu en déclare
+    context.hasManeuvers = COManeuverWindow.isAvailable
+    context.maneuverIcon = COManeuverWindow.ICON
 
     // Actions de repos : boutons de la barre d'outils, apportés par un module de contenu
     context.restActions = game.system.CONST.restActions
@@ -876,6 +882,13 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     if (!this.isEditable) return
     const rest = game.system.CONST.restActions.find((action) => action.id === target.dataset.rest)
     if (rest) return rest.handler(this.document)
+  }
+
+  /** Ouvre la fenêtre des manœuvres de combat. */
+  static #onOpenManeuvers() {
+    // Vérification du droit Owner
+    if (!this.isEditable) return
+    COManeuverWindow.open(this.actor)
   }
 
   async _handleDef(effect, state) {

@@ -61,6 +61,8 @@ export class Modifier extends foundry.abstract.DataModel {
     if (item) {
       name = item.name
     }
+    // Modificateur d'un effet temporaire sans objet à l'origine (manœuvre de combat)
+    else if (this.parent?.statuses && this.parent.name) name = this.parent.name
     let value = this.evaluate(actor, withDiceValue)
     return Utils.getTooltip(name, value)
   }

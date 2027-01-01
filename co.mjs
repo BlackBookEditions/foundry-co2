@@ -93,6 +93,9 @@ Hooks.once("init", async function () {
   CONFIG.queries["co2.actorDamage"] = documents.COActor._handleQueryDamage
   CONFIG.queries["co2.actorDamageSingleTarget"] = documents.COActor._handleQueryDamageSingleTarget
 
+  CONFIG.queries["co2.recordManeuverAttempt"] = helpers.ManeuverHandler._handleQueryRecordAttempt
+  CONFIG.queries["co2.endManeuverEffect"] = helpers.ManeuverHandler._handleQueryEndEffect
+
   helpers.registerHandlebarsHelpers()
   helpers.registerSystemSettings()
   helpers.setupTextEnrichers()
@@ -189,6 +192,7 @@ Hooks.on("renderChatMessageHTML", applications.hooks.renderChatMessageHTML)
 Hooks.on("createActor", applications.hooks.createActor)
 Hooks.on("updateActor", applications.hooks.updateActor)
 Hooks.on("hotbarDrop", applications.hooks.hotbarDrop)
+Hooks.on("renderTokenHUD", applications.hooks.renderTokenHUD)
 Hooks.on("co2.companionMasterDeleted", applications.hooks.companionMasterDeleted)
 
 /**

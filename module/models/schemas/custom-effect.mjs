@@ -57,7 +57,9 @@ export default class CustomEffectData extends foundry.abstract.DataModel {
       if (this.statuses && this.statuses.length > 0) {
         tip += "Statuts : "
         for (let i = 0; i < this.statuses.length; i++) {
-          tip += `${game.i18n.localize(`CO.customStatus.${this.statuses[i]}`)} `
+          // Un état peut venir d'un module de contenu : son nom est celui de sa déclaration
+          const status = CONFIG.statusEffects.find(({ id }) => id === this.statuses[i])
+          tip += `${game.i18n.localize(status?.name ?? `CO.customStatus.${this.statuses[i]}`)} `
         }
       }
       if (this.modifiers && this.modifiers.length > 0) {
@@ -121,7 +123,8 @@ export default class CustomEffectData extends foundry.abstract.DataModel {
         const tokenId = parts[3]
         actor = fromUuidSync(`Scene.${primaryId}.Token.${tokenId}`).actor
       }
-      item = actor.items.get(id)
+      // Une manœuvre de combat a pour source l'acteur lui-même : aucun item
+      item = actor?.items.get(id)
     }
     return { actor, item }
   }

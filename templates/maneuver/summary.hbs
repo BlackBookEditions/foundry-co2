@@ -1,0 +1,18 @@
+<section class="maneuver-summary">
+  {{#if description}}<p class="maneuver-description">{{localize description}}</p>{{/if}}
+  <dl>
+    {{#each rows as |row|}}
+      <div><dt>{{localize row.label}}</dt><dd>{{row.value}}</dd></div>
+    {{/each}}
+    <div class="maneuver-total"><dt>{{localize "CO.ui.total"}}</dt><dd>{{formula}}</dd></div>
+  </dl>
+  {{#if attempts}}
+    <p class="maneuver-attempts">
+      {{localize "CO.maneuver.attempts" count=attempts}}
+      {{#if canResetAttempts}}
+        <button type="button" class="icon fa-solid fa-rotate-left" data-action="resetAttempts" data-tooltip aria-label="{{localize 'CO.maneuver.resetAttempts'}}"></button>
+      {{/if}}
+    </p>
+  {{/if}}
+  {{#each hints as |hint|}}<p class="hint">{{hint}}</p>{{/each}}
+</section>

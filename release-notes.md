@@ -7,6 +7,16 @@
   Ce fichier est destiné aux joueuses et joueurs : il complète le CHANGELOG.md, qui reste le  journal exhaustif et technique.
 -->
 
+# 3.2.0
+
+> Les manœuvres viennent du module COF2 Livre des règles : mettez à jour le système en 3.2.0, puis le module en 3.2.0.
+
+## Améliorations
+
+- **Manœuvres de combat** : Distraire, Gêner, Repousser, Bloquer, Désarmer, Aveugler, Renverser et Étourdir se lancent depuis la fiche ou le token (icône de poing). Ciblez un adversaire, choisissez la manœuvre : le total est calculé et détaillé, taille et répétitions comprises. La cible répond par un test opposé, puis l'effet s'applique depuis le message.
+- **Dans la barre de raccourcis** : glissez une manœuvre depuis sa fenêtre pour créer une macro.
+- **Guerrier** : le dé bonus de la capacité Manoeuvre s'applique tout seul. Sur un personnage existant, reprenez la capacité depuis le compendium.
+
 # 3.1.1
 
 ## Corrections

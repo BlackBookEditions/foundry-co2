@@ -1,0 +1,22 @@
+<section class="maneuver-choice">
+  <div class="maneuver-target {{#unless target}}missing{{/unless}}">
+    {{#if target}}
+      <strong>{{localize "CO.maneuver.target"}}</strong>
+      {{#if target.img}}<img src="{{target.img}}" alt="" />{{/if}}
+      <span>{{target.name}}</span>
+    {{else}}
+      <i class="fa-solid fa-bullseye-arrow" inert></i>
+      <span>{{localize "CO.maneuver.noTarget"}}</span>
+    {{/if}}
+  </div>
+  <div class="maneuver-tiles">
+    {{#each maneuvers as |maneuver|}}
+      <button type="button" class="maneuver-tile {{#if maneuver.selected}}selected{{/if}}" data-action="selectManeuver" data-maneuver="{{maneuver.id}}" draggable="true"
+        aria-pressed="{{#if maneuver.selected}}true{{else}}false{{/if}}" {{#if maneuver.description}}data-tooltip="{{localize maneuver.description}}"{{/if}}>
+        {{#if maneuver.img}}<img src="{{maneuver.img}}" alt="" draggable="false" />{{/if}}
+        <span class="maneuver-name">{{localize maneuver.label}}</span>
+        <span class="maneuver-modifier">{{maneuver.total}}</span>
+      </button>
+    {{/each}}
+  </div>
+</section>

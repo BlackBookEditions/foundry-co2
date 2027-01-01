@@ -46,6 +46,9 @@
                             <i class="{{stance.icon}} {{#if stance.active}}enabled{{else}}disabled{{/if}} toggle-effect"></i>
                     </a>
                 {{/each}}
+                {{#if hasManeuvers}}
+                  <a class="item-control" data-action="openManeuvers" data-tooltip="{{localize 'CO.maneuver.open'}}" data-tooltip-direction="UP"><i class="{{maneuverIcon}}"></i></a>
+                {{/if}}
             </div>
         </div>
         <!-- ACTIONS -->

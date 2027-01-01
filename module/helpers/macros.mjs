@@ -1,4 +1,5 @@
 import COItem from "../documents/item.mjs"
+import COManeuverWindow from "../applications/maneuver-window.mjs"
 
 export default class Macros {
   /**
@@ -89,6 +90,15 @@ if (event.shiftKey) { game.system.api.macros.openSheet("${attackData.uuid}","${a
           flags: { "co.attackMacro": true },
         })
         break
+      case "co.maneuver":
+        foundry.utils.mergeObject(macroData, {
+          name: dropData.name,
+          img: dropData.img,
+          command: `// Clic: Ouvrir la fenêtre | Shift+Clic: Lancer directement
+game.system.api.macros.useManeuver("${dropData.id}", { direct: event.shiftKey })`,
+          flags: { "co.maneuverMacro": true },
+        })
+        break
       default:
         return
     }
@@ -148,6 +158,20 @@ if (event.shiftKey) { game.system.api.macros.openSheet("${attackData.uuid}","${a
     if (!actor) return ui.notifications.warn(game.i18n.localize("CO.macro.noActorSelected"))
 
     await actor.activateAction({ state: true, source, indice, type })
+  }
+
+  /**
+   * Prépare ou lance une manœuvre de combat avec l'acteur sélectionné, contre le token ciblé.
+   * @param {string} maneuverId       Identifiant de la manœuvre
+   * @param {object} [options]
+   * @param {boolean} [options.direct=false]  Lancer sans ouvrir la fenêtre
+   */
+  static async useManeuver(maneuverId, { direct = false } = {}) {
+    const speaker = ChatMessage.getSpeaker()
+    const actor = game.actors.tokens[speaker.token] ?? game.actors.get(speaker.actor)
+    if (!actor) return ui.notifications.warn(game.i18n.localize("CO.macro.noActorSelected"))
+    if (direct) await actor.rollManeuver(maneuverId)
+    else COManeuverWindow.open(actor, { maneuverId })
   }
 
   static async rollSkill(rollTarget, options = {}) {

@@ -7,6 +7,7 @@ import Utils from "../helpers/utils.mjs"
 import OpposedRollHandler from "../helpers/opposed-roll.mjs"
 import { computeOpposedOutcome } from "../helpers/opposed-outcome.mjs"
 import COChatMessage from "../documents/chat-message.mjs"
+import ManeuverHandler from "../helpers/maneuver-handler.mjs"
 import { computeEffectiveDamage, isDrRelevant, normalizeDamageParts } from "../helpers/damage-rules.mjs"
 
 export default class ActionMessageData extends BaseMessageData {
@@ -151,6 +152,9 @@ export default class ActionMessageData extends BaseMessageData {
           }
         }
       }
+
+      // Suites d'une manœuvre de combat réussie
+      ManeuverHandler.addFollowUps(message, html)
     }
     // Message de dommages
     else {
