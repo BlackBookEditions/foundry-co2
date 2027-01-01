@@ -124,9 +124,10 @@ export default class SkillMessageData extends BaseMessageData {
         const targetActor = oppositeTarget ? fromUuidSync(oppositeTarget) : game.user.character
         if (!targetActor) return
 
-        let rolls = message.rolls
-        const opposed = await OpposedRollHandler.resolveOpposedRoll({ oppositeValue, targetActor, attackerRoll: rolls[0] })
+        const withDialog = !event.shiftKey
+        const opposed = await OpposedRollHandler.resolveOpposedRoll({ oppositeValue, targetActor, attackerRoll: message.rolls[0], withDialog })
         if (!opposed) return
+        const rolls = message.rolls
 
         // Enrichissement des options du roll pour le rendu J1/J2
         rolls[0].options.oppositeRoll = false

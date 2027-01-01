@@ -1,7 +1,7 @@
 import Utils from "../helpers/utils.mjs"
 import { normalizeDamageParts, roundPartTotals } from "../helpers/damage-rules.mjs"
 import { formatDamageParts } from "../helpers/damage-parts-display.mjs"
-import { computeOpposedOutcome } from "../helpers/opposed-outcome.mjs"
+import { computeOpposedOutcome, getRolledDices } from "../helpers/opposed-outcome.mjs"
 import { SYSTEM } from "../config/system.mjs"
 export class CORoll extends Roll {
   static ROLL_TYPE = "standard"
@@ -959,6 +959,7 @@ export class COAttackRoll extends CORoll {
       actionName: this.options.actionName || "",
       user: game.user.id,
       tooltip: isPrivate ? "" : this.options.tooltip,
+      dices: isPrivate ? [] : getRolledDices(this),
       total: isPrivate ? "?" : Math.ceil(this.total),
       type: this.options.type,
       actorId: this.options.actorId,

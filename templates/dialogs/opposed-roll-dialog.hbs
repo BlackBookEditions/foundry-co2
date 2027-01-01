@@ -1,0 +1,18 @@
+<section class="maneuver-options">
+  <div class="maneuver-target"><img src="{{img}}" alt="" /><span>{{name}}</span></div>
+  <fieldset>
+    <legend>{{localize "CO.ui.dice"}}</legend>
+    {{#each dices as |die|}}
+      <label><input type="radio" name="dice" value="{{die.id}}" {{checked die.checked}} /> {{localize die.label}}</label>
+    {{/each}}
+  </fieldset>
+  <label class="maneuver-free">{{localize "CO.ui.bonusMalus"}} <input type="number" name="modifier" value="0" step="1" autofocus /></label>
+</section>
+<section class="maneuver-summary">
+  <dl>
+    <div><dt>{{label}}</dt><dd>{{numberFormat score sign=true}}</dd></div>
+    {{#if stanceBonus}}<div><dt>{{localize "CO.ui.defenseStance"}}</dt><dd>{{numberFormat stanceBonus sign=true}}</dd></div>{{/if}}
+    <div class="maneuver-total"><dt>{{localize "CO.ui.total"}}</dt><dd data-formula>{{formula}}</dd></div>
+  </dl>
+  <p class="hint">{{localize "CO.ui.opposedRollHint"}}</p>
+</section>

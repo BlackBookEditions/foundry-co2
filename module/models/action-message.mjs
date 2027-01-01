@@ -5,7 +5,7 @@ import Hitpoints from "../helpers/hitpoints.mjs"
 import { Resolver } from "./schemas/resolver.mjs"
 import Utils from "../helpers/utils.mjs"
 import OpposedRollHandler from "../helpers/opposed-roll.mjs"
-import { computeOpposedOutcome } from "../helpers/opposed-outcome.mjs"
+import { computeOpposedOutcome, getRolledDices } from "../helpers/opposed-outcome.mjs"
 import COChatMessage from "../documents/chat-message.mjs"
 import ManeuverHandler from "../helpers/maneuver-handler.mjs"
 import { computeEffectiveDamage, isDrRelevant, normalizeDamageParts } from "../helpers/damage-rules.mjs"
@@ -37,6 +37,7 @@ export default class ActionMessageData extends BaseMessageData {
           opposeIsCritical: new fields.BooleanField({ initial: false }),
           opposeIsFumble: new fields.BooleanField({ initial: false }),
           opposeRollFormula: new fields.StringField({ required: false, nullable: true, blank: true }),
+          opposeDices: new fields.ArrayField(new fields.ObjectField(), { required: false, initial: [] }),
           appliedMultiplier: new fields.NumberField({ required: false, nullable: true, initial: null }),
           appliedDrChecked: new fields.BooleanField({ initial: true }),
           appliedCrit: new fields.BooleanField({ required: false, nullable: true, initial: null }),
@@ -405,9 +406,12 @@ export default class ActionMessageData extends BaseMessageData {
               return
             }
 
-            let rolls = message.rolls
-            const opposed = await OpposedRollHandler.resolveOpposedRoll({ oppositeValue, targetActor, attackerRoll: rolls[0] })
+            const withDialog = !event.shiftKey
+            const opposed = await OpposedRollHandler.resolveOpposedRoll({ oppositeValue, targetActor, attackerRoll: message.rolls[0], withDialog })
             if (!opposed) return
+            // Le message a pu changer pendant que la fenêtre était ouverte : autre cible résolue, point de chance, ou jet déjà fait pour cette cible
+            if (message.system.targetResults?.some((tr) => tr.uuid === oppositeTarget && !tr.needsOppositeRoll)) return
+            const rolls = message.rolls
 
             const attackerResult = CORoll.analyseRollResult(rolls[0])
             const { isCritical: opposeIsCritical, isFumble: opposeIsFumble } = opposed.resultAnalysis
@@ -435,6 +439,7 @@ export default class ActionMessageData extends BaseMessageData {
                   opposeActorId: opposed.actorId,
                   opposeHasLuckyPoints: opposed.hasLuckyPoints,
                   opposeRollFormula: opposed.roll.formula,
+                  opposeDices: getRolledDices(opposed.roll),
                 }
               })
               rolls[0].options.targetResults = newTargetResults

@@ -1,8 +1,15 @@
 import { CORoll } from "../documents/roll.mjs"
 import { Resolver } from "../models/schemas/resolver.mjs"
 import Utils from "./utils.mjs"
-import { recomputeOpposedTarget } from "./opposed-outcome.mjs"
+import { buildOpposedFormula, recomputeOpposedTarget } from "./opposed-outcome.mjs"
 import { NO_CRITICAL } from "./maneuvers.mjs"
+
+/** Dés proposés dans la fenêtre du jet opposé */
+const DICES = [
+  { id: "malus", formula: "2d20kl", label: "CO.ui.rollMalus" },
+  { id: "standard", formula: "1d20", label: "CO.ui.rollStandard" },
+  { id: "bonus", formula: "2d20kh", label: "CO.ui.rollBonus" },
+]
 
 export default class OpposedRollHandler {
   /**
@@ -11,9 +18,10 @@ export default class OpposedRollHandler {
    * @param {string} params.oppositeValue La formule d'opposition (ex: "@oppose.int")
    * @param {Actor} params.targetActor L'acteur qui fait le jet opposé
    * @param {Roll} params.attackerRoll Le jet de l'attaquant (pour déterminer la difficulté)
+   * @param {boolean} [params.withDialog=true] Demander le dé et un bonus ou malus avant un jet de score d'attaque
    * @returns {Promise<object|null>} Le résultat du jet opposé, ou null si annulé
    */
-  static async resolveOpposedRoll({ oppositeValue, targetActor, attackerRoll }) {
+  static async resolveOpposedRoll({ oppositeValue, targetActor, attackerRoll, withDialog = true }) {
     const abilityId = oppositeValue?.startsWith("@oppose.") ? oppositeValue.replace("@oppose.", "") : null
     const isSkillRoll = abilityId && Object.keys(SYSTEM.ABILITIES).includes(abilityId)
 
@@ -39,6 +47,7 @@ export default class OpposedRollHandler {
       let value = Utils.evaluateOppositeFormula(oppositeValue, targetActor)
 
       let dice = "1d20"
+      let label = "CO.ui.oppositeRoll"
       let critical = SYSTEM.BASE_CRITICAL
       if (abilityId) {
         const attackType = Utils.getAttackTypeFromFormula("@" + abilityId)
@@ -46,11 +55,18 @@ export default class OpposedRollHandler {
           critical = targetActor.system.combat.crit?.value ?? critical
           dice = targetActor.getAttackDice(attackType).formula
           value = targetActor.getAttackScore(attackType)
+          label = `CO.combat.long.${attackType === SYSTEM.ACTION_TYPES.magical.id ? "magic" : attackType}`
         }
       }
       // Manœuvre de combat : pas de réussite critique, pour la cible non plus
       if (attackerRoll.options?.noCritical) critical = NO_CRITICAL
-      const formula = [dice, value, stanceBonus].filter(Boolean).join(" + ")
+      let modifier = 0
+      if (withDialog) {
+        const choice = await this.#promptOpposedRoll({ targetActor, label, dice, score: value ?? 0, stanceBonus })
+        if (!choice) return null
+        ;({ dice, modifier } = choice)
+      }
+      const formula = buildOpposedFormula(dice, [value, stanceBonus, modifier])
       roll = await new Roll(formula, {}, { critical }).roll()
       resultAnalysis = CORoll.analyseRollResult(roll)
       resultStr = roll.result
@@ -69,6 +85,47 @@ export default class OpposedRollHandler {
       actorId: targetActor.id,
       hasLuckyPoints: targetActor.hasLuckyPoints,
     }
+  }
+
+  /**
+   * Demande le dé et un bonus ou malus avant le jet de la cible.
+   * @param {object} params
+   * @param {COActor} params.targetActor
+   * @param {string} params.label Clé de traduction de la valeur opposée
+   * @param {string} params.dice Dé prévu par l'état de la cible, présélectionné
+   * @param {number} params.score Valeur opposée
+   * @param {number} params.stanceBonus Bonus de la posture défensive
+   * @returns {Promise<{ dice: string, modifier: number }|null>} null si la fenêtre est fermée sans lancer
+   */
+  static async #promptOpposedRoll({ targetActor, label, dice, score, stanceBonus }) {
+    const read = (form) => ({
+      dice: DICES.find(({ id }) => id === form.elements.dice.value).formula,
+      modifier: Math.trunc(Number(form.elements.modifier.value)) || 0,
+    })
+    const content = await foundry.applications.handlebars.renderTemplate("systems/co2/templates/dialogs/opposed-roll-dialog.hbs", {
+      name: targetActor.name,
+      img: targetActor.img,
+      label: game.i18n.localize(label),
+      dices: DICES.map((entry) => ({ ...entry, checked: entry.formula === dice })),
+      score,
+      stanceBonus,
+      formula: buildOpposedFormula(dice, [score, stanceBonus]),
+    })
+    return foundry.applications.api.DialogV2.wait({
+      window: { title: game.i18n.format("CO.ui.opposedRollTitle", { name: targetActor.name }) },
+      position: { width: 420 },
+      classes: ["co", "opposed-roll-dialog"],
+      content,
+      rejectClose: false,
+      buttons: [{ action: "roll", label: "CO.ui.submit", icon: "fa-solid fa-dice-d20", default: true, callback: (_event, button) => read(button.form) }],
+      render: (_event, dialog) => {
+        const form = dialog.element.querySelector("form")
+        form.addEventListener("input", () => {
+          const choice = read(form)
+          form.querySelector("[data-formula]").textContent = buildOpposedFormula(choice.dice, [score, stanceBonus, choice.modifier])
+        })
+      },
+    })
   }
 
   /**

@@ -55,7 +55,7 @@
       <section class="result">
         <div class="attack-total-group">
           <div class="form-group total-result">
-            <div data-tooltip="{{localize 'CO.ui.total'}}" data-tooltip-direction="UP">{{total}}</div>
+            <div data-tooltip-html="{{> rollTooltip title=(localize 'CO.ui.total') detail='' dices=dices formula=formula}}" data-tooltip-class="co2-roll-tooltip" data-tooltip-direction="UP">{{total}}</div>
           </div>
           {{#if canUseLuckyPoints}}
             <div class="lucky-points">
@@ -151,7 +151,7 @@
                 {{else}}
                   {{#if @root.showDifficulty}}
                     {{#if target.opposeActorId}}
-                      <span class="target-difficulty display-difficulty" data-tooltip="{{localize 'CO.ui.oppositeRoll'}}{{#if @root.oppositeAbilityLabel}} : {{@root.oppositeAbilityLabel}}{{/if}}{{#if target.opposeRollFormula}} — {{target.opposeRollFormula}}{{/if}}" data-tooltip-direction="UP"><i class="fas fa-scale-balanced"></i> {{target.difficulty}}</span>
+                      <span class="target-difficulty display-difficulty" data-tooltip-html="{{> rollTooltip title=(localize 'CO.ui.oppositeRoll') detail=@root.oppositeAbilityLabel dices=target.opposeDices formula=target.opposeRollFormula}}" data-tooltip-class="co2-roll-tooltip" data-tooltip-direction="UP"><i class="fas fa-scale-balanced"></i> {{target.difficulty}}</span>
                     {{else}}
                       <span class="target-difficulty display-difficulty" data-tooltip="{{localize 'CO.ui.defense'}}" data-tooltip-direction="UP"><i class="fas fa-shield-halved"></i> {{target.difficulty}}</span>
                     {{/if}}
@@ -178,3 +178,6 @@
   </footer>
 
 </div>
+
+{{! Infobulle d'un jet : dés tirés, dé gardé et formule. Placée dans un attribut, donc sans guillemets doubles. }}
+{{#*inline "rollTooltip"}}<h4>{{title}}{{#if detail}} : {{detail}}{{/if}}</h4>{{#if dices.length}}<p class='roll-dices'>{{#each dices as |die|}}<span class='roll-die{{#unless die.active}} discarded{{/unless}}'>{{die.result}}</span>{{/each}}</p>{{/if}}{{#if formula}}<p>{{formula}}</p>{{/if}}{{/inline}}

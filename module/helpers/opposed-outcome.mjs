@@ -1,3 +1,5 @@
+import { cleanFormulaSigns } from "./formula-signs.mjs"
+
 /**
  * Résultat d'un test opposé, du point de vue de l'attaquant (celui qui a lancé le test) :
  * - une réussite critique d'un seul des deux l'emporte, quel que soit le total de l'autre (COF2 p. 201) ;
@@ -38,4 +40,25 @@ export function computeOpposedOutcome({ attacker, defender }) {
 export function recomputeOpposedTarget(targetResult, attacker) {
   const defender = { total: Number(targetResult.difficulty), isCritical: targetResult.opposeIsCritical, isFumble: targetResult.opposeIsFumble }
   return { ...targetResult, ...computeOpposedOutcome({ attacker, defender }) }
+}
+
+/**
+ * Dés du d20 d'un jet, gardés ou écartés (dé bonus ou malus), pour l'infobulle des cartes de tchat.
+ *
+ * @param {Roll} roll
+ * @returns {{ result: number, active: boolean }[]}
+ */
+export function getRolledDices(roll) {
+  return (roll.dice[0]?.results ?? []).map(({ result, active }) => ({ result, active: active !== false }))
+}
+
+/**
+ * Formule du jet de la cible. Les valeurs nulles sont omises.
+ *
+ * @param {string} dice
+ * @param {(number|undefined)[]} values Score, bonus de posture, bonus ou malus saisi.
+ * @returns {string}
+ */
+export function buildOpposedFormula(dice, values) {
+  return cleanFormulaSigns([dice, ...values.filter(Boolean)].join(" + "))
 }

@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { computeOpposedOutcome, recomputeOpposedTarget } from "../module/helpers/opposed-outcome.mjs"
+import { buildOpposedFormula, computeOpposedOutcome, getRolledDices, recomputeOpposedTarget } from "../module/helpers/opposed-outcome.mjs"
 
 const jet = (total, special = "") => ({ total, isCritical: special === "critique", isFumble: special === "1" })
 const issue = (attacker, defender) => {
@@ -38,4 +38,26 @@ test("point de chance : il change le total, pas le critique adverse", () => {
   assert.equal(recomputeOpposedTarget(cible, jet(28)).isFailure, true)
   assert.equal(recomputeOpposedTarget({ ...cible, opposeIsCritical: false }, jet(28)).isSuccess, true)
   assert.equal(recomputeOpposedTarget({ ...cible, difficulty: 32 }, jet(28, "critique")).isFailure, true)
+})
+
+test("formule du jet de la cible : signes simplifiés, valeurs nulles omises", () => {
+  assert.equal(buildOpposedFormula("1d20", [2, 3, 0]), "1d20 + 2 + 3")
+  assert.equal(buildOpposedFormula("2d20kl", [2, 0, -5]), "2d20kl + 2 - 5")
+  assert.equal(buildOpposedFormula("1d20", [0, 0, 0]), "1d20")
+  assert.equal(buildOpposedFormula("1d20", [undefined, 0, -2]), "1d20 - 2")
+})
+
+test("dés tirés : gardés et écartés, sans les dés qui suivent le d20", () => {
+  const d20 = {
+    results: [
+      { result: 12, active: true },
+      { result: 4, active: false, discarded: true },
+    ],
+  }
+  const expected = [
+    { result: 12, active: true },
+    { result: 4, active: false },
+  ]
+  assert.deepEqual(getRolledDices({ dice: [d20, { results: [{ result: 3, active: true }] }] }), expected)
+  assert.deepEqual(getRolledDices({ dice: [] }), [])
 })

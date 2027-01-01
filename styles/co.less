@@ -28,6 +28,48 @@ a.roll-check-enricher {
   max-width: 480px;
 }
 
+// Détail d'un jet dans le tchat : dés tirés, dé gardé et formule
+#tooltip.co2-roll-tooltip,
+.locked-tooltip.co2-roll-tooltip {
+  text-align: center;
+
+  h4 {
+    margin: 0;
+    font-size: var(--font-size-14);
+    font-weight: bold;
+  }
+
+  p {
+    margin: 6px 0 0;
+  }
+
+  .roll-dices {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  // Mêmes couleurs que les bandeaux de la fiche en thème clair
+  .roll-die {
+    min-width: 30px;
+    padding: 6px 4px;
+    border: 1px solid #e0c9a0;
+    border-radius: 4px;
+    background: #0c4f7b;
+    color: #fff;
+    font-size: var(--font-size-18);
+    font-weight: bold;
+
+    &.discarded {
+      border-color: transparent;
+      background: none;
+      color: var(--color-light-4);
+      font-weight: normal;
+      text-decoration: line-through;
+    }
+  }
+}
+
 // Résumé en français d'une résolution
 #tooltip.co2-resolver-tooltip,
 .locked-tooltip.co2-resolver-tooltip {

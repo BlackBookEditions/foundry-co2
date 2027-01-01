@@ -279,6 +279,45 @@ a.roll-check-enricher:hover {
 .locked-tooltip.co2-encounter-attack-tooltip {
   max-width: 480px;
 }
+#tooltip.co2-roll-tooltip,
+.locked-tooltip.co2-roll-tooltip {
+  text-align: center;
+}
+#tooltip.co2-roll-tooltip h4,
+.locked-tooltip.co2-roll-tooltip h4 {
+  margin: 0;
+  font-size: var(--font-size-14);
+  font-weight: bold;
+}
+#tooltip.co2-roll-tooltip p,
+.locked-tooltip.co2-roll-tooltip p {
+  margin: 6px 0 0;
+}
+#tooltip.co2-roll-tooltip .roll-dices,
+.locked-tooltip.co2-roll-tooltip .roll-dices {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+#tooltip.co2-roll-tooltip .roll-die,
+.locked-tooltip.co2-roll-tooltip .roll-die {
+  min-width: 30px;
+  padding: 6px 4px;
+  border: 1px solid #e0c9a0;
+  border-radius: 4px;
+  background: #0c4f7b;
+  color: #fff;
+  font-size: var(--font-size-18);
+  font-weight: bold;
+}
+#tooltip.co2-roll-tooltip .roll-die.discarded,
+.locked-tooltip.co2-roll-tooltip .roll-die.discarded {
+  border-color: transparent;
+  background: none;
+  color: var(--color-light-4);
+  font-weight: normal;
+  text-decoration: line-through;
+}
 #tooltip.co2-resolver-tooltip,
 .locked-tooltip.co2-resolver-tooltip {
   max-width: 480px;
@@ -4568,35 +4607,41 @@ a.roll-check-enricher:hover {
 .theme-dark .co.release-notes .release-notes-body .release-note-content blockquote {
   border-left-color: #c9aa66;
 }
-.co.maneuver-window .window-content {
+.co.maneuver-window .window-content,
+.co.opposed-roll-dialog .window-content {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 12px;
 }
-.co.maneuver-window .maneuver-target {
+.co.maneuver-window .maneuver-target,
+.co.opposed-roll-dialog .maneuver-target {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 32px;
   margin-bottom: 8px;
 }
-.co.maneuver-window .maneuver-target img {
+.co.maneuver-window .maneuver-target img,
+.co.opposed-roll-dialog .maneuver-target img {
   width: 32px;
   height: 32px;
   border: none;
   object-fit: contain;
 }
-.co.maneuver-window .maneuver-target.missing {
+.co.maneuver-window .maneuver-target.missing,
+.co.opposed-roll-dialog .maneuver-target.missing {
   color: var(--co-warning);
   font-weight: bold;
 }
-.co.maneuver-window .maneuver-tiles {
+.co.maneuver-window .maneuver-tiles,
+.co.opposed-roll-dialog .maneuver-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
-.co.maneuver-window .maneuver-tile {
+.co.maneuver-window .maneuver-tile,
+.co.opposed-roll-dialog .maneuver-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4607,92 +4652,114 @@ a.roll-check-enricher:hover {
   line-height: 1.2;
   cursor: pointer;
 }
-.co.maneuver-window .maneuver-tile img {
+.co.maneuver-window .maneuver-tile img,
+.co.opposed-roll-dialog .maneuver-tile img {
   width: 32px;
   height: 32px;
   border: none;
   background: var(--co-sheet-accent-alt);
   border-radius: 4px;
 }
-.co.maneuver-window .maneuver-tile .maneuver-modifier {
+.co.maneuver-window .maneuver-tile .maneuver-modifier,
+.co.opposed-roll-dialog .maneuver-tile .maneuver-modifier {
   font-weight: bold;
 }
-.co.maneuver-window .maneuver-tile.selected {
+.co.maneuver-window .maneuver-tile.selected,
+.co.opposed-roll-dialog .maneuver-tile.selected {
   background: var(--co-sheet-accent-alt);
   color: var(--co-text-light);
   outline: 3px solid var(--co-sheet-accent);
   outline-offset: -2px;
 }
-.co.maneuver-window .maneuver-options {
+.co.maneuver-window .maneuver-options,
+.co.opposed-roll-dialog .maneuver-options {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-.co.maneuver-window .maneuver-options fieldset {
+.co.maneuver-window .maneuver-options fieldset,
+.co.opposed-roll-dialog .maneuver-options fieldset {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
   margin: 0;
   padding: 4px 10px 6px;
 }
-.co.maneuver-window .maneuver-options label {
+.co.maneuver-window .maneuver-options label,
+.co.opposed-roll-dialog .maneuver-options label {
   display: flex;
   align-items: center;
   gap: 4px;
 }
-.co.maneuver-window .maneuver-options .maneuver-free input {
+.co.maneuver-window .maneuver-options .maneuver-free input,
+.co.opposed-roll-dialog .maneuver-options .maneuver-free input {
   flex: 0 0 60px;
   text-align: center;
 }
-.co.maneuver-window .maneuver-summary p {
+.co.maneuver-window .maneuver-summary p,
+.co.opposed-roll-dialog .maneuver-summary p {
   margin: 4px 0;
 }
-.co.maneuver-window .maneuver-summary dl {
+.co.maneuver-window .maneuver-summary dl,
+.co.opposed-roll-dialog .maneuver-summary dl {
   margin: 0;
 }
-.co.maneuver-window .maneuver-summary dl > div {
+.co.maneuver-window .maneuver-summary dl > div,
+.co.opposed-roll-dialog .maneuver-summary dl > div {
   display: flex;
   justify-content: space-between;
 }
-.co.maneuver-window .maneuver-summary dt {
+.co.maneuver-window .maneuver-summary dt,
+.co.opposed-roll-dialog .maneuver-summary dt {
   margin: 0;
   text-shadow: none;
 }
-.co.maneuver-window .maneuver-summary dd {
+.co.maneuver-window .maneuver-summary dd,
+.co.opposed-roll-dialog .maneuver-summary dd {
   margin: 0;
   font-weight: bold;
 }
-.co.maneuver-window .maneuver-summary .maneuver-total {
+.co.maneuver-window .maneuver-summary .maneuver-total,
+.co.opposed-roll-dialog .maneuver-summary .maneuver-total {
   margin-top: 4px;
   padding-top: 4px;
   border-top: 1px solid currentcolor;
 }
-.co.maneuver-window .maneuver-summary .maneuver-attempts {
+.co.maneuver-window .maneuver-summary .maneuver-attempts,
+.co.opposed-roll-dialog .maneuver-summary .maneuver-attempts {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .theme-dark .co.maneuver-window label,
-.theme-dark .co.maneuver-window span {
+.theme-dark .co.opposed-roll-dialog label,
+.theme-dark .co.maneuver-window span,
+.theme-dark .co.opposed-roll-dialog span {
   color: var(--color-text-primary);
 }
-.theme-dark .co.maneuver-window .maneuver-target.missing span {
+.theme-dark .co.maneuver-window .maneuver-target.missing span,
+.theme-dark .co.opposed-roll-dialog .maneuver-target.missing span {
   color: var(--co-warning);
 }
-.theme-dark .co.maneuver-window .maneuver-tile {
+.theme-dark .co.maneuver-window .maneuver-tile,
+.theme-dark .co.opposed-roll-dialog .maneuver-tile {
   background: var(--color-cool-4);
 }
-.theme-dark .co.maneuver-window .maneuver-tile img {
+.theme-dark .co.maneuver-window .maneuver-tile img,
+.theme-dark .co.opposed-roll-dialog .maneuver-tile img {
   background: #0c4f7b;
 }
-.theme-dark .co.maneuver-window .maneuver-tile:hover {
+.theme-dark .co.maneuver-window .maneuver-tile:hover,
+.theme-dark .co.opposed-roll-dialog .maneuver-tile:hover {
   background: color-mix(in srgb, var(--color-warm-1) 10%, var(--color-cool-4));
 }
-.theme-dark .co.maneuver-window .maneuver-tile.selected {
+.theme-dark .co.maneuver-window .maneuver-tile.selected,
+.theme-dark .co.opposed-roll-dialog .maneuver-tile.selected {
   background: color-mix(in srgb, var(--color-warm-1) 20%, var(--color-cool-4));
   outline-color: var(--color-warm-1);
 }
-.theme-dark .co.maneuver-window input[type="radio"]:not(:checked) {
+.theme-dark .co.maneuver-window input[type="radio"]:not(:checked),
+.theme-dark .co.opposed-roll-dialog input[type="radio"]:not(:checked) {
   --checkbox-background-color: var(--color-light-5);
   --checkbox-font-weight: normal;
 }
