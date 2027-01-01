@@ -30,7 +30,8 @@ export default class Utils {
       originalFormula === result.resolvedFormula
         ? `${game.i18n.localize("CO.ui.encounterAttackBase")} : ${escape(result.resolvedFormula)}`
         : `${game.i18n.localize("CO.ui.encounterAttackFormula")} : ${escape(originalFormula)} → ${escape(result.resolvedFormula)}`
-    if (result.adjustment !== 0) result.tooltip += `<br>${game.i18n.localize("CO.ui.encounterAttackAdjustment")} : ${result.adjustment > 0 ? "+" : ""}${result.adjustment}`
+    // Détail de l'ajustement (états, modificateurs, bonus de la fiche), puis le total
+    if (result.adjustment !== 0) result.tooltip += `<br>${actor.system.combat[combatKey].tooltipValue}${game.i18n.localize("CO.ui.total")} : ${escape(result.display)}`
     return result
   }
 

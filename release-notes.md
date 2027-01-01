@@ -20,6 +20,8 @@
 - **Initiative** : son message de tchat a le même style que les autres et tient sur une ligne.
 - **Guerrier** : le dé bonus de la capacité Manoeuvre s'applique tout seul. Sur un personnage existant, reprenez la capacité depuis le compendium.
 - **Effets en cours** : sur la fiche, passez la souris sur l'état « Subit des effets additionnels » pour voir lesquels et leur durée, ou cliquez dessus pour ouvrir l'onglet Effets.
+- **Gêné, Distrait, Acculé** : ces états ont leur icône sur le token. Le MJ peut poser Gêné et Distrait à la main, avec leur malus.
+- **Détail des scores** : l'infobulle d'une attaque, de l'initiative ou de la DEF nomme les états qui la modifient, par exemple « Gêné : -5 ».
 
 ## Corrections
 

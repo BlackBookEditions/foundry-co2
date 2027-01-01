@@ -16,7 +16,7 @@
  * @property {string} [effectLabel] Clé de traduction du nom de l'effet posé sur la cible (Distraire : « Distrait »), `label` par défaut.
  * @property {ManeuverEffect} [effect] Effet posé sur la cible en cas de réussite.
  * @property {ManeuverChoice[]} [choices] Effets au choix de l'attaquant, à la place de `effect`.
- * @property {{ ability: string, bonus: number }} [push] Recul de la cible, en mètres : caractéristique de l'attaquant + bonus. Une cible acculée perd autant en DEF.
+ * @property {{ ability: string, bonus: number, statuses?: string[] }} [push] Recul de la cible, en mètres : caractéristique de l'attaquant + bonus. Une cible acculée perd autant en DEF, et reçoit les états `statuses`.
  * @property {{ ability: string }} [hold] La prise peut être maintenue par un test opposé de cette caractéristique, contre une cible de NC inférieur au niveau de l'attaquant.
  * @property {{ ability: string, difficulty: number, bludgeoningDifficulty: number }} [knockout] Test d'une cible surprise et de NC inférieur au niveau de l'attaquant, sous peine d'être assommée.
  *
@@ -116,7 +116,9 @@ export function resolveManeuverEffect(maneuver, { choice, cornered = false, abil
   if (maneuver.choices?.length > 0) return maneuver.choices.find(({ id }) => id === choice) ?? maneuver.choices[0]
   if (maneuver.push) {
     const distance = getPushDistance(maneuver, abilities)
-    return cornered && distance > 0 ? { modifiers: [{ subtype: "combat", target: "def", value: -distance }] } : null
+    if (!cornered || distance <= 0) return null
+    const effect = { modifiers: [{ subtype: "combat", target: "def", value: -distance }] }
+    return maneuver.push.statuses ? { ...effect, statuses: maneuver.push.statuses } : effect
   }
   return maneuver.effect ?? null
 }

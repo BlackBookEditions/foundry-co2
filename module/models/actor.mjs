@@ -324,6 +324,24 @@ export default class ActorData extends foundry.abstract.TypeDataModel {
   }
 
   /**
+   * Infobulle des bonus d'une valeur de combat : une ligne par état actif qui la modifie, puis le reste sous « Bonus ».
+   * @param {string} key Clé de la valeur : melee, ranged, magic, init, def…
+   * @param {number} bonuses Somme des bonus de la fiche et des états.
+   * @returns {string}
+   */
+  getCombatBonusesTooltip(key, bonuses) {
+    const path = `system.combat.${key}.bonuses.effects`
+    let tooltip = ""
+    let remaining = bonuses
+    for (const effect of this.parent.appliedEffects) {
+      const value = effect.system.changes.reduce((total, change) => (change.key === path && change.type === "add" ? total + (Number(change.value) || 0) : total), 0)
+      tooltip += Utils.getTooltip(foundry.utils.escapeHTML(effect.name), value)
+      remaining -= value
+    }
+    return tooltip + Utils.getTooltip("Bonus", remaining)
+  }
+
+  /**
    * Checks if there are any bonus dice modifiers for a given attack type.
    *
    * @param {string} attackType The type of attack to check for bonus dice modifiers.

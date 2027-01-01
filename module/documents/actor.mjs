@@ -681,6 +681,14 @@ export default class COActor extends Actor {
         })
       }
     }
+    // Modificateurs aux tests portés par un état : un ActiveEffect ne sait modifier que la caractéristique elle-même
+    for (const { id, name, skillModifiers = [] } of CONFIG.statusEffects) {
+      if (skillModifiers.length === 0 || !this.hasEffect(id)) continue
+      for (const { target, value } of skillModifiers) {
+        if (target !== ability && target !== SYSTEM.MODIFIERS_TARGET.all.id) continue
+        bonuses.push({ sourceType: "statusEffect", name, description: name, pathName: game.i18n.localize("CO.label.long.effects"), hasPathName: true, value, additionalInfos: "" })
+      }
+    }
     return bonuses
   }
 

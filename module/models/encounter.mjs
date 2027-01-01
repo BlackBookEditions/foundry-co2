@@ -195,7 +195,10 @@ export default class EncounterData extends ActorData {
       if (key !== SYSTEM.COMBAT.crit.id) {
         const base = companionValue ?? skill.base
         skill.value = base + bonuses + combatModifiersBonus.total
-        skill.tooltipValue = Utils.getTooltip(companionValue === undefined ? "Base" : "Compagnon", base).concat(Utils.getTooltip("Bonus", bonuses), combatModifiersBonus.tooltip)
+        skill.tooltipValue = Utils.getTooltip(companionValue === undefined ? "Base" : "Compagnon", base).concat(
+          this.getCombatBonusesTooltip(key, bonuses),
+          combatModifiersBonus.tooltip,
+        )
       }
 
       if (key === SYSTEM.COMBAT.crit.id) {

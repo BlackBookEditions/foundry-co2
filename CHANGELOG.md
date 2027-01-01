@@ -13,6 +13,8 @@
 - Carte d'attaque : l'infobulle du total et celle du jet opposé d'une cible montrent les dés tirés, le dé gardé et la formule. Celle du jet opposé suit l'option d'affichage de la difficulté.
 - Cartes de tchat : le jet d'initiative a une carte au style du système, sur une ligne. Avec l'initiative variable, le détail des dés se déplie au clic.
 - Fiches : l'infobulle de l'état « Subit des effets additionnels » énumère les effets en cours et leur durée, par exemple « Distrait (1 round restant) ». Cliquer dessus ouvre l'onglet Effets.
+- Infobulles de combat : chaque état actif est nommé avec son modificateur (« Gêné : -5 »), au lieu d'une ligne « Bonus » globale. Celle d'une attaque de rencontre donne le détail puis le total.
+- API : un état de `CONFIG.statusEffects` peut déclarer `skillModifiers` (`[{ target, value }]`), proposés dans la fenêtre des tests de caractéristique.
 
 ## Corrections
 

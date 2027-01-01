@@ -520,7 +520,7 @@ export default class CharacterData extends ActorData {
     skill.tooltipBase = Utils.getTooltip(game.i18n.localize("CO.label.long.level"), levelBonus).concat(Utils.getTooltip(Utils.getAbilityName(skill.ability), abilityBonus))
 
     skill.value = skill.base + bonuses + combatModifiers.total
-    skill.tooltipValue = skill.tooltipBase.concat(combatModifiers.tooltip, Utils.getTooltip("Bonus", bonuses))
+    skill.tooltipValue = skill.tooltipBase.concat(combatModifiers.tooltip, this.getCombatBonusesTooltip(key, bonuses))
   }
 
   /**
@@ -539,7 +539,7 @@ export default class CharacterData extends ActorData {
     skill.tooltipBase = skill.tooltipBase.concat(Utils.getTooltip(Utils.getAbilityName(skill.ability), abilityBonus))
 
     skill.value = skill.base + bonuses + initModifiers.total
-    skill.tooltipValue = skill.tooltipBase.concat(initModifiers.tooltip, Utils.getTooltip("Bonus", bonuses))
+    skill.tooltipValue = skill.tooltipBase.concat(initModifiers.tooltip, this.getCombatBonusesTooltip(SYSTEM.COMBAT.init.id, bonuses))
   }
 
   /**
@@ -575,7 +575,7 @@ export default class CharacterData extends ActorData {
     }
 
     skill.value += bonuses + defModifiers.total
-    skill.tooltipValue = skill.tooltipBase.concat(defModifiers.tooltip, Utils.getTooltip("Bonus", bonuses))
+    skill.tooltipValue = skill.tooltipBase.concat(defModifiers.tooltip, this.getCombatBonusesTooltip(SYSTEM.COMBAT.def.id, bonuses))
   }
 
   /**

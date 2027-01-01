@@ -81,3 +81,11 @@ test("assommer : cible surprise et de NC inférieur au niveau de l'attaquant", (
   assert.equal(getKnockoutTest(stun, { surprised: true, weaker: false }), null)
   assert.equal(getKnockoutTest(overturn, { surprised: true, weaker: true }), null)
 })
+
+test("une cible acculée reçoit les états déclarés par la manœuvre, en plus du malus en DEF", () => {
+  const push = { id: "push", push: { ability: "for", bonus: 3, statuses: ["cornered"] } }
+  assert.deepEqual(resolveManeuverEffect(push, { abilities: { for: 3 }, cornered: true }), {
+    modifiers: [{ subtype: "combat", target: "def", value: -6 }],
+    statuses: ["cornered"],
+  })
+})

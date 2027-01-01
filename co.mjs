@@ -77,6 +77,7 @@ Hooks.once("init", async function () {
   }
 
   // Status Effects
+  // Un module de contenu peut ajouter les siens. Propriété propre à co2 : `skillModifiers` ([{ target, value }]), proposés dans la fenêtre des tests de caractéristique.
   CONFIG.statusEffects = SYSTEM.STATUS_EFFECT
 
   // Dice system configuration
