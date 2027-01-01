@@ -1,3 +1,5 @@
+import ManeuverHandler from "../helpers/maneuver-handler.mjs"
+
 /**
  * Hook callback function that executes when an actor is created.
  * Updates all action UUIDs for the actor if the user is a GM and specific conditions are met.
@@ -18,6 +20,7 @@ export function createActor(document, options, userId) {
  * Handles automatic status effects based on HP changes:
  * - For characters: applies unconscious status and spends 1 DR when HP reaches 0
  * - For encounters: applies dead status when HP reaches 0
+ * Redessine aussi, chez chaque utilisateur, les cartes des manœuvres dont l'effet est posé ou retiré
  *
  * @param {Actor} actor The actor being updated
  * @param {object} updateData The data being updated on the actor
@@ -26,6 +29,8 @@ export function createActor(document, options, userId) {
  * @returns {void}
  */
 export function updateActor(actor, updateData, options, userId) {
+  if (updateData?.system?.currentEffects) ManeuverHandler.refreshFollowUps(actor)
+
   if (!game.user.isActiveGM) return
 
   if (actor.type === "character" && updateData?.system?.attributes?.hp?.value === 0 && !actor.statuses.has("unconscious")) {

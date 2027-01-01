@@ -453,7 +453,18 @@ export default class ManeuverHandler {
    */
   static async _handleQueryEndEffect({ targetUuid, slug } = {}) {
     const actor = fromUuidSync(targetUuid)
-    const effect = actor?.system.currentEffects.find((e) => e.slug === slug)
+    if (!actor) return
+    // Prise relâchée : la maintenir n'a plus de sens, sur la carte de la manœuvre comme sur celles des maintiens
+    const released = game.messages.filter(
+      (message) =>
+        message.isOwner &&
+        message.rolls[0]?.options.canHold &&
+        !message.getFlag("co2", "released") &&
+        message.system.customEffect?.slug === slug &&
+        message.system.targetResults?.[0]?.uuid === targetUuid,
+    )
+    if (released.length > 0) await ChatMessage.implementation.updateDocuments(released.map(({ id }) => ({ _id: id, "flags.co2.released": true })))
+    const effect = actor.system.currentEffects.find((e) => e.slug === slug)
     if (effect) await actor.deleteCustomEffect(effect)
   }
 
@@ -497,17 +508,29 @@ export default class ManeuverHandler {
       const label = game.i18n.format("CO.maneuver.knockoutTest", { ability: game.i18n.localize(`CO.abilities.long.${knockout.ability}`) })
       addButton("fa-solid fa-head-side-brain", label, () => ManeuverHandler.askKnockoutTest(message))
     }
-    if (canHold && maneuver.hold && isAttacker) addButton("fa-solid fa-hand-back-fist", game.i18n.localize("CO.maneuver.hold"), () => ManeuverHandler.hold(message))
+    if (canHold && maneuver.hold && isAttacker && !message.getFlag("co2", "released"))
+      addButton("fa-solid fa-hand-back-fist", game.i18n.localize("CO.maneuver.hold"), () => ManeuverHandler.hold(message))
 
     // Mettre fin à l'effet, tant qu'il est présent sur la cible
     const { endLabel, endBy = "target" } = maneuver.effect ?? {}
     const slug = message.system.customEffect?.slug
     if (!endLabel || !targetActor.system.currentEffects.some((e) => e.slug === slug)) return
     if (!(endBy === "attacker" ? isAttacker : targetActor.isOwner)) return
-    addButton("fa-solid fa-link-slash", game.i18n.localize(endLabel), async () => {
-      await ManeuverHandler.endEffect(targetActor, slug)
-      ui.chat.updateMessage(message)
-    })
+    addButton("fa-solid fa-link-slash", game.i18n.localize(endLabel), () => ManeuverHandler.endEffect(targetActor, slug))
+  }
+
+  /**
+   * Redessine les cartes des manœuvres faites contre un acteur dont les effets viennent de changer.
+   * Le bouton qui met fin à l'effet dépend de la cible, pas du message : sans cela, il resterait affiché chez les autres joueurs.
+   *
+   * @param {COActor} targetActor
+   */
+  static refreshFollowUps(targetActor) {
+    for (const message of game.messages) {
+      if (!message.rolls[0]?.options.maneuver || message.system.targetResults?.[0]?.uuid !== targetActor.uuid) continue
+      // Une carte pas encore chargée dans le tchat y serait ajoutée : elle se dessinera à jour en remontant le fil
+      if (ui.chat.element?.querySelector(`.message[data-message-id="${message.id}"]`)) ui.chat.updateMessage(message)
+    }
   }
 
   // #endregion
