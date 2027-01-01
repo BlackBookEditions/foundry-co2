@@ -179,6 +179,8 @@ export default class ManeuverHandler {
     })
 
     const weaker = Boolean(target) && target.actor.system.currentLevel < actor.system.currentLevel
+    bludgeoning ??= ManeuverHandler.hasBludgeoningWeapon(actor)
+    const knockout = getKnockoutTest(maneuver, { weaker, bludgeoning })
     return {
       combatKey,
       combatant,
@@ -190,11 +192,8 @@ export default class ManeuverHandler {
       effect: resolveManeuverEffect(maneuver, { choice, cornered, abilities }),
       distance: getPushDistance(maneuver, abilities),
       canHold: Boolean(maneuver.hold) && weaker,
-      knockout: getKnockoutTest(maneuver, {
-        surprised: Boolean(target?.actor.statuses.has("surprised")),
-        weaker,
-        bludgeoning: bludgeoning ?? ManeuverHandler.hasBludgeoningWeapon(actor),
-      }),
+      // État initial des cases de la carte, en plus du test
+      knockout: knockout && { ...knockout, surprised: target.actor.statuses.has("surprised"), bludgeoning },
     }
   }
 
@@ -391,17 +390,32 @@ export default class ManeuverHandler {
   }
 
   /**
-   * Demande à la cible le test qui lui évite d'être assommée. Le rendement décroissant lui donne +5 par test déjà demandé : la difficulté baisse d'autant.
+   * Cases de la carte d'une manœuvre qui peut assommer : celles cochées sur la carte, sinon celles déduites au moment du jet.
    *
-   * @param {ChatMessage} message Carte de la manœuvre réussie.
+   * @param {ChatMessage} message
+   * @returns {{ surprised: boolean, bludgeoning: boolean }|null} `null` si la cible ne risque pas d'être assommée.
+   */
+  static getKnockoutChoices(message) {
+    const { knockout } = message.rolls[0]?.options ?? {}
+    if (!knockout) return null
+    return { surprised: Boolean(knockout.surprised), bludgeoning: Boolean(knockout.bludgeoning), ...message.getFlag("co2", "knockout") }
+  }
+
+  /**
+   * Demande à la cible le test qui lui évite d'être assommée, si la case « Cible surprise » est cochée sur la carte.
+   * Le rendement décroissant lui donne +5 par test déjà demandé : la difficulté baisse d'autant.
+   *
+   * @param {ChatMessage} message Carte de la manœuvre réussie, dont l'effet vient d'être posé.
    */
   static async askKnockoutTest(message) {
-    const { maneuver: maneuverId, knockout } = message.rolls[0].options
-    const maneuver = ManeuverHandler.get(maneuverId)
+    const choices = ManeuverHandler.getKnockoutChoices(message)
+    if (!choices?.surprised) return
+    const maneuver = ManeuverHandler.get(message.rolls[0].options.maneuver)
     const actor = message.getAssociatedActor()
     const [result] = message.system.targetResults
-    const targetActor = result && fromUuidSync(result.uuid)
-    if (!maneuver || !knockout || !actor || !targetActor) return
+    const targetActor = result?.isSuccess && fromUuidSync(result.uuid)
+    const knockout = maneuver && getKnockoutTest(maneuver, { weaker: true, bludgeoning: choices.bludgeoning })
+    if (!knockout || !actor || !targetActor) return
 
     const combatant = ManeuverHandler.getCombatant(targetActor)
     const attempts = ManeuverHandler.getAttempts(combatant, KNOCKOUT_KEY)
@@ -469,13 +483,13 @@ export default class ManeuverHandler {
   }
 
   /**
-   * Ajoute à la carte d'une manœuvre réussie les boutons de ses suites : maintenir la prise, tester la CON, mettre fin à l'effet.
+   * Ajoute à la carte d'une manœuvre réussie ses suites : cases de l'assommement, boutons pour maintenir la prise et mettre fin à l'effet.
    *
    * @param {ChatMessage} message
    * @param {HTMLElement} html
    */
   static addFollowUps(message, html) {
-    const { maneuver: maneuverId, canHold, knockout } = message.rolls?.[0]?.options ?? {}
+    const { maneuver: maneuverId, canHold } = message.rolls?.[0]?.options ?? {}
     const maneuver = maneuverId && ManeuverHandler.get(maneuverId)
     const [result] = message.system.targetResults ?? []
     const footer = html.querySelector(".card-footer")
@@ -503,11 +517,9 @@ export default class ManeuverHandler {
       footer.append(button)
     }
 
+    ManeuverHandler.#addKnockoutChoices(message, maneuver, footer)
+
     const isAttacker = game.user.isGM || Boolean(message.getAssociatedActor()?.isOwner)
-    if (knockout && isAttacker) {
-      const label = game.i18n.format("CO.maneuver.knockoutTest", { ability: game.i18n.localize(`CO.abilities.long.${knockout.ability}`) })
-      addButton("fa-solid fa-head-side-brain", label, () => ManeuverHandler.askKnockoutTest(message))
-    }
     if (canHold && maneuver.hold && isAttacker && !message.getFlag("co2", "released"))
       addButton("fa-solid fa-hand-back-fist", game.i18n.localize("CO.maneuver.hold"), () => ManeuverHandler.hold(message))
 
@@ -517,6 +529,43 @@ export default class ManeuverHandler {
     if (!endLabel || !targetActor.system.currentEffects.some((e) => e.slug === slug)) return
     if (!(endBy === "attacker" ? isAttacker : targetActor.isOwner)) return
     addButton("fa-solid fa-link-slash", game.i18n.localize(endLabel), () => ManeuverHandler.endEffect(targetActor, slug))
+  }
+
+  /**
+   * Ajoute les cases « Cible surprise » et « Arme contondante », enregistrées dans le message : le joueur les coche, le MJ applique les effets.
+   * Le test de la cible est demandé quand les effets sont appliqués.
+   *
+   * @param {ChatMessage} message
+   * @param {import("./maneuvers.mjs").Maneuver} maneuver
+   * @param {HTMLElement} footer
+   */
+  static #addKnockoutChoices(message, maneuver, footer) {
+    const choices = ManeuverHandler.getKnockoutChoices(message)
+    if (!choices || !maneuver.knockout || message.system.effectsApplied || !message.canUserModify(game.user, "update")) return
+    const { ability, difficulty, bludgeoningDifficulty } = maneuver.knockout
+
+    const container = document.createElement("div")
+    container.classList.add("maneuver-knockout")
+    const addCheckbox = (name, label, tooltip) => {
+      const element = document.createElement("label")
+      element.dataset.tooltip = tooltip
+      const input = document.createElement("input")
+      input.type = "checkbox"
+      input.checked = choices[name]
+      input.addEventListener("change", () => message.setFlag("co2", "knockout", { ...choices, [name]: input.checked }))
+      element.append(input, ` ${label}`)
+      container.append(element)
+    }
+
+    const abilityLabel = game.i18n.localize(`CO.abilities.long.${ability}`)
+    addCheckbox("surprised", game.i18n.localize("CO.maneuver.surprised"), game.i18n.format("CO.maneuver.surprisedHint", { ability: abilityLabel }))
+    if (choices.surprised)
+      addCheckbox(
+        "bludgeoning",
+        game.i18n.localize("CO.maneuver.bludgeoning"),
+        game.i18n.format("CO.maneuver.bludgeoningHint", { difficulty: bludgeoningDifficulty, base: difficulty }),
+      )
+    footer.prepend(container)
   }
 
   /**

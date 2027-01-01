@@ -73,13 +73,12 @@ test("effet au choix : le premier par défaut", () => {
   assert.equal(resolveManeuverEffect(distract), null)
 })
 
-test("assommer : cible surprise et de NC inférieur au niveau de l'attaquant", () => {
+test("assommer : test réservé à une cible de niveau inférieur, plus difficile avec une arme contondante", () => {
   const stun = { id: "stun", label: "", knockout: { ability: "con", difficulty: 10, bludgeoningDifficulty: 15 } }
-  assert.deepEqual(getKnockoutTest(stun, { surprised: true, weaker: true }), { ability: "con", difficulty: 10 })
-  assert.deepEqual(getKnockoutTest(stun, { surprised: true, weaker: true, bludgeoning: true }), { ability: "con", difficulty: 15 })
-  assert.equal(getKnockoutTest(stun, { surprised: false, weaker: true }), null)
-  assert.equal(getKnockoutTest(stun, { surprised: true, weaker: false }), null)
-  assert.equal(getKnockoutTest(overturn, { surprised: true, weaker: true }), null)
+  assert.deepEqual(getKnockoutTest(stun, { weaker: true }), { ability: "con", difficulty: 10 })
+  assert.deepEqual(getKnockoutTest(stun, { weaker: true, bludgeoning: true }), { ability: "con", difficulty: 15 })
+  assert.equal(getKnockoutTest(stun, { weaker: false }), null)
+  assert.equal(getKnockoutTest(overturn, { weaker: true }), null)
 })
 
 test("une cible acculée reçoit les états déclarés par la manœuvre, en plus du malus en DEF", () => {

@@ -5539,6 +5539,25 @@ a.roll-check-enricher:hover {
 #interface #ui-right-column-1 .co.chat-card.roll-card .target-crit-label input[type="checkbox"] {
   margin: 0;
 }
+#interface #sidebar .maneuver-knockout,
+#interface #ui-right-column-1 .maneuver-knockout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  width: 100%;
+  margin-bottom: 4px;
+}
+#interface #sidebar .maneuver-knockout label,
+#interface #ui-right-column-1 .maneuver-knockout label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+#interface #sidebar .maneuver-knockout input[type="checkbox"],
+#interface #ui-right-column-1 .maneuver-knockout input[type="checkbox"] {
+  margin: 0;
+}
 #interface #sidebar .co.chat-card.roll-card.attack-card .card-header,
 #interface #ui-right-column-1 .co.chat-card.roll-card.attack-card .card-header {
   border-top: none;

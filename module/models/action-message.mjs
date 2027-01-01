@@ -565,6 +565,7 @@ export default class ActionMessageData extends BaseMessageData {
           } else {
             await game.users.activeGM.query("co2.updateMessageAfterOpposedRoll", { existingMessageId: message.id, effectsApplied: true })
           }
+          await ManeuverHandler.askKnockoutTest(message)
         })
       }
 

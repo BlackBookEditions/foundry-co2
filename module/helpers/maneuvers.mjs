@@ -18,7 +18,7 @@
  * @property {ManeuverChoice[]} [choices] Effets au choix de l'attaquant, à la place de `effect`.
  * @property {{ ability: string, bonus: number, statuses?: string[] }} [push] Recul de la cible, en mètres : caractéristique de l'attaquant + bonus. Une cible acculée perd autant en DEF, et reçoit les états `statuses`.
  * @property {{ ability: string }} [hold] La prise peut être maintenue par un test opposé de cette caractéristique, contre une cible de NC inférieur au niveau de l'attaquant.
- * @property {{ ability: string, difficulty: number, bludgeoningDifficulty: number }} [knockout] Test d'une cible surprise et de NC inférieur au niveau de l'attaquant, sous peine d'être assommée.
+ * @property {{ ability: string, difficulty: number, bludgeoningDifficulty: number }} [knockout] Test d'une cible surprise et de niveau (ou NC) inférieur à celui de l'attaquant, sous peine d'être assommée.
  *
  * @typedef {object} ManeuverEffect
  * @property {string[]} [statuses] États posés.
@@ -124,17 +124,16 @@ export function resolveManeuverEffect(maneuver, { choice, cornered = false, abil
 }
 
 /**
- * Test que la cible doit réussir pour ne pas être assommée (p. 218).
+ * Test que la cible, si elle est surprise, doit réussir pour ne pas être assommée (p. 218).
  *
  * @param {Maneuver} maneuver
  * @param {object} context
- * @param {boolean} context.surprised La cible est-elle surprise ?
- * @param {boolean} context.weaker Le NC de la cible est-il inférieur au niveau de l'attaquant ?
+ * @param {boolean} context.weaker Le niveau (ou NC) de la cible est-il inférieur à celui de l'attaquant ?
  * @param {boolean} [context.bludgeoning=false] L'arme de l'attaquant inflige-t-elle des DM contondants ?
- * @returns {{ ability: string, difficulty: number }|null} `null` si la cible ne risque rien.
+ * @returns {{ ability: string, difficulty: number }|null} `null` si la cible ne risque rien, même surprise.
  */
-export function getKnockoutTest(maneuver, { surprised, weaker, bludgeoning = false }) {
-  if (!maneuver.knockout || !surprised || !weaker) return null
+export function getKnockoutTest(maneuver, { weaker, bludgeoning = false }) {
+  if (!maneuver.knockout || !weaker) return null
   const { ability, difficulty, bludgeoningDifficulty } = maneuver.knockout
   return { ability, difficulty: bludgeoning ? bludgeoningDifficulty : difficulty }
 }
