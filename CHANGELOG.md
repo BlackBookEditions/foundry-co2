@@ -3,6 +3,7 @@
 ## Corrections
 
 - Défenses partielle et totale : leur bonus (+3 ou +5) s'ajoute aussi aux tests opposés que la cible fait pour résister à une attaque ou à un effet, comme le prévoit le livre (COF2 p. 216). Auparavant, il ne comptait que pour la DEF. Pour un test de caractéristique, il est prérempli dans le champ Bonus de la fenêtre du jet.
+- Fiche impossible à ouvrir quand un effet actif donne une RD, une résistance, une immunité ou une vulnérabilité à un type ou à une famille de dommages (Forme gazeuse réglée avec une immunité « Tous physiques », par exemple). L'erreur, présente depuis la 3.0.0, venait de l'infobulle de l'effet. Les fiches bloquées s'ouvrent de nouveau sans rien modifier.
 
 # 3.1.0
 

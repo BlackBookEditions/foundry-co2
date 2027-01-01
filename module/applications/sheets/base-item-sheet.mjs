@@ -596,10 +596,7 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
       Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.id !== "all" && (value.subtype === "ability" || value.subtype === "attack")),
     )
 
-    const damageGroupChoices = {
-      allPhysical: { id: "allPhysical", label: "CO.damage.group.allPhysical" },
-      allElemental: { id: "allElemental", label: "CO.damage.group.allElemental" },
-    }
+    const damageGroupChoices = SYSTEM.DAMAGE_GROUP_TARGETS
     context.choiceModifierDamageTargets = {
       ...damageGroupChoices,
       ...SYSTEM.DAMAGE_TYPES,

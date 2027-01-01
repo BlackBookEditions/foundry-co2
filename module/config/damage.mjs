@@ -230,3 +230,19 @@ export const DAMAGE_TYPE_ALIASES = {
   ice: "cold",
   putrid: "disease",
 }
+
+/** Familles de types de dommages proposées comme cibles d'un modificateur. */
+export const DAMAGE_GROUP_TARGETS = {
+  allPhysical: { id: "allPhysical", label: "CO.damage.group.allPhysical" },
+  allElemental: { id: "allElemental", label: "CO.damage.group.allElemental" },
+}
+
+/**
+ * Clé de traduction d'une cible de défense aux dommages : tous les DM, famille, type (ancien nom compris) ou propriété.
+ * @param {string} target
+ * @returns {string|undefined} undefined si la cible est inconnue
+ */
+export function getDamageTargetLabel(target) {
+  if (target === DAMAGE_ALL_TARGET.id) return DAMAGE_ALL_TARGET.label
+  return (DAMAGE_GROUP_TARGETS[target] ?? DAMAGE_TYPES[DAMAGE_TYPE_ALIASES[target] ?? target] ?? DAMAGE_QUALITIES[target])?.label
+}

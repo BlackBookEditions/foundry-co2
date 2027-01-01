@@ -12,6 +12,7 @@
 ## Corrections
 
 - **Défenses partielle et totale** : leur bonus de +3 ou +5 compte maintenant aussi quand vous répondez à un test opposé, en plus de la DEF.
+- **Fiche impossible à ouvrir** : activer une capacité qui donne une RD ou une immunité à un type de dommages (feu, physiques…) bloquait la fiche du personnage. Les fiches concernées s'ouvrent de nouveau, sans rien modifier.
 
 # 3.1.0
 

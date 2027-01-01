@@ -1,4 +1,5 @@
 import { SYSTEM } from "../../config/system.mjs"
+import { getDamageTargetLabel } from "../../config/damage.mjs"
 import { Modifier } from "./modifier.mjs"
 import Utils from "../../helpers/utils.mjs"
 
@@ -60,8 +61,8 @@ export default class CustomEffectData extends foundry.abstract.DataModel {
         }
       }
       if (this.modifiers && this.modifiers.length > 0) {
-        for (let i = 0; i < this.modifiers.length; i++) {
-          tip += ` ${game.i18n.localize(SYSTEM.MODIFIERS_SUBTYPE[this.modifiers[i].subtype].label)} ${game.i18n.localize(SYSTEM.MODIFIERS_TARGET[this.modifiers[i].target].label)} : ${this.modifiers[i].value}<br />`
+        for (const modifier of this.modifiers) {
+          tip += ` ${CustomEffectData.#describeModifier(modifier)}<br />`
         }
       }
       tip += "<br />"
@@ -77,6 +78,22 @@ export default class CustomEffectData extends foundry.abstract.DataModel {
       console.warn("CustomEffectData - get tooltip", e)
       throw e
     }
+  }
+
+  /**
+   * Décrit un modificateur pour l'infobulle. Une cible inconnue est affichée telle quelle : une erreur ici empêcherait d'ouvrir la fiche.
+   * @param {Modifier} modifier
+   * @returns {string}
+   */
+  static #describeModifier({ subtype, target, value }) {
+    const { damageReduction, damageResistance, damageImmunity, damageVulnerability } = SYSTEM.MODIFIERS_SUBTYPE
+    const withoutValue = [damageResistance.id, damageImmunity.id, damageVulnerability.id].includes(subtype)
+    const isDamageDefense = withoutValue || subtype === damageReduction.id
+
+    // « magic » désigne une propriété des DM pour une défense, et l'attaque magique pour les autres modificateurs
+    const targetLabel = (isDamageDefense ? getDamageTargetLabel(target) : undefined) ?? SYSTEM.MODIFIERS_TARGET[target]?.label ?? target ?? ""
+    const description = `${game.i18n.localize(SYSTEM.MODIFIERS_SUBTYPE[subtype]?.label ?? subtype ?? "")} ${game.i18n.localize(targetLabel)}`
+    return withoutValue ? description : `${description} : ${value}`
   }
 
   /**
