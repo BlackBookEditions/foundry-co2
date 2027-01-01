@@ -18,8 +18,7 @@ test("une capacité ne propose que les armes du même type que l'action", () => 
   assert.deepEqual(names(actor(sword, pistol), "ranged"), ["Pétoire"])
   assert.deepEqual(names(actor(pistol, sword), "melee"), ["Épée longue"])
   assert.deepEqual(names(actor(sword, dagger), "melee"), ["Épée longue", "Dague"])
-  // Aucune arme du bon type, ou action sans type d'attaque : toutes les armes équipées
-  assert.deepEqual(names(actor(sword), "ranged"), ["Épée longue"])
+  // Une action sans type d'attaque accepte toutes les armes équipées
   assert.deepEqual(names(actor(sword, pistol), "buff"), ["Épée longue", "Pétoire"])
 })
 
@@ -35,10 +34,14 @@ test("des armes qui donnent le même jet ne demandent pas de choix", () => {
   assert.equal(getWeaponChoices(actor(dagger, magicDagger), "melee").length, 2)
 })
 
-test("sans arme utilisable, mains nues ; sans acteur, rien", () => {
+test("une action à distance demande une arme à distance, une action de contact se fait sinon à mains nues", () => {
   const unarmed = { name: "", damage: "1d3", skill: "@atc", damageType: "bludgeoning", qualities: [] }
   assert.deepEqual(getWeaponChoices(actor(), "melee"), [unarmed])
-  assert.deepEqual(getWeaponChoices(actor({ name: "Grenade", system: { actions: [], weaponReferenceAction: undefined } }), "ranged"), [unarmed])
+  assert.deepEqual(getWeaponChoices(actor({ name: "Grenade", system: { actions: [], weaponReferenceAction: undefined } }), "melee"), [unarmed])
+  assert.deepEqual(getWeaponChoices(actor(pistol), "melee"), [unarmed])
+  assert.deepEqual(getWeaponChoices(actor(), "buff"), [unarmed])
+  assert.deepEqual(getWeaponChoices(actor(sword), "ranged"), [])
+  assert.deepEqual(getWeaponChoices(actor(), "ranged"), [])
   assert.deepEqual(getWeaponChoices(null, "melee"), [])
 })
 

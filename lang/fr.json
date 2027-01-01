@@ -432,6 +432,8 @@
       "warningApplyDamageNoTarget": "Aucun token sélectionné",
       "fastRestWithoutRecoveryPoint": "Récupération rapide effectuée. Sans dé de récupération disponible, les PV ne sont pas restaurés.",
       "warningNoMoreRecoveryPoints": "Vous n'avez plus de dés de récupération.",
+      "warningNoRangedWeapon": "{name} : équipez une arme à distance.",
+      "infoUnarmedAttack": "{name} : aucune arme de contact équipée, attaque à mains nues.",
       "warningNoAmmo": "Vous n'avez plus de munitions.",
       "warningNoCharge": "Votre nombre d'utilisations restantes est insuffisant",
       "warningUntrainedProtection": "Vous ne maîtrisez pas {name} : tant que cet objet est équipé, vos capacités et vos sorts ne sont plus disponibles.",

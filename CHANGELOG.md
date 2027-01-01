@@ -3,7 +3,8 @@
 ## Améliorations
 
 - Capacités qui reprennent l'arme équipée (`@arme.dmg`, `@arme.skill`) : avec plusieurs armes équipées, une fenêtre demande laquelle utiliser au lancement. Auparavant, c'était toujours la première de la liste.
-  - Seules les armes du même type que l'action (contact ou à distance) sont proposées, s'il y en a. Une arme qui a les deux attaques, comme la lance, utilise celle qui convient.
+  - Seules les armes du même type que l'action (contact ou à distance) sont proposées. Une action à distance, comme Tireur d'élite, ne part pas sans arme à distance équipée, et un message l'indique. Une action de contact sans arme de contact se fait à mains nues, et un message l'indique si une autre arme est équipée.
+  - Une arme qui a les deux attaques, comme la lance, utilise celle qui convient.
   - Rien n'est demandé s'il ne reste qu'une arme, ou si les armes donnent le même jet. Fermer la fenêtre annule l'action, sans dépenser de charge ni de mana.
   - Résumé d'une action en infobulle : ce qui dépend du choix de l'arme (bonus d'attaque, valeur, type et propriétés des DM) n'est pas affiché.
 

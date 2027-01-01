@@ -7,7 +7,7 @@
 const DAMAGE = "@arme.dmg"
 const SKILL = "@arme.skill"
 
-/** Types d'action pour lesquels seules les armes du même type conviennent */
+/** Types d'action pour lesquels il faut une arme du même type */
 const ATTACK_TYPES = ["melee", "ranged"]
 
 /**
@@ -33,25 +33,27 @@ export function usesWeapon(formula) {
 }
 
 /**
- * Armes équipées utilisables par une action. Pour une action de contact ou à distance, seules les armes du même type sont gardées, s'il y en a.
+ * Armes équipées utilisables par une action. Une action à distance demande une arme à distance ; une action de contact, une arme de contact ou les mains nues.
  * Les armes qui donneraient le même jet ne comptent qu'une fois.
  *
  * @param {COActor|null|undefined} actor Acteur qui effectue l'action.
  * @param {string} [actionType=""] Type de l'action.
- * @returns {WeaponChoice[]} Les mains nues si aucune arme n'est utilisable, une liste vide sans acteur.
+ * @returns {WeaponChoice[]} Liste vide si l'action est impossible faute d'arme à distance, ou sans acteur.
  */
 export function getWeaponChoices(actor, actionType = "") {
   if (!actor) return []
   const weapons = (actor.equippedWeapons ?? []).map((weapon) => ({ weapon, action: weapon.system.weaponReferenceAction })).filter(({ action }) => action?.resolvers.length > 0)
-  if (weapons.length === 0) return [UNARMED]
+  // Les mains nues ne remplacent pas une arme à distance
+  const fallback = actionType === "ranged" ? [] : [UNARMED]
+  if (weapons.length === 0) return fallback
 
   let candidates = weapons
   if (ATTACK_TYPES.includes(actionType)) {
     // Une lance a une attaque de contact et une attaque à distance : l'action de référence passe en premier si elle convient
-    const matching = weapons
+    candidates = weapons
       .map(({ weapon, action }) => ({ weapon, action: [action, ...weapon.system.actions].find((a) => a.type === actionType && a.resolvers.length > 0) }))
       .filter(({ action }) => action)
-    if (matching.length > 0) candidates = matching
+    if (candidates.length === 0) return fallback
   }
 
   const choices = new Map()

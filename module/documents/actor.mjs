@@ -832,20 +832,30 @@ export default class COActor extends Actor {
   /**
    * Remplace `@arme.dmg` et `@arme.skill` par les valeurs de l'arme équipée dans les résolutions d'une action.
    * Si plusieurs armes donnent des jets différents, le joueur choisit : une seule fois pour toute l'action.
+   * Une action à distance sans arme à distance équipée ne part pas.
    *
    * @param {Resolver[]} resolvers Résolutions à lancer.
    * @param {COItem} item Objet qui porte l'action.
    * @param {Action} action L'action.
-   * @returns {Promise<Resolver[]|null>} Les résolutions à lancer, ou `null` si le choix a été annulé.
+   * @returns {Promise<Resolver[]|null>} Les résolutions à lancer, ou `null` si le choix a été annulé ou si aucune arme ne convient.
    */
   async _applyWeaponChoice(resolvers, item, action) {
     if (!resolvers.some((resolver) => resolver.usesWeapon)) return resolvers
 
     const choices = getWeaponChoices(this, action.type)
+    const actionName = action.label || item.name
+    if (choices.length === 0) {
+      ui.notifications.warn(game.i18n.format("CO.notif.warningNoRangedWeapon", { name: actionName }))
+      return null
+    }
+    // Une arme est en main, mais pas une arme de contact : l'attaque à mains nues pourrait surprendre
+    if (choices.length === 1 && !choices[0].name && this.equippedWeapons.length > 0) {
+      ui.notifications.info(game.i18n.format("CO.notif.infoUnarmedAttack", { name: actionName }))
+    }
     let index = 0
     if (choices.length > 1) {
       const answer = await foundry.applications.api.DialogV2.wait({
-        window: { title: game.i18n.format("CO.dialogs.weaponChoice.title", { name: action.label || item.name }) },
+        window: { title: game.i18n.format("CO.dialogs.weaponChoice.title", { name: actionName }) },
         content: `<p>${game.i18n.localize("CO.dialogs.weaponChoice.content")}</p>`,
         buttons: choices.map((choice, i) => ({
           action: String(i),

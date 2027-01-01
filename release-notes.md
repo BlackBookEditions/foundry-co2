@@ -13,7 +13,7 @@
 
 ## Améliorations
 
-- **Plusieurs armes en main** : au lancement d'une capacité qui utilise votre arme (Attaque puissante, Maître du poison, Tireur d'élite…), une fenêtre vous demande laquelle prendre, s'il y a un doute. Une capacité de contact ne propose que les armes de contact, et une capacité à distance que les armes à distance.
+- **Plusieurs armes en main** : au lancement d'une capacité qui utilise votre arme (Attaque puissante, Maître du poison, Tireur d'élite…), une fenêtre vous demande laquelle prendre, s'il y a un doute. Une capacité de contact ne propose que les armes de contact, et une capacité à distance que les armes à distance. Sans arme à distance équipée, une capacité comme Tireur d'élite ne part pas et un message vous le signale.
 
 ## Corrections
 
