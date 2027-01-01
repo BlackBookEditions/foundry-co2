@@ -9,6 +9,7 @@
   - Répétition : chaque tentative contre la même cible donne -5 aux suivantes pendant le combat, tous attaquants confondus. Le MJ peut remettre le compteur à zéro.
   - Modificateurs « Dé bonus » et « Dé malus » : nouvelle cible « Manœuvre ».
   - API : `actor.rollManeuver(id, options)` lance le test contre la cible sélectionnée.
+- Cartes de tchat : le jet d'initiative a une carte au style du système, sur une ligne. Avec l'initiative variable, le détail des dés se déplie au clic.
 
 # 3.1.1
 

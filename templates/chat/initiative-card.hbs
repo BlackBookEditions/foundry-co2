@@ -1,0 +1,30 @@
+{{! Carte du jet d'initiative, affichée à la place de celle de Foundry. Sans initiative variable, le résultat est fixe : il n'y a rien à détailler. }}
+<div class="co chat-card roll-card initiative-card">
+  <header class="card-header flexcol">
+    {{#if tooltip}}
+      <details class="card-details">
+        <summary>{{> initiative}}</summary>
+        <div class="card-details-content">
+          <div class="dice-roll" data-action="expandRoll">
+            <div class="dice-result">
+              <div class="dice-formula">{{formula}}</div>
+              {{{tooltip}}}
+            </div>
+          </div>
+        </div>
+      </details>
+    {{else}}
+      {{> initiative}}
+    {{/if}}
+  </header>
+</div>
+
+{{#*inline "initiative"}}
+  <div class="card-item-card">
+    <span class="card-item-image"><i class="fa-solid fa-swords" inert></i></span>
+    <div class="card-item-text">
+      <div class="card-item-name">{{localize "CO.label.long.init"}}</div>
+    </div>
+    <span class="initiative-total">{{total}}</span>
+  </div>
+{{/inline}}

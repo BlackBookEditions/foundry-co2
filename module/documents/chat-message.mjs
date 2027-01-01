@@ -3,7 +3,25 @@ export default class COChatMessage extends ChatMessage {
   async renderHTML({ canDelete, canClose = false, ...rest } = {}) {
     const html = await super.renderHTML({ canDelete, canClose, ...rest })
     this._enrichChatCard(html)
+    if (this.getFlag("core", "initiativeRoll") && this.isContentVisible) await this.#renderInitiativeCard(html)
     return html
+  }
+
+  /**
+   * Remplace le jet d'initiative de Foundry par une carte du système. Fait à l'affichage : les messages déjà présents en profitent.
+   * @param {HTMLElement} html
+   */
+  async #renderInitiativeCard(html) {
+    const [roll] = this.rolls
+    const content = html.querySelector(".message-content")
+    if (!roll || !content) return
+    content.innerHTML = await foundry.applications.handlebars.renderTemplate("systems/co2/templates/chat/initiative-card.hbs", {
+      total: roll.total,
+      formula: roll.formula,
+      tooltip: roll.dice.length > 0 ? await roll.getTooltip() : "",
+    })
+    // « X lance l'initiative ! » répète l'en-tête et la carte
+    html.querySelector(".flavor-text")?.remove()
   }
 
   /**
