@@ -659,7 +659,7 @@
       "pushDistance": "recul de {distance} m",
       "pushDistanceCornered": "Recul de {distance} m, ou -{distance} en DEF pendant 1 round si la cible est acculée.",
       "holdHint": "Le NC de la cible est inférieur à votre niveau : la prise pourra être maintenue à chaque round.",
-      "knockoutHint": "Le niveau ou le NC de la cible est inférieur au vôtre : si elle est surprise, test de {ability} difficulté {difficulty}, ou assommée 1d6 min. Case à cocher sur le message.",
+      "knockoutHint": "Le niveau ou le NC de la cible est inférieur au vôtre : si elle est surprise, test de {ability} difficulté {difficulty}, ou assommée 1d6 min. Le MJ l'indique sur le message.",
       "hold": "Maintenir la prise",
       "knockout": "Assommé",
       "surprised": "Cible surprise",

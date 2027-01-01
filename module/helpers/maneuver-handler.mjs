@@ -390,15 +390,17 @@ export default class ManeuverHandler {
   }
 
   /**
-   * Cases de la carte d'une manœuvre qui peut assommer : celles cochées sur la carte, sinon celles déduites au moment du jet.
+   * Cases de la carte d'une manœuvre qui peut assommer : celles corrigées par le MJ, sinon les valeurs du jet (état Surpris, case cochée dans la fenêtre des manœuvres).
    *
    * @param {ChatMessage} message
    * @returns {{ surprised: boolean, bludgeoning: boolean }|null} `null` si la cible ne risque pas d'être assommée.
    */
   static getKnockoutChoices(message) {
-    const { knockout } = message.rolls[0]?.options ?? {}
+    const { knockout, maneuver } = message.rolls[0]?.options ?? {}
     if (!knockout) return null
-    return { surprised: Boolean(knockout.surprised), bludgeoning: Boolean(knockout.bludgeoning), ...message.getFlag("co2", "knockout") }
+    // Sans la case, la difficulté du jet indique si l'arme était contondante
+    const bludgeoning = knockout.bludgeoning ?? knockout.difficulty === ManeuverHandler.get(maneuver)?.knockout?.bludgeoningDifficulty
+    return { surprised: Boolean(knockout.surprised), bludgeoning, ...message.getFlag("co2", "knockout") }
   }
 
   /**
@@ -532,7 +534,7 @@ export default class ManeuverHandler {
   }
 
   /**
-   * Ajoute les cases « Cible surprise » et « Arme contondante », enregistrées dans le message : le joueur les coche, le MJ applique les effets.
+   * Ajoute les cases « Cible surprise » et « Arme contondante », pour le MJ seul : il confirme la surprise et peut corriger le choix du joueur.
    * Le test de la cible est demandé quand les effets sont appliqués.
    *
    * @param {ChatMessage} message
@@ -541,7 +543,7 @@ export default class ManeuverHandler {
    */
   static #addKnockoutChoices(message, maneuver, footer) {
     const choices = ManeuverHandler.getKnockoutChoices(message)
-    if (!choices || !maneuver.knockout || message.system.effectsApplied || !message.canUserModify(game.user, "update")) return
+    if (!choices || !maneuver.knockout || message.system.effectsApplied || !game.user.isGM) return
     const { ability, difficulty, bludgeoningDifficulty } = maneuver.knockout
 
     const container = document.createElement("div")

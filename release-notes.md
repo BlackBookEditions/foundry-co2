@@ -14,7 +14,7 @@
 ## Améliorations
 
 - **Manœuvres de combat** : Distraire, Gêner, Repousser, Bloquer, Désarmer, Aveugler, Renverser et Étourdir se lancent depuis la fiche ou le token (icône de poing). Ciblez un adversaire, choisissez la manœuvre : le total est calculé et détaillé, taille et répétitions comprises. La cible répond par un test opposé, puis l'effet s'applique depuis le message.
-- **Étourdir une cible surprise** : si son niveau ou son NC est inférieur à celui de l'attaquant, cochez « Cible surprise » sur le message. Appliquer les effets lui demande alors aussi un test de Constitution, pour ne pas être assommée.
+- **Étourdir une cible surprise** : si son niveau ou son NC est inférieur à celui de l'attaquant, le MJ coche « Cible surprise » sur le message. Appliquer les effets lui demande alors aussi un test de Constitution, pour ne pas être assommée.
 - **Dans la barre de raccourcis** : glissez l'icône de poing depuis la fiche pour créer une macro. Elle ouvre les manœuvres du token sélectionné.
 - **Jet opposé** : une fenêtre permet d'ajouter un bonus ou un malus, ou de changer le dé, quand la cible résiste avec une attaque. Maj + clic lance le jet sans fenêtre.
 - **Dés visibles au survol** : sur un message d'attaque, passez la souris sur un résultat pour voir les dés tirés, celui qui est gardé et la formule.

@@ -6,7 +6,7 @@
   - Accès : bouton sur les fiches de personnage et de rencontre et dans le HUD du token, ou macro créée en glissant le bouton de la fiche dans la barre. La macro ouvre la fenêtre pour le token sélectionné.
   - Test opposé d'attaque, sans réussite critique pour aucun des deux adversaires. L'effet se pose depuis la carte de tchat, pour un round ou jusqu'à ce qu'on y mette fin.
   - Suites sur la carte, selon la manœuvre : maintenir la prise ou relâcher, se relever, ramasser son arme.
-  - Étourdir : contre une cible de niveau ou NC inférieur, la carte propose les cases « Cible surprise » et « Arme contondante ». Si la cible est surprise, appliquer les effets lui demande aussi le test de Constitution qui lui évite d'être assommée.
+  - Étourdir : contre une cible de niveau ou NC inférieur, la carte propose au MJ les cases « Cible surprise » et « Arme contondante ». La seconde reprend le choix fait dans la fenêtre des manœuvres. Si la cible est surprise, appliquer les effets lui demande aussi le test de Constitution qui lui évite d'être assommée.
   - Répétition : chaque tentative contre la même cible donne -5 aux suivantes pendant le combat, tous attaquants confondus. Le MJ peut remettre le compteur à zéro.
   - Modificateurs « Dé bonus » et « Dé malus » : nouvelle cible « Manœuvre ».
   - API : `actor.rollManeuver(id, options)` lance le test contre la cible sélectionnée.
