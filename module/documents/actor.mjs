@@ -15,6 +15,7 @@ import { formatDamageParts } from "../helpers/damage-parts-display.mjs"
 import { describeFormula } from "../helpers/resolver-summary.mjs"
 import { getWeaponChoices } from "../helpers/weapon-damage.mjs"
 import { getStanceOpposedBonus } from "../helpers/defense-stances.mjs"
+import { NO_CRITICAL, computeManeuverModifiers } from "../helpers/maneuvers.mjs"
 
 /**
  * @class COActor
@@ -2782,6 +2783,138 @@ export default class COActor extends Actor {
     }
 
     return { results, selectedStatuses, targetResults }
+  }
+
+  /**
+   * Dé à lancer pour un test d'attaque sans objet : dés bonus et malus de l'acteur, états compris.
+   *
+   * @param {"melee"|"ranged"|"magical"} attackType Type d'attaque.
+   * @param {object} [options={}]
+   * @param {boolean} [options.maneuver=false] Compter aussi les modificateurs propres aux manœuvres.
+   * @returns {{ dice: "standard"|"bonus"|"malus", formula: string }}
+   */
+  getAttackDice(attackType, { maneuver = false } = {}) {
+    let balance = 0
+    for (const type of maneuver ? [attackType, SYSTEM.MODIFIERS_TARGET.maneuver.id] : [attackType]) {
+      if (this.system.hasBonusDiceForAttack(type)) balance += 1
+      if (this.system.hasMalusDiceForAttack(type)) balance -= 1
+    }
+    if (this.isImmobilized) balance -= 1
+    if (this.isWeakened) balance -= 1
+    if (balance > 0) return { dice: "bonus", formula: "2d20kh" }
+    if (balance < 0) return { dice: "malus", formula: "2d20kl" }
+    return { dice: "standard", formula: "1d20" }
+  }
+
+  /**
+   * Lance une manœuvre de combat : test opposé d'attaque contre l'attaque au contact de la cible, sans réussite critique ni DM (COF2 p. 217).
+   * La cible répond depuis la carte de tchat, comme pour les autres tests opposés.
+   *
+   * @param {string} maneuverId Identifiant de la manœuvre dans `game.system.CONST.maneuvers`.
+   * @param {object} [options={}]
+   * @param {"melee"|"ranged"|"magical"} [options.attackType="melee"] Attaque utilisée par l'attaquant.
+   * @param {boolean} [options.finesse=false] L'AGI remplace la FOR, au contact seulement.
+   * @param {boolean} [options.quadruped=false] La cible est un quadrupède.
+   * @param {number} [options.attempts=0] Tentatives de cette manœuvre déjà faites contre la cible.
+   * @param {number} [options.freeModifier=0] Modificateur libre.
+   * @param {string} [options.rollMode] Visibilité du jet, celle du tchat par défaut.
+   * @returns {Promise<ChatMessage|null>} La carte du test, ou `null` si la manœuvre est impossible.
+   */
+  async rollManeuver(maneuverId, { attackType = SYSTEM.ACTION_TYPES.melee.id, finesse = false, quadruped = false, attempts = 0, freeModifier = 0, rollMode } = {}) {
+    const maneuver = game.system.CONST.maneuvers.find((m) => m.id === maneuverId)
+    if (!maneuver) return null
+    const label = game.i18n.localize(maneuver.label)
+
+    const tokens = [...game.user.targets].filter((token) => token.actor)
+    if (tokens.length !== 1 || tokens[0].actor.uuid === this.uuid) {
+      ui.notifications.warn(game.i18n.format("CO.notif.warningManeuverTarget", { name: label }))
+      return null
+    }
+    const target = this._getTargetFromToken(tokens[0])
+
+    const isMelee = attackType === SYSTEM.ACTION_TYPES.melee.id
+    const rollData = this.getRollData()
+    const combatKey = attackType === SYSTEM.ACTION_TYPES.magical.id ? "magic" : attackType
+    const combat = this.system.combat[combatKey]
+    // Rencontre : combat.magic ne contient que l'ajustement, à ajouter à VOL + NC
+    const attack = this.type === "encounter" && combatKey === "magic" ? rollData.atm + combat.value : combat.value
+
+    const { modifiers, total } = computeManeuverModifiers(maneuver, {
+      abilities: rollData,
+      attackerSize: this.system.details.size,
+      targetSize: target.actor.system.details?.size,
+      sizeOrder: Object.keys(SYSTEM.SIZES),
+      attempts,
+      quadruped,
+      finesse: finesse && isMelee,
+      freeModifier,
+    })
+    const { dice, formula } = this.getAttackDice(attackType, { maneuver: true })
+    const tooltip = [
+      Utils.getTooltip(game.i18n.localize(`CO.combat.long.${combatKey}`), attack),
+      ...modifiers.map(({ id, value }) => Utils.getTooltip(game.i18n.localize(`CO.maneuver.modifiers.${id}`), value > 0 ? `+${value}` : value)),
+    ].join("")
+
+    const roll = new COAttackRoll(cleanFormulaSigns(`${formula} + ${attack}${total ? ` + ${total}` : ""}`), rollData)
+    await roll.evaluate()
+
+    const difficulty = "@oppose.atc"
+    const displayDifficulty = game.settings.get("co2", "displayDifficulty")
+    const targetResults = [
+      {
+        uuid: target.uuid,
+        name: target.name,
+        img: target.token.document.texture?.src ?? target.actor.img ?? null,
+        difficulty: null,
+        isSuccess: false,
+        isFailure: false,
+        isCritical: false,
+        isFumble: false,
+        needsOppositeRoll: true,
+      },
+    ]
+    roll.options = {
+      actorId: this.id,
+      rollMode: rollMode ?? game.settings.get("core", "messageMode"),
+      type: "attack",
+      maneuver: maneuver.id,
+      itemName: label,
+      itemImg: maneuver.img ?? null,
+      actionName: game.i18n.localize("CO.maneuver.label"),
+      actionType: attackType,
+      flavor: label,
+      dice,
+      critical: NO_CRITICAL,
+      noCritical: true,
+      oppositeRoll: true,
+      oppositeTarget: target.uuid,
+      oppositeValue: difficulty,
+      hasLuckyPoints: this.hasLuckyPoints,
+      useDifficulty: true,
+      showDifficulty: displayDifficulty === "all" || (displayDifficulty === "gm" && game.user.isGM),
+      difficulty,
+      tooltip: await roll.getTooltip(),
+      tactical: "none",
+      formulaAttackTooltip: tooltip,
+      targetResults,
+    }
+
+    return roll.toMessage(
+      {
+        speaker: ChatMessage.getSpeaker({ actor: this, scene: canvas.scene }),
+        style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+        type: "action",
+        system: {
+          subtype: "attack",
+          targets: [target.uuid],
+          targetResults,
+          result: CORoll.analyseRollResult(roll),
+          linkedRoll: null,
+          oppositeValue: difficulty,
+        },
+      },
+      { messageMode: roll.options.rollMode },
+    )
   }
 
   /**

@@ -114,6 +114,12 @@ Hooks.once("init", async function () {
     game.system.CONST.defenseStances = []
   }
 
+  // Manœuvres de combat : propres à chaque univers, apportées par un module de contenu (cf. cof2-base).
+  // Chaque entrée est décrite par le type Maneuver de module/helpers/maneuvers.mjs. Le test est lancé par COActor#rollManeuver.
+  if (!game.system.CONST.maneuvers) {
+    game.system.CONST.maneuvers = []
+  }
+
   // Actions de repos : les règles de récupération sont propres à chaque univers, les boutons sont donc
   // apportés par un module de contenu (cf. cof2-base). Chaque entrée décrit le bouton de la barre  d'outils des fiches et l'action à exécuter : { id, icon, label, handler(actor) }.
   // La mécanique elle-même (CharacterData#useRecovery) reste dans le système.

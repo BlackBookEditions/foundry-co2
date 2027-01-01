@@ -2,6 +2,7 @@ import { CORoll } from "../documents/roll.mjs"
 import { Resolver } from "../models/schemas/resolver.mjs"
 import Utils from "./utils.mjs"
 import { recomputeOpposedTarget } from "./opposed-outcome.mjs"
+import { NO_CRITICAL } from "./maneuvers.mjs"
 
 export default class OpposedRollHandler {
   /**
@@ -43,17 +44,11 @@ export default class OpposedRollHandler {
         const attackType = Utils.getAttackTypeFromFormula("@" + abilityId)
         if (attackType) {
           critical = targetActor.system.combat.crit?.value ?? critical
-          let bonusDices = 0
-          let malusDices = 0
-          if (targetActor.system.hasBonusDiceForAttack(attackType)) bonusDices += 1
-          if (targetActor.system.hasMalusDiceForAttack(attackType)) malusDices += 1
-          if (targetActor.isImmobilized) malusDices += 1
-          if (targetActor.isWeakened) malusDices += 1
-          const totalDices = bonusDices - malusDices
-          if (totalDices > 0) dice = "2d20kh"
-          if (totalDices < 0) dice = "2d20kl"
+          dice = targetActor.getAttackDice(attackType).formula
         }
       }
+      // Manœuvre de combat : pas de réussite critique, pour la cible non plus
+      if (attackerRoll.options?.noCritical) critical = NO_CRITICAL
       const formula = [dice, value, stanceBonus].filter(Boolean).join(" + ")
       roll = await new Roll(formula, {}, { critical }).roll()
       resultAnalysis = CORoll.analyseRollResult(roll)

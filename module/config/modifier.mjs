@@ -129,6 +129,12 @@ export const MODIFIERS_TARGET = {
     label: "CO.combat.long.magic",
     subtype: "attack",
   },
+  // Manœuvres de combat : proposée seulement pour les dés bonus et malus
+  maneuver: {
+    id: "maneuver",
+    label: "CO.maneuver.label",
+    subtype: "maneuver",
+  },
   init: {
     id: "init",
     label: "CO.combat.long.init",

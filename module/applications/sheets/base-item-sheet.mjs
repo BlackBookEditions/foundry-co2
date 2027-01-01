@@ -590,10 +590,10 @@ export default class COBaseItemSheet extends HandlebarsApplicationMixin(sheets.I
     context.choiceModifierSkillTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.subtype === "ability"))
     context.choiceModifierStateTargets = Object.fromEntries(Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.subtype === "state"))
     context.choiceModifierBonusDiceTargets = Object.fromEntries(
-      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.id !== "all" && (value.subtype === "ability" || value.subtype === "attack")),
+      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.id !== "all" && ["ability", "attack", "maneuver"].includes(value.subtype)),
     )
     context.choiceModifierMalusDiceTargets = Object.fromEntries(
-      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.id !== "all" && (value.subtype === "ability" || value.subtype === "attack")),
+      Object.entries(SYSTEM.MODIFIERS.MODIFIERS_TARGET).filter(([, value]) => value.id !== "all" && ["ability", "attack", "maneuver"].includes(value.subtype)),
     )
 
     const damageGroupChoices = SYSTEM.DAMAGE_GROUP_TARGETS

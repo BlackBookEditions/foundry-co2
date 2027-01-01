@@ -432,6 +432,7 @@
       "warningApplyDamageNoTarget": "Aucun token sélectionné",
       "fastRestWithoutRecoveryPoint": "Récupération rapide effectuée. Sans dé de récupération disponible, les PV ne sont pas restaurés.",
       "warningNoMoreRecoveryPoints": "Vous n'avez plus de dés de récupération.",
+      "warningManeuverTarget": "{name} : ciblez un seul adversaire.",
       "warningNoRangedWeapon": "{name} : équipez une arme à distance.",
       "infoUnarmedAttack": "{name} : aucune arme de contact équipée, attaque à mains nues.",
       "warningNoAmmo": "Vous n'avez plus de munitions.",
@@ -636,6 +637,18 @@
         "current": "Actuel",
         "meters": "m",
         "feet": "ft"
+      }
+    },
+    "maneuver": {
+      "label": "Manœuvre",
+      "modifiers": {
+        "maneuver": "Manœuvre",
+        "quadruped": "Cible quadrupède",
+        "ability": "Caractéristique",
+        "finesse": "Finesse (AGI au lieu de FOR)",
+        "size": "Différence de taille",
+        "repetition": "Répétition",
+        "free": "Modificateur libre"
       }
     },
     "customStatus": {

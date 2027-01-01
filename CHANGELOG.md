@@ -1,3 +1,11 @@
+# 3.2.0
+
+## Améliorations
+
+- Manœuvres de combat (#43) : le système sait lancer leur test opposé d'attaque, sans réussite critique pour aucun des deux adversaires. Le modificateur est calculé et détaillé : manœuvre, caractéristique, finesse, taille (le plus petit est désavantagé), répétition et modificateur libre. Les manœuvres elles-mêmes sont apportées par un module de contenu, dans `game.system.CONST.maneuvers`.
+  - Modificateurs « Dé bonus » et « Dé malus » : nouvelle cible « Manœuvre ».
+  - API : `actor.rollManeuver(id, options)` lance le test contre la cible sélectionnée.
+
 # 3.1.1
 
 ## Corrections
