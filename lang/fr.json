@@ -885,7 +885,7 @@
       "ranged": "Distance",
       "magic": "Magique",
       "mainProfile": "Profil principal",
-      "checkForSuperiorAbility": "Cocher pour activer la carac. supérieure !",
+      "checkForSuperiorAbility": "Cocher pour indiquer une caractéristique supérieure",
       "addCapacityMsg": "Glissez déposez une capacité ici",
       "linkedCapacity": "Capacité liée",
       "parentCapacity": "Capacité parente",
@@ -1045,6 +1045,9 @@
       "cp": "Pièces de cuivre"
     },
     "customEffect": {
+      "remainingRound": "{count} round restant",
+      "remainingRounds": "{count} rounds restants",
+      "untilCombatEnd": "jusqu'à la fin du combat",
       "damageOrHeal": "Dommages ou soins",
       "damageOrHealDescription": "Fait des dégats/soins par unité de temps (round/secondes)",
       "buff": "Amélioration",

@@ -33,6 +33,18 @@ export default class CustomEffectData extends foundry.abstract.DataModel {
   }
 
   /**
+   * Nom de l'effet suivi de sa durée, par exemple « Distrait (1 round restant) »
+   * @returns {string}
+   */
+  get summary() {
+    let duration
+    if (this.unit === SYSTEM.COMBAT_UNITE.unlimited.id) duration = game.i18n.localize("CO.resolver.summary.duration.unlimited")
+    else if (this.unit === SYSTEM.COMBAT_UNITE.combat.id) duration = game.i18n.localize("CO.customEffect.untilCombatEnd")
+    else duration = game.i18n.format(this.remainingTurn > 1 ? "CO.customEffect.remainingRounds" : "CO.customEffect.remainingRound", { count: this.remainingTurn })
+    return `${this.name} (${duration})`
+  }
+
+  /**
    * Génère un tooltip à partir d'un customEffect
    * @returns {string} Renvoi un tooltip à afficher
    */

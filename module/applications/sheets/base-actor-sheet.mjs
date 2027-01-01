@@ -47,6 +47,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
       learnCapacity: COBaseActorSheet.#onLearnCapacity,
       unlearnCapacity: COBaseActorSheet.#onUnlearnCapacity,
       deleteCustomEffect: COBaseActorSheet.#onDeleteCustomEffect,
+      openEffects: COBaseActorSheet.#onOpenEffects,
       toggleAction: COBaseActorSheet._onUseAction,
       toggleEffect: COBaseActorSheet.#onUseEffect,
       toggleDarkVision: COBaseActorSheet.#onToggleDarkVision,
@@ -309,14 +310,13 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     // Un acteur peut porter un statut qui n'est plus déclaré dans CONFIG.statusEffects, par exemple si le module qui l'ajoutait a été désactivé
     const statusEffects = this.actor.statuses.filter((effectid) => CONFIG.statusEffects.some((se) => se.id === effectid))
     context.statusEffects = statusEffects.map((effectid) => {
-      const effectConfig = CONFIG.statusEffects.find((se) => se.id === effectid)
-      return {
-        id: effectConfig.id,
-        name: effectConfig.name,
-        img: effectConfig.img,
-        hasDescription: effectConfig.description && effectConfig.description.length > 0,
-        description: effectConfig.description,
+      const { id, name, img, description } = CONFIG.statusEffects.find((se) => se.id === effectid)
+      let tooltip = description ? `${name} : ${description}` : ""
+      // L'état « Subit des effets additionnels » énumère les effets en cours, un par ligne
+      if (id === "customEffect" && context.currentEffects.length > 0) {
+        tooltip = context.currentEffects.map((effect) => foundry.utils.escapeHTML(effect.summary)).join("<br>")
       }
+      return { id, name, img, tooltip, opensEffects: id === "customEffect" }
     })
 
     // Select options
@@ -811,6 +811,13 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     event.preventDefault()
     const capacityId = target.closest(".item").dataset.itemId
     if (capacityId) await this.actor.toggleCapacityLearned(capacityId, false)
+  }
+
+  /**
+   * Ouvre l'onglet Effets, depuis l'état « Subit des effets additionnels »
+   */
+  static #onOpenEffects() {
+    this.changeTab("effects", "primary")
   }
 
   /**

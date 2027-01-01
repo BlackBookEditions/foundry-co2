@@ -593,6 +593,12 @@ a.roll-check-enricher:hover {
   flex: 0 0 28px;
   height: 28px;
 }
+.co.application .item-control.draggable[data-action="openManeuvers"] {
+  cursor: var(--cursor-pointer);
+}
+.co.application .status-effect[data-action] {
+  cursor: var(--cursor-pointer);
+}
 .co.application .sheet-tabs {
   align-items: stretch;
   border-top: 0;

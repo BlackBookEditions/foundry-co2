@@ -49,3 +49,13 @@ test("l'infobulle d'un effet décrit toutes les cibles de modificateur, sans err
   assert.match(describe("combat", "def"), /CO\.combat\.long\.def : 5/)
   assert.match(describe("inconnu", "inconnue"), /inconnu - inconnue : 5/)
 })
+
+test("le résumé d'un effet donne son nom et sa durée", () => {
+  globalThis.game = { i18n: { localize: (key) => key, format: (key, { count }) => `${key} ${count}` } }
+  const summary = (data) => new CustomEffectData({ name: "Distrait", ...data }).summary
+
+  assert.equal(summary({ unit: "round", remainingTurn: 1 }), "Distrait (CO.customEffect.remainingRound 1)")
+  assert.equal(summary({ unit: "round", remainingTurn: 2 }), "Distrait (CO.customEffect.remainingRounds 2)")
+  assert.equal(summary({ unit: "combat" }), "Distrait (CO.customEffect.untilCombatEnd)")
+  assert.equal(summary({ unit: "unlimited" }), "Distrait (CO.resolver.summary.duration.unlimited)")
+})

@@ -30,6 +30,16 @@ li {
   height: 28px;
 }
 
+// Le bouton des manœuvres s'ouvre au clic, même s'il peut aussi être glissé dans la barre de macros
+.item-control.draggable[data-action="openManeuvers"] {
+  cursor: var(--cursor-pointer);
+}
+
+// État « Subit des effets additionnels » : ouvre l'onglet Effets
+.status-effect[data-action] {
+  cursor: var(--cursor-pointer);
+}
+
 .sheet-tabs {
   align-items: stretch;
   border-top: 0;

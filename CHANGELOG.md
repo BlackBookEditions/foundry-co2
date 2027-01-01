@@ -12,6 +12,7 @@
 - Tests opposés : quand la cible résiste avec un score d'attaque (contact, distance, magique), une fenêtre s'ouvre avant le jet pour choisir le dé et ajouter un bonus ou un malus. Maj + clic sur « Jet opposé » lance le jet directement, comme avant.
 - Carte d'attaque : l'infobulle du total et celle du jet opposé d'une cible montrent les dés tirés, le dé gardé et la formule. Celle du jet opposé suit l'option d'affichage de la difficulté.
 - Cartes de tchat : le jet d'initiative a une carte au style du système, sur une ligne. Avec l'initiative variable, le détail des dés se déplie au clic.
+- Fiches : l'infobulle de l'état « Subit des effets additionnels » énumère les effets en cours et leur durée, par exemple « Distrait (1 round restant) ». Cliquer dessus ouvre l'onglet Effets.
 
 ## Corrections
 

@@ -19,6 +19,7 @@
 - **Dés visibles au survol** : sur un message d'attaque, passez la souris sur un résultat pour voir les dés tirés, celui qui est gardé et la formule.
 - **Initiative** : son message de tchat a le même style que les autres et tient sur une ligne.
 - **Guerrier** : le dé bonus de la capacité Manoeuvre s'applique tout seul. Sur un personnage existant, reprenez la capacité depuis le compendium.
+- **Effets en cours** : sur la fiche, passez la souris sur l'état « Subit des effets additionnels » pour voir lesquels et leur durée, ou cliquez dessus pour ouvrir l'onglet Effets.
 
 ## Corrections
 
