@@ -30,22 +30,21 @@
 /*
  * Compat Foundry V14 — réalignement du thème des cartes de chat.
  *
- * En V14, le journal de chat porte sa PROPRE classe de thème : <ol class="chat-log themed theme-light">,
- * placée SOUS #interface. Elle re-résout localement les variables de palette (theme-light) alors que le
- * FOND des messages, lui, suit le thème de l'INTERFACE (body.theme-dark, cf. common.less
- * .theme-dark #interface … .chat-message) → on obtenait des accents en valeurs « thème clair »
- * (ex. --co-chat-skill = #084f7b navy) sur un fond sombre = illisibles.
+ * Foundry a deux réglages de thème : celui des applications, posé sur body, et celui de l'interface, posé sur
+ * #interface et sur les onglets de la barre latérale. Le journal de chat porte en plus sa propre classe, toujours
+ * theme-light. Le FOND des messages suit body (cf. common.less : .theme-dark #interface … .chat-message), alors que
+ * ces classes intermédiaires redéclarent les variables : avec deux réglages différents, on obtenait les accents d'un
+ * thème sur le fond de l'autre.
  *
- * On force le chat-log à HÉRITER les variables de chat de ses ancêtres (donc du thème d'INTERFACE, le
- * même que le fond) au lieu de la valeur locale imposée par sa classe theme-*.
+ * On force donc tout ce qui se trouve entre body et les messages à HÉRITER les variables de chat.
  *
  * IMPORTANT — `inherit` (et non des valeurs en dur) est volontaire : il préserve le contrat de rhabillage
  * de la palette. Un module de thème (coc2-base, cth-base…) surcharge --co-chat-* au niveau body via
- * .theme-light/.theme-dark {} ; ces valeurs sont donc héritées telles quelles par le chat-log. Mettre des
- * valeurs co2 en dur ici (spécificité 2,x,0) écraserait au contraire ces surcharges.
+ * .theme-light/.theme-dark {} ; ces valeurs sont donc héritées telles quelles. Mettre des valeurs co2 en dur ici
+ * (spécificité 1,x,0) écraserait au contraire ces surcharges.
  */
-#interface #sidebar .chat-log,
-#interface #ui-right-column-1 .chat-log {
+#interface,
+#interface .themed {
   --co-chat-skill: inherit;
   --co-chat-attack: inherit;
   --co-chat-damages: inherit;
@@ -56,6 +55,7 @@
   --co-chat-shadow: inherit;
   --co-text-light: inherit;
   --co-surface: inherit;
+  --co-warning: inherit;
 }
 
 .theme-light {

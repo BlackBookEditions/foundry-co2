@@ -6,7 +6,7 @@
             <h4>{{localize "CO.ui.actions"}}</h4>
             <div class="actions-controls controls">
                 <a class="item-control"> 
-                    <button type="button" class="btn-mini-sheet" data-action="openMiniSheet" data-tooltip="Vue actions">
+                    <button type="button" class="btn-mini-sheet" data-action="openMiniSheet" data-tooltip="Vue actions" data-tooltip-direction="UP">
                         <i class="fa-solid fa-star"></i>
                     </button>
                 </a>
@@ -47,7 +47,7 @@
                     </a>
                 {{/each}}
                 {{#if hasManeuvers}}
-                  <a class="item-control" data-action="openManeuvers" data-tooltip="{{localize 'CO.maneuver.open'}}" data-tooltip-direction="UP"><i class="{{maneuverIcon}}"></i></a>
+                  <a class="item-control draggable" data-action="openManeuvers" data-tooltip="{{localize 'CO.maneuver.open'}}" data-tooltip-direction="UP"><i class="{{maneuverIcon}}"></i></a>
                 {{/if}}
             </div>
         </div>

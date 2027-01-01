@@ -2,8 +2,8 @@
 
 ## Améliorations
 
-- Manœuvres de combat (#43) : une fenêtre les propose, avec leur total détaillé contre la cible : manœuvre, caractéristique, finesse, taille (le plus petit est désavantagé), répétition et modificateur libre. Elles sont apportées par un module de contenu, dans `game.system.CONST.maneuvers` ; sans elles, aucun bouton n'apparaît.
-  - Accès : bouton sur les fiches de personnage et de rencontre et dans le HUD du token, ou macro créée en glissant une manœuvre dans la barre (clic : ouvrir la fenêtre, Maj + clic : lancer directement).
+- Manœuvres de combat (#43) : une fenêtre les propose, avec leur total détaillé contre la cible : manœuvre, caractéristique, finesse, taille (le plus petit est désavantagé), répétition et modificateur libre. L'infobulle de chaque manœuvre détaille aussi son modificateur. Elles sont apportées par un module de contenu, dans `game.system.CONST.maneuvers` ; sans elles, aucun bouton n'apparaît.
+  - Accès : bouton sur les fiches de personnage et de rencontre et dans le HUD du token, ou macro créée en glissant le bouton de la fiche dans la barre. La macro ouvre la fenêtre pour le token sélectionné.
   - Test opposé d'attaque, sans réussite critique pour aucun des deux adversaires. L'effet se pose depuis la carte de tchat, pour un round ou jusqu'à ce qu'on y mette fin.
   - Suites sur la carte, selon la manœuvre : maintenir la prise ou relâcher, se relever, ramasser son arme, test de Constitution pour ne pas être assommé.
   - Répétition : chaque tentative contre la même cible donne -5 aux suivantes pendant le combat, tous attaquants confondus. Le MJ peut remettre le compteur à zéro.
@@ -13,6 +13,11 @@
 
 ## Corrections
 
+- Barre de raccourcis : glisser un élément dont la macro existait déjà ne faisait rien. La macro existante est désormais placée dans l'emplacement choisi.
+- Cartes de tchat : avec un thème différent pour les applications et pour l'interface de Foundry, les couleurs d'accent (bouton « Jet opposé », totaux, dommages…) étaient celles de l'autre thème, donc peu lisibles. Elles suivent désormais le fond du message.
+- Onglet Effets : un effet à durée illimitée affichait « 1 Round(s) restant(s) ». Il affiche désormais « sans limite de durée ».
+- Cartes de tchat : après un test opposé ou une sauvegarde, le bouton « Appliquer les effets » s'affichait même quand aucune cible ne devait subir l'effet. Cliquer ne posait rien, et empêchait de l'appliquer si un point de chance changeait ensuite le résultat.
+- Tests opposés : une rencontre qui résiste avec son attaque (`@oppose.atc`, `@oppose.atd`) lançait 1d20 sans bonus. Elle utilise désormais le score de sa meilleure attaque de ce type. Avec son attaque magique (`@oppose.atm`), ses ajustements sont désormais comptés.
 - Caractéristiques supérieures : un dé bonus donné par une capacité (Esprit supérieur…) marquait la caractéristique comme supérieure, et comptait deux fois au jet. Un dé malus (Affaibli) ne l'annulait donc pas. Il est désormais compté une fois, et noté à part (`ability.hasBonusDice`) ; l'astérisque reste affiché.
   - Sur une rencontre, la case « supérieure » se cochait à cause de la capacité et pouvait être enregistrée ainsi. Une case déjà enregistrée par erreur est à décocher à la main.
 

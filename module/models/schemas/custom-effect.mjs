@@ -39,9 +39,9 @@ export default class CustomEffectData extends foundry.abstract.DataModel {
   get tooltip() {
     try {
       const source = this.source ? fromUuidSync(this.source) : null
-      let tip = `${game.i18n.localize("CO.ui.duration")} :`
-      if (this.unit === SYSTEM.COMBAT_UNITE.round.id || this.unit === SYSTEM.COMBAT_UNITE.second.id) tip += `${this.duration}`
-      tip += ` ${game.i18n.localize(SYSTEM.COMBAT_UNITE[this.unit].label)}<br />`
+      let tip = `${game.i18n.localize("CO.ui.duration")} : `
+      if (this.unit === SYSTEM.COMBAT_UNITE.round.id || this.unit === SYSTEM.COMBAT_UNITE.second.id) tip += `${this.duration} `
+      tip += `${game.i18n.localize(SYSTEM.COMBAT_UNITE[this.unit].label)}<br />`
       if (this.unit !== SYSTEM.COMBAT_UNITE.combat.id && this.unit !== SYSTEM.COMBAT_UNITE.unlimited.id)
         tip += `${game.i18n.localize("CO.ui.remainingRound")} : ${this.remainingTurn}<br />`
       if (this.formula && this.formula !== "") {
@@ -94,7 +94,7 @@ export default class CustomEffectData extends foundry.abstract.DataModel {
 
     // « magic » désigne une propriété des DM pour une défense, et l'attaque magique pour les autres modificateurs
     const targetLabel = (isDamageDefense ? getDamageTargetLabel(target) : undefined) ?? SYSTEM.MODIFIERS_TARGET[target]?.label ?? target ?? ""
-    const description = `${game.i18n.localize(SYSTEM.MODIFIERS_SUBTYPE[subtype]?.label ?? subtype ?? "")} ${game.i18n.localize(targetLabel)}`
+    const description = `${game.i18n.localize(SYSTEM.MODIFIERS_SUBTYPE[subtype]?.label ?? subtype ?? "")} - ${game.i18n.localize(targetLabel)}`
     return withoutValue ? description : `${description} : ${value}`
   }
 

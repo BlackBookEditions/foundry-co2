@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { runInNewContext } from "node:vm"
-import { prepareEncounterAttack } from "../module/helpers/encounter-attack.mjs"
+import { getBestEncounterScore, prepareEncounterAttack } from "../module/helpers/encounter-attack.mjs"
 
 const prepare = (formula, resolvedFormula, combatValue = 8, combatKey = "melee") =>
   prepareEncounterAttack({
@@ -67,4 +67,11 @@ test("un aperçu avec dés ou cible reste une expression", () => {
   })
   assert.equal(evaluated, false)
   assert.equal(result.display, "(@cible.def) + (2)")
+})
+
+test("sans objet, une rencontre utilise sa meilleure attaque, ou son seul ajustement si elle n'en a pas", () => {
+  assert.equal(getBestEncounterScore([14, 15], 0), 15)
+  assert.equal(getBestEncounterScore([-3], -5), -3)
+  assert.equal(getBestEncounterScore([NaN, undefined, 2], 0), 2)
+  assert.equal(getBestEncounterScore([], -5), -5)
 })

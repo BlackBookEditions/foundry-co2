@@ -666,7 +666,6 @@
       "modifiers": {
         "maneuver": "Manœuvre",
         "quadruped": "Cible quadrupède",
-        "ability": "Caractéristique",
         "finesse": "Finesse (AGI au lieu de FOR)",
         "size": "Différence de taille",
         "repetition": "Répétition",

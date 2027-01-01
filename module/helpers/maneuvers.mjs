@@ -13,6 +13,7 @@
  * @property {string} [ability] Caractéristique de l'attaquant ajoutée au test (Distraire : `cha`).
  * @property {boolean} [size=false] La différence de taille modifie-t-elle le test ?
  * @property {string} [description] Clé de traduction du résumé de l'effet.
+ * @property {string} [effectLabel] Clé de traduction du nom de l'effet posé sur la cible (Distraire : « Distrait »), `label` par défaut.
  * @property {ManeuverEffect} [effect] Effet posé sur la cible en cas de réussite.
  * @property {ManeuverChoice[]} [choices] Effets au choix de l'attaquant, à la place de `effect`.
  * @property {{ ability: string, bonus: number }} [push] Recul de la cible, en mètres : caractéristique de l'attaquant + bonus. Une cible acculée perd autant en DEF.
@@ -68,19 +69,20 @@ export function getSizeModifier(attackerSize, targetSize, order) {
  * @param {string[]} [context.sizeOrder=[]] Tailles, de la plus petite à la plus grande.
  * @param {number} [context.attempts=0] Tentatives de cette manœuvre déjà faites contre la cible, tous attaquants confondus.
  * @param {boolean} [context.quadruped=false] La cible est-elle un quadrupède ?
- * @param {boolean} [context.finesse=false] L'AGI remplace-t-elle la FOR dans l'attaque au contact ?
+ * @param {boolean} [context.finesse=false] L'AGI remplace-t-elle la caractéristique de l'attaque au contact ?
+ * @param {string} [context.meleeAbility="for"] Caractéristique de l'attaque au contact, réglable sur la fiche.
  * @param {number} [context.freeModifier=0] Modificateur libre.
  * @returns {{ modifiers: ManeuverModifier[], total: number }}
  */
 export function computeManeuverModifiers(
   maneuver,
-  { abilities = {}, attackerSize, targetSize, sizeOrder = [], attempts = 0, quadruped = false, finesse = false, freeModifier = 0 } = {},
+  { abilities = {}, attackerSize, targetSize, sizeOrder = [], attempts = 0, quadruped = false, finesse = false, meleeAbility = "for", freeModifier = 0 } = {},
 ) {
   const againstQuadruped = quadruped && maneuver.quadrupedModifier !== undefined
   const modifiers = [
     againstQuadruped ? { id: "quadruped", value: maneuver.quadrupedModifier } : { id: "maneuver", value: maneuver.modifier ?? 0 },
     { id: "ability", value: maneuver.ability ? (abilities[maneuver.ability] ?? 0) : 0 },
-    { id: "finesse", value: finesse ? (abilities.agi ?? 0) - (abilities.for ?? 0) : 0 },
+    { id: "finesse", value: finesse ? (abilities.agi ?? 0) - (abilities[meleeAbility] ?? 0) : 0 },
     { id: "size", value: maneuver.size ? getSizeModifier(attackerSize, targetSize, sizeOrder) : 0 },
     { id: "repetition", value: -attempts * REPETITION_STEP },
     { id: "free", value: Number(freeModifier) || 0 },

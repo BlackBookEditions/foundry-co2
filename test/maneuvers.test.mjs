@@ -36,6 +36,8 @@ test("répétition : rien à la première tentative, puis -5 cumulatif", () => {
 
 test("finesse : l'AGI remplace la FOR", () => {
   assert.equal(total(overturn, { finesse: true }), -7)
+  // Attaque de contact déjà réglée sur l'AGI : rien à remplacer
+  assert.equal(total(overturn, { finesse: true, meleeAbility: "agi" }), total(overturn))
 })
 
 test("le détail omet les lignes nulles et son total est exact", () => {

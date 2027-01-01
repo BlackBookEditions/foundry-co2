@@ -401,6 +401,13 @@
     height: 42px;
     flex: 0 0 42px;
     object-fit: cover;
+
+    // Pictogrammes blancs, invisibles sur l'en-tête clair
+    &[src^="icons/svg/"],
+    &[src^="systems/co2/ui/effects/"] {
+      background: var(--co-sheet-accent-alt);
+      border-radius: 4px;
+    }
   }
 
   .card-item-text {

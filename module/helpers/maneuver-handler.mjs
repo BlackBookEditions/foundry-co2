@@ -126,6 +126,27 @@ export default class ManeuverHandler {
   }
 
   /**
+   * Clé de traduction d'un modificateur : une caractéristique porte son nom (Distraire : Charisme).
+   * @param {import("./maneuvers.mjs").Maneuver} maneuver
+   * @param {import("./maneuvers.mjs").ManeuverModifier["id"]} id
+   * @returns {string}
+   */
+  static getModifierLabel(maneuver, id) {
+    return id === "ability" ? SYSTEM.ABILITIES[maneuver.ability].label : `CO.maneuver.modifiers.${id}`
+  }
+
+  /**
+   * Bonus d'attaque d'un acteur pour un type d'attaque.
+   * @param {COActor} actor
+   * @param {"melee"|"ranged"|"magical"} attackType
+   * @returns {{ combatKey: string, attack: number }} Clé de `system.combat` et bonus total.
+   */
+  static getAttack(actor, attackType) {
+    const combatKey = attackType === SYSTEM.ACTION_TYPES.magical.id ? "magic" : attackType
+    return { combatKey, attack: actor.getAttackScore(attackType) }
+  }
+
+  /**
    * Calcule tout ce qui dépend des options, sans rien lancer : la fenêtre et le test donnent ainsi les mêmes valeurs.
    *
    * @param {COActor} actor L'attaquant.
@@ -140,10 +161,7 @@ export default class ManeuverHandler {
     { attackType = SYSTEM.ACTION_TYPES.melee.id, finesse = false, quadruped = false, cornered = false, bludgeoning, choice, attempts, freeModifier = 0 } = {},
   ) {
     const abilities = actor.getRollData()
-    const combatKey = attackType === SYSTEM.ACTION_TYPES.magical.id ? "magic" : attackType
-    const combat = actor.system.combat[combatKey]
-    // Rencontre : combat.magic ne contient que l'ajustement, à ajouter à VOL + NC
-    const attack = actor.type === "encounter" && combatKey === "magic" ? abilities.atm + combat.value : combat.value
+    const { combatKey, attack } = ManeuverHandler.getAttack(actor, attackType)
 
     const combatant = target ? ManeuverHandler.getCombatant(target.actor, target.tokenId) : null
     attempts ??= ManeuverHandler.getAttempts(combatant, maneuver.id)
@@ -156,6 +174,7 @@ export default class ManeuverHandler {
       attempts,
       quadruped,
       finesse: finesse && attackType === SYSTEM.ACTION_TYPES.melee.id,
+      meleeAbility: actor.system.combat.melee.ability || undefined,
       freeModifier,
     })
 
@@ -218,7 +237,7 @@ export default class ManeuverHandler {
       rollMode: options.rollMode,
       tooltip: [
         Utils.getTooltip(game.i18n.localize(`CO.combat.long.${combatKey}`), attack),
-        ...modifiers.map(({ id, value }) => Utils.getTooltip(game.i18n.localize(`CO.maneuver.modifiers.${id}`), value > 0 ? `+${value}` : value)),
+        ...modifiers.map(({ id, value }) => Utils.getTooltip(game.i18n.localize(ManeuverHandler.getModifierLabel(maneuver, id)), value > 0 ? `+${value}` : value)),
       ].join(""),
       // Pas de réussite critique pour une manœuvre (p. 217)
       rollOptions: { critical: NO_CRITICAL, noCritical: true, canHold, knockout },
@@ -302,7 +321,7 @@ export default class ManeuverHandler {
    */
   static #createEffect(actor, maneuver, effect) {
     return new CustomEffectData({
-      name: game.i18n.localize(maneuver.label),
+      name: game.i18n.localize(maneuver.effectLabel ?? maneuver.label),
       source: actor.uuid,
       statuses: effect.statuses ?? [],
       unit: effect.lasting ? SYSTEM.COMBAT_UNITE.unlimited.id : SYSTEM.COMBAT_UNITE.round.id,

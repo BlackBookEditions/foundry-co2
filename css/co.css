@@ -15,22 +15,21 @@
 /*
  * Compat Foundry V14 — réalignement du thème des cartes de chat.
  *
- * En V14, le journal de chat porte sa PROPRE classe de thème : <ol class="chat-log themed theme-light">,
- * placée SOUS #interface. Elle re-résout localement les variables de palette (theme-light) alors que le
- * FOND des messages, lui, suit le thème de l'INTERFACE (body.theme-dark, cf. common.less
- * .theme-dark #interface … .chat-message) → on obtenait des accents en valeurs « thème clair »
- * (ex. --co-chat-skill = #084f7b navy) sur un fond sombre = illisibles.
+ * Foundry a deux réglages de thème : celui des applications, posé sur body, et celui de l'interface, posé sur
+ * #interface et sur les onglets de la barre latérale. Le journal de chat porte en plus sa propre classe, toujours
+ * theme-light. Le FOND des messages suit body (cf. common.less : .theme-dark #interface … .chat-message), alors que
+ * ces classes intermédiaires redéclarent les variables : avec deux réglages différents, on obtenait les accents d'un
+ * thème sur le fond de l'autre.
  *
- * On force le chat-log à HÉRITER les variables de chat de ses ancêtres (donc du thème d'INTERFACE, le
- * même que le fond) au lieu de la valeur locale imposée par sa classe theme-*.
+ * On force donc tout ce qui se trouve entre body et les messages à HÉRITER les variables de chat.
  *
  * IMPORTANT — `inherit` (et non des valeurs en dur) est volontaire : il préserve le contrat de rhabillage
  * de la palette. Un module de thème (coc2-base, cth-base…) surcharge --co-chat-* au niveau body via
- * .theme-light/.theme-dark {} ; ces valeurs sont donc héritées telles quelles par le chat-log. Mettre des
- * valeurs co2 en dur ici (spécificité 2,x,0) écraserait au contraire ces surcharges.
+ * .theme-light/.theme-dark {} ; ces valeurs sont donc héritées telles quelles. Mettre des valeurs co2 en dur ici
+ * (spécificité 1,x,0) écraserait au contraire ces surcharges.
  */
-#interface #sidebar .chat-log,
-#interface #ui-right-column-1 .chat-log {
+#interface,
+#interface .themed {
   --co-chat-skill: inherit;
   --co-chat-attack: inherit;
   --co-chat-damages: inherit;
@@ -41,6 +40,7 @@
   --co-chat-shadow: inherit;
   --co-text-light: inherit;
   --co-surface: inherit;
+  --co-warning: inherit;
 }
 .theme-light {
   --co-sheet-accent: #ba9442;
@@ -4618,7 +4618,9 @@ a.roll-check-enricher:hover {
   font-weight: bold;
 }
 .co.maneuver-window .maneuver-tile.selected {
-  outline: 2px solid var(--co-sheet-accent);
+  background: var(--co-sheet-accent-alt);
+  color: var(--co-text-light);
+  outline: 3px solid var(--co-sheet-accent);
   outline-offset: -2px;
 }
 .co.maneuver-window .maneuver-options {
@@ -4652,6 +4654,10 @@ a.roll-check-enricher:hover {
   display: flex;
   justify-content: space-between;
 }
+.co.maneuver-window .maneuver-summary dt {
+  margin: 0;
+  text-shadow: none;
+}
 .co.maneuver-window .maneuver-summary dd {
   margin: 0;
   font-weight: bold;
@@ -4665,6 +4671,30 @@ a.roll-check-enricher:hover {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.theme-dark .co.maneuver-window label,
+.theme-dark .co.maneuver-window span {
+  color: var(--color-text-primary);
+}
+.theme-dark .co.maneuver-window .maneuver-target.missing span {
+  color: var(--co-warning);
+}
+.theme-dark .co.maneuver-window .maneuver-tile {
+  background: var(--color-cool-4);
+}
+.theme-dark .co.maneuver-window .maneuver-tile img {
+  background: #0c4f7b;
+}
+.theme-dark .co.maneuver-window .maneuver-tile:hover {
+  background: color-mix(in srgb, var(--color-warm-1) 10%, var(--color-cool-4));
+}
+.theme-dark .co.maneuver-window .maneuver-tile.selected {
+  background: color-mix(in srgb, var(--color-warm-1) 20%, var(--color-cool-4));
+  outline-color: var(--color-warm-1);
+}
+.theme-dark .co.maneuver-window input[type="radio"]:not(:checked) {
+  --checkbox-background-color: var(--color-light-5);
+  --checkbox-font-weight: normal;
 }
 .co select.disabled,
 .co input[type="checkbox"].disabled,
@@ -5197,6 +5227,13 @@ a.roll-check-enricher:hover {
   flex: 0 0 42px;
   object-fit: cover;
 }
+#interface #sidebar .co.chat-card.roll-card .card-header .card-item-image[src^="icons/svg/"],
+#interface #ui-right-column-1 .co.chat-card.roll-card .card-header .card-item-image[src^="icons/svg/"],
+#interface #sidebar .co.chat-card.roll-card .card-header .card-item-image[src^="systems/co2/ui/effects/"],
+#interface #ui-right-column-1 .co.chat-card.roll-card .card-header .card-item-image[src^="systems/co2/ui/effects/"] {
+  background: var(--co-sheet-accent-alt);
+  border-radius: 4px;
+}
 #interface #sidebar .co.chat-card.roll-card .card-header .card-item-text,
 #interface #ui-right-column-1 .co.chat-card.roll-card .card-header .card-item-text {
   min-width: 0;
@@ -5465,7 +5502,7 @@ a.roll-check-enricher:hover {
   height: 40px;
   font-size: 18px;
   color: var(--co-chat-attack);
-  background: #5d142b3d;
+  background: color-mix(in srgb, var(--co-chat-attack) 10%, transparent);
   border: 2px solid var(--co-chat-attack);
   border-radius: 5px;
   box-shadow: 1px 1px 0px 1px var(--co-chat-attack);
@@ -6424,7 +6461,7 @@ a.roll-check-enricher:hover {
   height: auto;
   font-size: 18px;
   color: var(--co-chat-skill);
-  background: #5d142b3d;
+  background: color-mix(in srgb, var(--co-chat-skill) 10%, transparent);
   border: 2px solid var(--co-chat-skill);
   border-radius: 5px;
   box-shadow: 1px 1px 0px 1px var(--co-chat-skill);

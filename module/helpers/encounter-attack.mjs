@@ -20,3 +20,14 @@ export function prepareEncounterAttack({ formula, resolvedFormula, combatKey, co
     resolvedFormula: original,
   }
 }
+
+/**
+ * Score d'attaque d'une rencontre pour un test sans objet (manœuvre, test opposé) : celui de la meilleure attaque de ce type sur sa fiche.
+ * @param {(number|undefined)[]} scores Score de chaque attaque, ajustement de la rencontre compris ; `undefined` s'il n'est pas chiffrable.
+ * @param {number} adjustment Ajustement de la rencontre (`combat.melee.value`…), seul à compter sans attaque de ce type.
+ * @returns {number}
+ */
+export function getBestEncounterScore(scores, adjustment = 0) {
+  const known = scores.filter(Number.isFinite)
+  return known.length > 0 ? Math.max(...known) : adjustment
+}

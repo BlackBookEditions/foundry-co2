@@ -41,11 +41,11 @@ test("l'infobulle d'un effet décrit toutes les cibles de modificateur, sans err
   globalThis.game = { i18n: { localize: (key) => key } }
   const describe = (subtype, target, value = "5") => new CustomEffectData({ unit: "round", duration: "1", modifiers: [{ subtype, target, value }] }).tooltip
 
-  assert.match(describe("damageImmunity", "allPhysical", "0"), /damageImmunity CO\.damage\.group\.allPhysical<br/)
-  assert.match(describe("damageReduction", "fire"), /damageReduction CO\.damage\.fire : 5<br/)
+  assert.match(describe("damageImmunity", "allPhysical", "0"), /damageImmunity - CO\.damage\.group\.allPhysical<br/)
+  assert.match(describe("damageReduction", "fire"), /damageReduction - CO\.damage\.fire : 5<br/)
   assert.match(describe("damageReduction", "ice"), /CO\.damage\.cold : 5/)
   assert.match(describe("damageVulnerability", "allDamage"), /CO\.damage\.group\.allDamage<br/)
   assert.match(describe("damageVulnerability", "magic"), /CO\.damage\.quality\.magic<br/)
   assert.match(describe("combat", "def"), /CO\.combat\.long\.def : 5/)
-  assert.match(describe("inconnu", "inconnue"), /inconnu inconnue : 5/)
+  assert.match(describe("inconnu", "inconnue"), /inconnu - inconnue : 5/)
 })

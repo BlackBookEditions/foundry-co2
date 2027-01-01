@@ -13,6 +13,7 @@ import { fillStack, hasStackRoom } from "../helpers/stacks.mjs"
 import { computeEffectiveDamage, normalizeDamageParts } from "../helpers/damage-rules.mjs"
 import { formatDamageParts } from "../helpers/damage-parts-display.mjs"
 import { describeFormula } from "../helpers/resolver-summary.mjs"
+import { getBestEncounterScore } from "../helpers/encounter-attack.mjs"
 import { getWeaponChoices } from "../helpers/weapon-damage.mjs"
 import { getStanceOpposedBonus } from "../helpers/defense-stances.mjs"
 import ManeuverHandler from "../helpers/maneuver-handler.mjs"
@@ -2783,6 +2784,30 @@ export default class COActor extends Actor {
     }
 
     return { results, selectedStatuses, targetResults }
+  }
+
+  /**
+   * Score d'attaque pour un test sans objet (manœuvre, test opposé).
+   * Le score d'une rencontre est porté par ses attaques : `combat.melee`, `combat.ranged` et `combat.magic` n'en contiennent que l'ajustement.
+   *
+   * @param {"melee"|"ranged"|"magical"} attackType Type d'attaque.
+   * @returns {number}
+   */
+  getAttackScore(attackType) {
+    const isMagical = attackType === SYSTEM.ACTION_TYPES.magical.id
+    const { value } = this.system.combat[isMagical ? "magic" : attackType]
+    if (this.type !== "encounter") return value
+    if (isMagical) return this.system.magic + value
+
+    const scores = this.system.attacks
+      .filter((item) => item.system.subtype === attackType)
+      .flatMap((item) =>
+        item.system.actions
+          .flatMap((action) => action.resolvers)
+          .filter((resolver) => resolver.type === SYSTEM.RESOLVER_TYPE.attack.id)
+          .map((resolver) => Number(Utils.prepareEncounterAttack(this, item, { formula: resolver.skill.formula }).formula)),
+      )
+    return getBestEncounterScore(scores, value)
   }
 
   /**

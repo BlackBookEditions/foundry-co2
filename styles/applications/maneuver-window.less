@@ -55,8 +55,11 @@
     font-weight: bold;
   }
 
+  // Mêmes couleurs que les bandeaux de la fiche
   &.selected {
-    outline: 2px solid var(--co-sheet-accent);
+    background: var(--co-sheet-accent-alt);
+    color: var(--co-text-light);
+    outline: 3px solid var(--co-sheet-accent);
     outline-offset: -2px;
   }
 }
@@ -100,6 +103,12 @@
     }
   }
 
+  // Le cœur ombre les dt en noir, ce qui les dédouble en thème clair
+  dt {
+    margin: 0;
+    text-shadow: none;
+  }
+
   dd {
     margin: 0;
     font-weight: bold;
@@ -115,5 +124,41 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+}
+
+// Thème sombre : le système grise tous les libellés, et l'accent des fiches y est trop foncé pour signaler la sélection
+.theme-dark & {
+  label,
+  span {
+    color: var(--color-text-primary);
+  }
+
+  .maneuver-target.missing span {
+    color: var(--co-warning);
+  }
+
+  .maneuver-tile {
+    background: var(--color-cool-4);
+
+    img {
+      // Teinte du thème clair : celle du thème sombre se confond avec la tuile
+      background: #0c4f7b;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-warm-1) 10%, var(--color-cool-4));
+    }
+
+    &.selected {
+      background: color-mix(in srgb, var(--color-warm-1) 20%, var(--color-cool-4));
+      outline-color: var(--color-warm-1);
+    }
+  }
+
+  // Le bouton non coché de Foundry est un disque plein presque de la couleur du fond
+  input[type="radio"]:not(:checked) {
+    --checkbox-background-color: var(--color-light-5);
+    --checkbox-font-weight: normal;
   }
 }

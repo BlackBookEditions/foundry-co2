@@ -321,7 +321,8 @@ export default class SaveMessageData extends BaseMessageData {
     // Bouton "Appliquer les effets" pour les sauvegardes sans dommages
     const hasCustomEffect = message.system.customEffect && message.system.additionalEffect?.active
     if (!hasDmg && hasCustomEffect && !message.system.effectsApplied) {
-      const hasResolvedSave = targetResults.some((tr) => !tr.needsSaveRoll)
+      // Sans cible remplissant la condition de l'effet, le bouton ne poserait rien
+      const hasResolvedSave = targetResults.some((tr) => !tr.needsSaveRoll && Resolver.shouldManageAdditionalEffect(tr, message.system.additionalEffect))
       if (hasResolvedSave) {
         const canApply = game.user.isGM || (game.settings.get("co2", "allowPlayersToModifyTargets") && this.parent.isAuthor)
         if (canApply) {

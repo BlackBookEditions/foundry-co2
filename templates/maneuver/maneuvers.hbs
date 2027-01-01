@@ -11,9 +11,10 @@
   </div>
   <div class="maneuver-tiles">
     {{#each maneuvers as |maneuver|}}
-      <button type="button" class="maneuver-tile {{#if maneuver.selected}}selected{{/if}}" data-action="selectManeuver" data-maneuver="{{maneuver.id}}" draggable="true"
-        aria-pressed="{{#if maneuver.selected}}true{{else}}false{{/if}}" {{#if maneuver.description}}data-tooltip="{{localize maneuver.description}}"{{/if}}>
-        {{#if maneuver.img}}<img src="{{maneuver.img}}" alt="" draggable="false" />{{/if}}
+      <button type="button" class="maneuver-tile {{#if maneuver.selected}}selected{{/if}}" data-action="selectManeuver" data-maneuver="{{maneuver.id}}"
+        aria-pressed="{{#if maneuver.selected}}true{{else}}false{{/if}}" data-tooltip-direction="UP"
+        data-tooltip-html="{{#if maneuver.description}}<p>{{localize maneuver.description}}</p>{{/if}}{{#if maneuver.rows}}<p>{{#each maneuver.rows as |row|}}{{localize row.label}} : <strong>{{row.value}}</strong><br>{{/each}}{{localize 'CO.ui.total'}} : <strong>{{maneuver.total}}</strong></p>{{/if}}">
+        {{#if maneuver.img}}<img src="{{maneuver.img}}" alt="" />{{/if}}
         <span class="maneuver-name">{{localize maneuver.label}}</span>
         <span class="maneuver-modifier">{{maneuver.total}}</span>
       </button>

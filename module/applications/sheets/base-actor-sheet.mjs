@@ -117,7 +117,7 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
         drop: this._canDragDrop.bind(this),
       },
       callbacks: {
-        dragstart: this._onDragStart.bind(this),
+        dragstart: this.#onSheetDragStart.bind(this),
         dragover: this._onDragOver.bind(this),
         drop: this._onDrop.bind(this),
       },
@@ -882,6 +882,15 @@ export default class COBaseActorSheet extends HandlebarsApplicationMixin(sheets.
     if (!this.isEditable) return
     const rest = game.system.CONST.restActions.find((action) => action.id === target.dataset.rest)
     if (rest) return rest.handler(this.document)
+  }
+
+  /**
+   * Le bouton des manœuvres se glisse depuis toutes les feuilles d'acteur ; le reste dépend du type de feuille.
+   * @param {DragEvent} event
+   */
+  #onSheetDragStart(event) {
+    if (event.currentTarget.dataset.action !== "openManeuvers") return this._onDragStart(event)
+    event.dataTransfer.setData("text/plain", JSON.stringify({ type: "co.maneuvers" }))
   }
 
   /** Ouvre la fenêtre des manœuvres de combat. */

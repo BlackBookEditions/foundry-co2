@@ -36,7 +36,7 @@ export default class OpposedRollHandler {
       skillUsed = roll.options.skillUsed
       flavor = roll.options.flavor
     } else {
-      const value = Utils.evaluateOppositeFormula(oppositeValue, targetActor)
+      let value = Utils.evaluateOppositeFormula(oppositeValue, targetActor)
 
       let dice = "1d20"
       let critical = SYSTEM.BASE_CRITICAL
@@ -45,6 +45,7 @@ export default class OpposedRollHandler {
         if (attackType) {
           critical = targetActor.system.combat.crit?.value ?? critical
           dice = targetActor.getAttackDice(attackType).formula
+          value = targetActor.getAttackScore(attackType)
         }
       }
       // Manœuvre de combat : pas de réussite critique, pour la cible non plus

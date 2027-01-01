@@ -22,12 +22,11 @@ export default class COManeuverWindow extends HandlebarsApplicationMixin(foundry
   /**
    * @param {object} options
    * @param {COActor} options.actor L'attaquant.
-   * @param {string} [options.maneuverId] Manœuvre sélectionnée à l'ouverture, la première par défaut.
    */
-  constructor({ actor, maneuverId, ...options }) {
+  constructor({ actor, ...options }) {
     super(options)
     this.actor = actor
-    this.maneuverId = ManeuverHandler.get(maneuverId)?.id ?? game.system.CONST.maneuvers[0]?.id
+    this.maneuverId = game.system.CONST.maneuvers[0]?.id
   }
 
   /** Icône des boutons qui ouvrent la fenêtre */
@@ -62,15 +61,12 @@ export default class COManeuverWindow extends HandlebarsApplicationMixin(foundry
   /**
    * Ouvre la fenêtre d'un acteur, ou ramène au premier plan celle qui est déjà ouverte.
    * @param {COActor} actor
-   * @param {object} [options={}]
-   * @param {string} [options.maneuverId] Manœuvre à sélectionner.
    */
-  static open(actor, { maneuverId } = {}) {
+  static open(actor) {
     if (!COManeuverWindow.isAvailable) return
     const id = `co-maneuver-${actor.uuid.replaceAll(".", "-")}`
     const current = foundry.applications.instances.get(id)
-    if (!current) return new COManeuverWindow({ id, actor, maneuverId }).render({ force: true })
-    if (ManeuverHandler.get(maneuverId)) current.maneuverId = maneuverId
+    if (!current) return new COManeuverWindow({ id, actor }).render({ force: true })
     current.render()
     current.bringToFront()
   }
@@ -94,12 +90,19 @@ export default class COManeuverWindow extends HandlebarsApplicationMixin(foundry
     const prepared = ManeuverHandler.prepare(this.actor, maneuver, target, this.choices)
     const bludgeoning = this.choices.bludgeoning ?? ManeuverHandler.hasBludgeoningWeapon(this.actor)
     const isMelee = this.choices.attackType === "melee"
+    const bonus = prepared.attack + prepared.total
+    // La finesse change le bonus d'attaque au contact : elle y est comptée, au lieu d'avoir sa propre ligne
+    const finesse = prepared.modifiers.find(({ id }) => id === "finesse")?.value ?? 0
 
     return Object.assign(context, {
       target,
       maneuvers: game.system.CONST.maneuvers.map((entry) => this.#prepareTile(entry, target)),
       choices: this.choices,
-      attackTypes: ATTACK_TYPES.map((type) => ({ ...type, checked: type.id === this.choices.attackType })),
+      attackTypes: ATTACK_TYPES.map((type) => ({
+        ...type,
+        value: signed(ManeuverHandler.getAttack(this.actor, type.id).attack + (type.id === "melee" ? finesse : 0)),
+        checked: type.id === this.choices.attackType,
+      })),
       effects: maneuver.choices?.map((choice, index) => ({
         ...choice,
         checked: maneuver.choices.some(({ id }) => id === this.choices.choice) ? choice.id === this.choices.choice : index === 0,
@@ -111,10 +114,10 @@ export default class COManeuverWindow extends HandlebarsApplicationMixin(foundry
       bludgeoning,
       description: maneuver.description,
       rows: [
-        { label: `CO.combat.long.${prepared.combatKey}`, value: signed(prepared.attack) },
-        ...prepared.modifiers.map(({ id, value }) => ({ label: `CO.maneuver.modifiers.${id}`, value: signed(value) })),
+        { label: `CO.combat.long.${prepared.combatKey}`, value: signed(prepared.attack + finesse) },
+        ...prepared.modifiers.filter(({ id }) => id !== "finesse").map(({ id, value }) => ({ label: ManeuverHandler.getModifierLabel(maneuver, id), value: signed(value) })),
       ],
-      formula: `${prepared.formula} ${signed(prepared.attack + prepared.total)}`,
+      formula: bonus === 0 ? prepared.formula : `${prepared.formula} ${signed(bonus)}`,
       attempts: prepared.attempts,
       canResetAttempts: prepared.attempts > 0 && game.user.isGM,
       hints: this.#prepareHints(prepared),
@@ -123,13 +126,14 @@ export default class COManeuverWindow extends HandlebarsApplicationMixin(foundry
   }
 
   /**
-   * Tuile d'une manœuvre, avec son modificateur contre la cible actuelle.
+   * Tuile d'une manœuvre, avec son modificateur contre la cible actuelle et le détail affiché dans l'infobulle.
    * @param {import("../helpers/maneuvers.mjs").Maneuver} maneuver
    * @param {import("../helpers/maneuver-handler.mjs").ManeuverTarget|null} target
    */
   #prepareTile(maneuver, target) {
-    const { total } = ManeuverHandler.prepare(this.actor, maneuver, target, { ...this.choices, finesse: false, freeModifier: 0 })
-    return { ...maneuver, selected: maneuver.id === this.maneuverId, total: signed(total) }
+    const { modifiers, total } = ManeuverHandler.prepare(this.actor, maneuver, target, { ...this.choices, finesse: false, freeModifier: 0 })
+    const rows = modifiers.map(({ id, value }) => ({ label: ManeuverHandler.getModifierLabel(maneuver, id), value: signed(value) }))
+    return { ...maneuver, selected: maneuver.id === this.maneuverId, rows, total: signed(total) }
   }
 
   /**
@@ -158,12 +162,6 @@ export default class COManeuverWindow extends HandlebarsApplicationMixin(foundry
   }
 
   /** @override */
-  async _onRender(context, options) {
-    await super._onRender(context, options)
-    for (const tile of this.element.querySelectorAll(".maneuver-tile")) tile.ondragstart = this.#onDragStart.bind(this)
-  }
-
-  /** @override */
   _onClose(options) {
     super._onClose(options)
     for (const [name, id] of this.#hooks) Hooks.off(name, id)
@@ -175,19 +173,13 @@ export default class COManeuverWindow extends HandlebarsApplicationMixin(foundry
     super._onChangeForm(formConfig, event)
     this.#readForm()
     // Le pied de fenêtre n'est pas redessiné : le clic qui valide un champ doit encore trouver son bouton
-    this.render({ parts: event.target.name === "attackType" ? ["maneuvers", "options", "summary"] : ["maneuvers", "summary"] })
+    this.render({ parts: ["attackType", "finesse"].includes(event.target.name) ? ["maneuvers", "options", "summary"] : ["maneuvers", "summary"] })
   }
 
   /** Lit les options affichées. Celles que la manœuvre n'affiche pas gardent leur valeur. */
   #readForm() {
     const data = new foundry.applications.ux.FormDataExtended(this.element).object
     Object.assign(this.choices, data, { freeModifier: Number(data.freeModifier) || 0 })
-  }
-
-  /** Glisser une tuile dans la barre de macros. */
-  #onDragStart(event) {
-    const maneuver = ManeuverHandler.get(event.currentTarget.dataset.maneuver)
-    event.dataTransfer.setData("text/plain", JSON.stringify({ type: "co.maneuver", id: maneuver.id, name: game.i18n.localize(maneuver.label), img: maneuver.img }))
   }
 
   /**

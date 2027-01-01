@@ -10,7 +10,7 @@
   <fieldset>
     <legend>{{localize "CO.maneuver.attackType"}}</legend>
     {{#each attackTypes as |type|}}
-      <label><input type="radio" name="attackType" value="{{type.id}}" {{checked type.checked}} /> {{localize type.label}}</label>
+      <label><input type="radio" name="attackType" value="{{type.id}}" {{checked type.checked}} /> {{localize type.label}} <strong>{{type.value}}</strong></label>
     {{/each}}
   </fieldset>
   {{#if showFinesse}}

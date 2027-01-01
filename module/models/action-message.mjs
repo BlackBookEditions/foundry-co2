@@ -136,8 +136,10 @@ export default class ActionMessageData extends BaseMessageData {
       const hasOpposedRoll = !!message.system.oppositeValue
       if (hasCustomEffect && !hasLinkedDamage && hasOpposedRoll && !message.system.effectsApplied) {
         const targetResults = message.system.targetResults ?? []
-        const hasResolvedOppose = targetResults.some((tr) => !tr.needsOppositeRoll && tr.opposeActorId)
-        const singleTargetResolved = targetResults.length === 0 && !!message.rolls?.[0]?.options?.opposeResult
+        // Sans cible remplissant la condition de l'effet, le bouton ne poserait rien
+        const isApplicable = (result) => Resolver.shouldManageAdditionalEffect(result, message.system.additionalEffect)
+        const hasResolvedOppose = targetResults.some((tr) => !tr.needsOppositeRoll && tr.opposeActorId && isApplicable(tr))
+        const singleTargetResolved = targetResults.length === 0 && !!message.rolls?.[0]?.options?.opposeResult && isApplicable(CORoll.analyseRollResult(message.rolls[0]))
         if (hasResolvedOppose || singleTargetResolved) {
           const canApply = game.user.isGM || (game.settings.get("co2", "allowPlayersToModifyTargets") && this.parent.isAuthor)
           if (canApply) {
